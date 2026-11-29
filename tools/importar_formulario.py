@@ -82,7 +82,7 @@ class Formulario(ip.Plantilla):
         claves = {clave(tit_o), clave(tit_es)} - {""}
         if tipo:
             for donde, t, ks, a in self.conocidas:
-                if t == tipo and ks & claves and (anio is None or a is None or a == anio):
+                if t == tipo and ks & claves and (anio is None or a is None or abs(a - anio) <= 1):
                     self.inc(n, titulo, "Título original", tit_o or tit_es,
                              f"repetida: ya existe ({donde}). No se importa")
                     self.res["omitidas"].append(titulo)

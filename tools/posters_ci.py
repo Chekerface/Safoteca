@@ -4,12 +4,15 @@ Lo ejecuta GitHub Actions (workflow "Descargar pósters"); también se puede lan
 
 - Salta los pósters que ya existen en web/img/ (se puede repetir sin problema).
 - Si existe web/img/originales/<id>.jpg|png|webp (subida manual), usa ese archivo en vez del enlace.
-- Escribe data/posters_informe.csv con lo que ha ido bien y lo que ha fallado y por qué.
+- Añade a data/posters_informe.csv (con fecha) lo que ha ido bien y lo que ha fallado y por qué; las filas de
+  otras obras se conservan (si una obra se repite, se queda la fila más reciente).
 - Actualiza el campo "poster" de web/data/obras.json.
 
 Uso: python tools/posters_ci.py [--pausa 1] [--limite 5] [--csv RUTA] [--web RUTA]
 """
 import argparse, csv, json, sys, time
+from datetime import date
+HOY = date.today().isoformat()
 from pathlib import Path
 
 import requests
@@ -60,7 +63,7 @@ def main():
             estado, detalle, fallos = "no_es_imagen", texto[:120], fallos + 1
         except (requests.RequestException, OSError) as e:
             estado, detalle, fallos = "error_red", str(e)[:120], fallos + 1
-        informe.append([oid, f["titulo"], url, estado, detalle])
+        informe.append([oid, f["titulo"], url, estado, detalle, HOY])
 
     # Marca en obras.json qué obras tienen imagen
     ruta_json = web / "data" / "obras.json"
@@ -72,10 +75,17 @@ def main():
         ruta_json.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
 
     Path(a.informe).parent.mkdir(parents=True, exist_ok=True)
+    COLS = ["id", "titulo", "url_origen", "estado", "detalle", "fecha"]
+    filas = {}
+    if Path(a.informe).exists():                       # se conserva lo de ejecuciones anteriores
+        for r in csv.DictReader(open(a.informe, encoding="utf-8-sig")):
+            filas[str(r.get("id"))] = [r.get(c, "") or "" for c in COLS]
+    for f in informe:
+        filas[str(f[0])] = f
     with open(a.informe, "w", encoding="utf-8-sig", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["id", "titulo", "url_origen", "estado", "detalle"])
-        w.writerows(informe)
+        w.writerow(COLS)
+        w.writerows(sorted(filas.values(), key=lambda f: int(f[0]) if str(f[0]).isdigit() else 0))
     print(f"Pósters: {ok} nuevos, {saltadas} ya estaban, {fallos} con problemas -> {a.informe}")
 
 

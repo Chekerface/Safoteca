@@ -29,9 +29,10 @@ jobs:
         run: |
           echo "### Pósters con problemas (los que no salen aquí se han descargado bien)" >> "$GITHUB_STEP_SUMMARY"
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import csv
+          import csv, datetime
+          hoy = datetime.date.today().isoformat()
           for r in csv.DictReader(open("data/posters_informe.csv", encoding="utf-8-sig")):
-              if r["estado"] != "ok":
+              if r["estado"] != "ok" and r.get("fecha") == hoy:
                   print(f"- {r['titulo']} (id {r['id']}): {r['estado']} - {r['detalle']}")
           PY
       - name: Guardar en el repositorio y publicar la web
