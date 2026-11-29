@@ -551,3 +551,4 @@ textarea.prop-campo { resize: vertical; }
 .compartir__opcion { display: grid; justify-items: center; gap: .4rem; padding: .9rem .5rem; border: 1px solid var(--linea); border-radius: 12px; background: var(--superficie); color: var(--tinta); text-decoration: none; font: inherit; font-size: .9rem; cursor: pointer; }
 .compartir__opcion svg { width: 26px; height: 26px; color: var(--violeta); }
 .compartir__opcion:hover { border-color: var(--lila); }
+.prop-borrador { margin-bottom: 1rem; } .prop-borrador p + p { margin-top: .5rem; }
