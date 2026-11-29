@@ -1,7 +1,7 @@
 {
  "meta": {
-  "generado": "2026-11-29T00:11:25+00:00",
-  "total": 350
+  "generado": "2026-11-29T00:22:16+00:00",
+  "total": 349
  },
  "obras": [
   {
@@ -1879,9 +1879,9 @@
     288,
     218,
     53,
+    226,
     390,
     47,
-    255,
     208,
     168,
     170,
@@ -3252,8 +3252,8 @@
     371,
     488,
     87,
-    86,
     89,
+    86,
     515,
     298,
     59,
@@ -3261,8 +3261,8 @@
     55,
     397,
     248,
-    46,
     192,
+    46,
     481,
     114,
     165,
@@ -3639,8 +3639,16 @@
    "directores": [
     "Georgia Oakley"
    ],
-   "donde_ver": [],
-   "plataformas": [],
+   "donde_ver": [
+    "https://www.filmin.es/pelicula/blue-jean"
+   ],
+   "plataformas": [
+    {
+     "n": "Filmin",
+     "p": "ES",
+     "u": "https://www.filmin.es/pelicula/blue-jean"
+    }
+   ],
    "info": [
     "https://www.imdb.com/title/tt8649344/"
    ],
@@ -4169,8 +4177,8 @@
     277,
     87,
     196,
-    47,
     375,
+    47,
     88,
     55,
     53,
@@ -7868,9 +7876,9 @@
     381,
     380,
     391,
+    263,
     505,
     384,
-    263,
     130,
     484
    ]
@@ -8720,9 +8728,9 @@
     296,
     379,
     115,
-    514,
     113,
-    482
+    482,
+    237
    ]
   },
   {
@@ -9071,7 +9079,6 @@
     490,
     489,
     58,
-    255,
     124,
     42,
     296,
@@ -10839,12 +10846,12 @@
     105,
     253,
     301,
-    490,
-    55,
     51,
     299,
     133,
     49,
+    490,
+    55,
     75,
     71,
     289
@@ -11425,7 +11432,6 @@
     132,
     48,
     108,
-    217,
     112,
     170
    ]
@@ -12993,8 +12999,8 @@
     503,
     396,
     103,
-    487,
     131,
+    487,
     105,
     387,
     47,
@@ -14079,8 +14085,16 @@
    "directores": [
     "Kristen Stewart"
    ],
-   "donde_ver": [],
-   "plataformas": [],
+   "donde_ver": [
+    "https://www.filmin.es/pelicula/la-cronologia-del-agua"
+   ],
+   "plataformas": [
+    {
+     "n": "Filmin",
+     "p": "ES",
+     "u": "https://www.filmin.es/pelicula/la-cronologia-del-agua"
+    }
+   ],
    "info": [
     "https://www.imdb.com/title/tt8667404/"
    ],
@@ -14638,7 +14652,6 @@
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-11-25",
    "rel": [
-    514,
     237,
     181,
     238,
@@ -14937,7 +14950,6 @@
     71,
     290,
     394,
-    514,
     481,
     204,
     379,
@@ -15496,8 +15508,16 @@
    "directores": [
     "Lucile Hadzihalilovic"
    ],
-   "donde_ver": [],
-   "plataformas": [],
+   "donde_ver": [
+    "https://www.filmin.es/pelicula/la-torre-de-hielo"
+   ],
+   "plataformas": [
+    {
+     "n": "Filmin",
+     "p": "ES",
+     "u": "https://www.filmin.es/pelicula/la-torre-de-hielo"
+    }
+   ],
    "info": [
     "https://www.imdb.com/title/tt28171985/"
    ],
@@ -16311,11 +16331,11 @@
     273,
     488,
     192,
-    514,
     208,
     481,
     165,
-    223
+    223,
+    42
    ]
   },
   {
@@ -16568,10 +16588,10 @@
     253,
     34,
     379,
-    514,
     511,
     113,
-    394
+    394,
+    296
    ]
   },
   {
@@ -17168,8 +17188,8 @@
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2012-06-26",
    "rel": [
-    278,
     234,
+    278,
     248,
     59,
     230,
@@ -17183,8 +17203,8 @@
     275,
     69,
     138,
-    385,
     484,
+    385,
     371,
     205,
     165
@@ -18275,9 +18295,9 @@
     480,
     186,
     185,
+    383,
     305,
     149,
-    383,
     380,
     366,
     199
@@ -18526,6 +18546,105 @@
     204,
     512,
     161
+   ]
+  },
+  {
+   "id": 512,
+   "tipo": "pelicula",
+   "titulo": "Madres paralelas",
+   "titulo_original": "Madres paralelas",
+   "titulo_latam": null,
+   "pais": "España",
+   "anio": 2021,
+   "anio_fin": null,
+   "sinopsis": "Dos mujeres solteras que se han quedado embarazadas por accidente y que están a punto de dar a luz coinciden en una habitación de hospital: Janis, de mediana edad, no se arrepiente y es feliz; Ana, una adolescente, se siente arrepentida y asustada.",
+   "edad": null,
+   "relevancia": "A",
+   "temporadas": null,
+   "disponible_espana": true,
+   "final_feliz": true,
+   "poster": "512",
+   "generos": [
+    "Drama"
+   ],
+   "tematicas": [
+    "Bisexual",
+    "Bisexualidad",
+    "Diferencia de edad",
+    "Lesbiana",
+    "Lesbianismo",
+    "Maternidad",
+    "Memoria Histórica",
+    "Poliamor",
+    "Roommates",
+    "Secretos"
+   ],
+   "avisos": [
+    {
+     "nombre": "Diferencia de edad",
+     "categoria": null
+    },
+    {
+     "nombre": "Muerte",
+     "categoria": null
+    },
+    {
+     "nombre": "Violación",
+     "categoria": null
+    },
+    {
+     "nombre": "Violencia",
+     "categoria": null
+    }
+   ],
+   "actrices": [
+    "Aitana Sánchez-Gijón",
+    "Arantxa Aranguren",
+    "Julieta Serrano",
+    "Milena Smit",
+    "Penélope Cruz",
+    "Rossy de Palma"
+   ],
+   "directores": [
+    "Pedro Almodóvar"
+   ],
+   "donde_ver": [
+    "https://www.netflix.com/es/title/81346439"
+   ],
+   "plataformas": [
+    {
+     "n": "Netflix",
+     "p": "ES",
+     "u": "https://www.netflix.com/es/title/81346439"
+    }
+   ],
+   "info": [
+    "https://www.imdb.com/title/tt12618926/"
+   ],
+   "letterboxd": "https://letterboxd.com/tmdb/766798/",
+   "publicada": "2026-11-29 00:11:22",
+   "fecha": "2021-10-08",
+   "rel": [
+    513,
+    379,
+    110,
+    517,
+    378,
+    507,
+    503,
+    501,
+    131,
+    505,
+    384,
+    502,
+    54,
+    498,
+    128,
+    504,
+    508,
+    484,
+    391,
+    47
    ]
   },
   {
@@ -20895,97 +21014,6 @@
    ]
   },
   {
-   "id": 512,
-   "tipo": "pelicula",
-   "titulo": "Parallel Mothers",
-   "titulo_original": "Madres paralelas",
-   "titulo_latam": null,
-   "pais": "España",
-   "anio": 2021,
-   "anio_fin": null,
-   "sinopsis": "Dos mujeres solteras que se han quedado embarazadas por accidente y que están a punto de dar a luz coinciden en una habitación de hospital: Janis, de mediana edad, no se arrepiente y es feliz; Ana, una adolescente, se siente arrepentida y asustada.",
-   "edad": null,
-   "relevancia": "A",
-   "temporadas": null,
-   "disponible_espana": true,
-   "final_feliz": true,
-   "poster": "512",
-   "generos": [
-    "Drama"
-   ],
-   "tematicas": [
-    "Bisexual",
-    "Bisexualidad",
-    "Diferencia de edad",
-    "Lesbiana",
-    "Lesbianismo",
-    "Maternidad",
-    "Memoria Histórica",
-    "Poliamor",
-    "Roommates",
-    "Secretos"
-   ],
-   "avisos": [
-    {
-     "nombre": "Diferencia de edad",
-     "categoria": null
-    },
-    {
-     "nombre": "Muerte",
-     "categoria": null
-    },
-    {
-     "nombre": "Violación",
-     "categoria": null
-    },
-    {
-     "nombre": "Violencia",
-     "categoria": null
-    }
-   ],
-   "actrices": [
-    "Aitana Sánchez-Gijón",
-    "Arantxa Aranguren",
-    "Julieta Serrano",
-    "Milena Smit",
-    "Penélope Cruz",
-    "Rossy de Palma"
-   ],
-   "directores": [
-    "Pedro Almodóvar"
-   ],
-   "donde_ver": [],
-   "plataformas": [],
-   "info": [
-    "https://www.imdb.com/title/tt12618926/"
-   ],
-   "letterboxd": "https://letterboxd.com/tmdb/766798/",
-   "publicada": "2026-11-29 00:11:22",
-   "fecha": "2021-10-08",
-   "rel": [
-    513,
-    379,
-    110,
-    517,
-    378,
-    507,
-    503,
-    501,
-    131,
-    505,
-    384,
-    502,
-    54,
-    498,
-    128,
-    504,
-    508,
-    484,
-    391,
-    47
-   ]
-  },
-  {
    "id": 291,
    "tipo": "serie",
    "titulo": "Pequeñas mentirosas: Pecado original",
@@ -22827,9 +22855,9 @@
     56,
     496,
     109,
-    497,
     379,
     512,
+    497,
     238,
     239,
     251,
@@ -23116,8 +23144,16 @@
    "directores": [
     "Rose Glass"
    ],
-   "donde_ver": [],
-   "plataformas": [],
+   "donde_ver": [
+    "https://www.filmin.es/pelicula/sangre-en-los-labios"
+   ],
+   "plataformas": [
+    {
+     "n": "Filmin",
+     "p": "ES",
+     "u": "https://www.filmin.es/pelicula/sangre-en-los-labios"
+    }
+   ],
    "info": [
     "https://www.imdb.com/title/tt19637052/"
    ],
@@ -25516,12 +25552,12 @@
     105,
     484,
     490,
-    111,
     36,
     92,
     110,
     56,
-    109
+    109,
+    379
    ]
   },
   {
@@ -27754,11 +27790,11 @@
     488,
     390,
     255,
+    71,
     277,
     90,
     87,
     89,
-    71,
     375,
     22,
     43
@@ -28489,7 +28525,6 @@
     68,
     66,
     142,
-    514,
     82,
     266,
     81,
@@ -28499,7 +28534,8 @@
     292,
     387,
     400,
-    236
+    236,
+    484
    ]
   },
   {
@@ -28916,7 +28952,6 @@
    "publicada": "2026-11-16 21:37:15",
    "fecha": "2024-12-13",
    "rel": [
-    514,
     181,
     221,
     124,
@@ -28935,125 +28970,8 @@
     371,
     217,
     397,
-    88
-   ]
-  },
-  {
-   "id": 514,
-   "tipo": "pelicula",
-   "titulo": "Tú no eres yo",
-   "titulo_original": "Tú no eres yo",
-   "titulo_latam": null,
-   "pais": "España",
-   "anio": 2024,
-   "anio_fin": null,
-   "sinopsis": "Tras una larga ausencia, Aitana vuelve a casa por Navidad y encuentra que sus padres la han sustituido por una desconocida que usa su ropa, duerme en su cuarto y a la que tratan como a una hija.",
-   "edad": null,
-   "relevancia": "A",
-   "temporadas": null,
-   "disponible_espana": true,
-   "final_feliz": null,
-   "poster": "514",
-   "generos": [
-    "Drama",
-    "Terror"
-   ],
-   "tematicas": [
-    "Clase alta",
-    "Homofobia",
-    "Misterio",
-    "Racismo",
-    "Sectas",
-    "Vegetarianismo"
-   ],
-   "avisos": [
-    {
-     "nombre": "Asesinato",
-     "categoria": null
-    },
-    {
-     "nombre": "Conductas perjudiciales",
-     "categoria": null
-    },
-    {
-     "nombre": "Consumo de alcohol",
-     "categoria": null
-    },
-    {
-     "nombre": "Consumo de drogas",
-     "categoria": null
-    },
-    {
-     "nombre": "Crimen",
-     "categoria": null
-    },
-    {
-     "nombre": "Desnudos",
-     "categoria": null
-    },
-    {
-     "nombre": "Discriminación",
-     "categoria": null
-    },
-    {
-     "nombre": "Homofobia",
-     "categoria": null
-    },
-    {
-     "nombre": "Racismo",
-     "categoria": null
-    },
-    {
-     "nombre": "Ritos extraños",
-     "categoria": null
-    },
-    {
-     "nombre": "Sangre",
-     "categoria": null
-    },
-    {
-     "nombre": "Violencia",
-     "categoria": null
-    }
-   ],
-   "actrices": [
-    "Anna Kurika",
-    "Pilar Almería",
-    "Roser Tapias"
-   ],
-   "directores": [
-    "Marisa Crespo",
-    "Moisés Romero"
-   ],
-   "donde_ver": [],
-   "plataformas": [],
-   "info": [
-    "https://www.imdb.com/title/tt22085300/"
-   ],
-   "letterboxd": "https://letterboxd.com/tmdb/1165464/",
-   "publicada": "2026-11-29 00:11:22",
-   "fecha": "2024-12-13",
-   "rel": [
-    481,
-    379,
-    394,
-    82,
-    237,
-    515,
-    400,
-    236,
-    501,
-    498,
-    504,
-    387,
-    292,
-    87,
-    508,
-    484,
-    489,
-    303,
-    253,
-    34
+    88,
+    385
    ]
   },
   {
