@@ -1,7 +1,7 @@
 {
  "meta": {
-  "generado": "2026-11-27T10:34:43+00:00",
-  "total": 340
+  "generado": "2026-11-29T00:41:59+00:00",
+  "total": 349
  },
  "obras": [
   {
@@ -77,7 +77,7 @@
     238,
     239,
     109,
-    496
+    179
    ]
   },
   {
@@ -305,7 +305,6 @@
     257,
     384,
     484,
-    261,
     238,
     239,
     251,
@@ -314,7 +313,8 @@
     175,
     174,
     115,
-    109
+    109,
+    179
    ]
   },
   {
@@ -380,6 +380,7 @@
     275,
     216,
     234,
+    515,
     248,
     86,
     76,
@@ -466,6 +467,7 @@
    "fecha": "1999-01-17",
    "rel": [
     120,
+    516,
     247,
     232,
     299,
@@ -481,7 +483,6 @@
     70,
     81,
     500,
-    380,
     366,
     199,
     114
@@ -716,14 +717,14 @@
     56,
     110,
     112,
+    517,
     44,
     391,
     387,
     384,
     131,
     484,
-    399,
-    47
+    399
    ]
   },
   {
@@ -974,14 +975,14 @@
     501,
     480,
     396,
+    49,
     384,
     131,
     505,
-    49,
     502,
-    484,
+    508,
     379,
-    110
+    512
    ]
   },
   {
@@ -1072,19 +1073,21 @@
    "publicada": "2026-11-25 00:20:32",
    "fecha": "2026-11-20",
    "rel": [
+    517,
     45,
     506,
     238,
     239,
     170,
+    512,
     109,
     384,
     131,
     505,
     380,
     501,
-    502,
     372,
+    502,
     54,
     262,
     128,
@@ -1172,6 +1175,7 @@
     53,
     87,
     153,
+    508,
     55,
     484,
     263,
@@ -1184,8 +1188,7 @@
     277,
     90,
     394,
-    367,
-    290
+    367
    ]
   },
   {
@@ -1507,13 +1510,13 @@
     480,
     501,
     396,
+    49,
     384,
     131,
     505,
-    49,
+    508,
     484,
-    379,
-    110
+    379
    ]
   },
   {
@@ -1872,13 +1875,13 @@
     211,
     298,
     22,
-    53,
+    515,
     288,
     218,
+    53,
     226,
     390,
     47,
-    255,
     208,
     168,
     170,
@@ -2059,7 +2062,7 @@
     501,
     396,
     487,
-    54,
+    380,
     109,
     112
    ]
@@ -2238,9 +2241,9 @@
     493,
     496,
     367,
+    517,
     499,
-    110,
-    112
+    110
    ]
   },
   {
@@ -2350,6 +2353,218 @@
    ]
   },
   {
+   "id": 508,
+   "tipo": "serie",
+   "titulo": "Arcane",
+   "titulo_original": "Arcane",
+   "titulo_latam": null,
+   "pais": "EE.UU.",
+   "anio": 2021,
+   "anio_fin": 2024,
+   "sinopsis": "Con las dispares ciudades de Piltover y Zaun como telón de fondo, dos hermanas luchan en bandos opuestos de una guerra entre tecnologías mágicas y creencias enfrentadas.",
+   "edad": "16",
+   "relevancia": "A",
+   "temporadas": null,
+   "disponible_espana": true,
+   "final_feliz": true,
+   "poster": "508",
+   "generos": [
+    "Acción",
+    "Animación",
+    "Ciencia ficción",
+    "Drama",
+    "Fantasía"
+   ],
+   "tematicas": [
+    "Amistad",
+    "Amor",
+    "Antiheroína",
+    "Aventura",
+    "Butch",
+    "Diferencias de clase social",
+    "Familia",
+    "Fantasía oscura",
+    "Fascismo",
+    "League of Legends",
+    "Lesbiana",
+    "Lipstick lesbian",
+    "Mafia",
+    "Magia",
+    "Mercenarios",
+    "Misterio",
+    "Policía",
+    "Política",
+    "Premiada",
+    "Protagonista lesbiana",
+    "Pérdida de un ser querido",
+    "Relaciones",
+    "Relaciones interpersonales",
+    "Salvar al mundo",
+    "Steampunk",
+    "Venganza"
+   ],
+   "avisos": [
+    {
+     "nombre": "Alcoholismo",
+     "categoria": null
+    },
+    {
+     "nombre": "Angustia",
+     "categoria": null
+    },
+    {
+     "nombre": "Asesinato",
+     "categoria": null
+    },
+    {
+     "nombre": "Brutalidad policial",
+     "categoria": null
+    },
+    {
+     "nombre": "Conductas perjudiciales",
+     "categoria": null
+    },
+    {
+     "nombre": "Consumo de alcohol",
+     "categoria": null
+    },
+    {
+     "nombre": "Crimen",
+     "categoria": null
+    },
+    {
+     "nombre": "Crímenes de guerra",
+     "categoria": null
+    },
+    {
+     "nombre": "Depresión",
+     "categoria": null
+    },
+    {
+     "nombre": "Desamor",
+     "categoria": null
+    },
+    {
+     "nombre": "Discriminación",
+     "categoria": null
+    },
+    {
+     "nombre": "Duelo",
+     "categoria": null
+    },
+    {
+     "nombre": "Enfermedad",
+     "categoria": null
+    },
+    {
+     "nombre": "Enfermedad Mental",
+     "categoria": null
+    },
+    {
+     "nombre": "Engaños y Mentiras",
+     "categoria": null
+    },
+    {
+     "nombre": "Ideas suicidas",
+     "categoria": null
+    },
+    {
+     "nombre": "Manipulación",
+     "categoria": null
+    },
+    {
+     "nombre": "Muerte",
+     "categoria": null
+    },
+    {
+     "nombre": "Obsesión",
+     "categoria": null
+    },
+    {
+     "nombre": "Prostitución",
+     "categoria": null
+    },
+    {
+     "nombre": "Psicópata",
+     "categoria": null
+    },
+    {
+     "nombre": "Religión",
+     "categoria": null
+    },
+    {
+     "nombre": "Ritos extraños",
+     "categoria": null
+    },
+    {
+     "nombre": "Sangre",
+     "categoria": null
+    },
+    {
+     "nombre": "Sexo",
+     "categoria": null
+    },
+    {
+     "nombre": "Sexo explícito",
+     "categoria": null
+    },
+    {
+     "nombre": "Violencia",
+     "categoria": null
+    },
+    {
+     "nombre": "Violencia explícita",
+     "categoria": null
+    }
+   ],
+   "actrices": [
+    "Hailee Steinfeld",
+    "Katie Leung"
+   ],
+   "directores": [
+    "Alex Yee",
+    "Christian Linke"
+   ],
+   "donde_ver": [
+    "https://www.netflix.com/es/title/81435684"
+   ],
+   "plataformas": [
+    {
+     "n": "Netflix",
+     "p": "ES",
+     "u": "https://www.netflix.com/es/title/81435684"
+    }
+   ],
+   "info": [
+    "https://www.imdb.com/title/tt11126994/"
+   ],
+   "letterboxd": null,
+   "publicada": "2026-11-29 00:11:22",
+   "fecha": "2021-11-06",
+   "rel": [
+    47,
+    263,
+    490,
+    489,
+    48,
+    51,
+    505,
+    504,
+    105,
+    255,
+    392,
+    502,
+    49,
+    43,
+    484,
+    397,
+    498,
+    517,
+    367,
+    56
+   ]
+  },
+  {
    "id": 56,
    "tipo": "pelicula",
    "titulo": "Asagao to Kase-san",
@@ -2404,6 +2619,7 @@
    "fecha": "2018-06-09",
    "rel": [
     110,
+    517,
     109,
     499,
     506,
@@ -2415,14 +2631,13 @@
     498,
     399,
     480,
+    508,
     103,
     47,
     131,
     484,
     130,
-    381,
-    391,
-    398
+    381
    ]
   },
   {
@@ -2572,6 +2787,7 @@
     490,
     484,
     173,
+    508,
     108,
     49,
     217,
@@ -2675,9 +2891,9 @@
     397,
     86,
     278,
+    515,
     248,
-    76,
-    371
+    76
    ]
   },
   {
@@ -2739,17 +2955,17 @@
     105,
     490,
     399,
-    47,
-    49,
     501,
     503,
     396,
     295,
+    47,
+    508,
+    49,
     380,
     107,
     130,
     131,
-    381,
     497,
     109
    ]
@@ -2811,10 +3027,10 @@
     380,
     381,
     262,
-    128,
-    129,
     483,
     387,
+    128,
+    129,
     398,
     391,
     130,
@@ -3038,6 +3254,7 @@
     87,
     89,
     86,
+    515,
     298,
     59,
     99,
@@ -3050,8 +3267,7 @@
     114,
     165,
     223,
-    97,
-    42
+    97
    ]
   },
   {
@@ -3174,20 +3390,20 @@
     504,
     397,
     55,
-    219,
     138,
+    219,
     53,
+    508,
     87,
     47,
     282,
     372,
     242,
     54,
-    61,
     80,
     78,
-    377,
     68,
+    377,
     189,
     394
    ]
@@ -3252,11 +3468,11 @@
     486,
     251,
     115,
-    37,
     206,
     31,
     135,
     110,
+    142,
     386,
     387,
     236,
@@ -3347,6 +3563,119 @@
     395,
     305,
     33
+   ]
+  },
+  {
+   "id": 513,
+   "tipo": "pelicula",
+   "titulo": "Blue Jean",
+   "titulo_original": "Blue Jean",
+   "titulo_latam": null,
+   "pais": "Reino Unido",
+   "anio": 2023,
+   "anio_fin": null,
+   "sinopsis": "En 1988, una profesora homosexual se ve enfrentada a un grave problema cuando un nuevo estudiante amenaza con revelar su secreto.",
+   "edad": null,
+   "relevancia": "A",
+   "temporadas": null,
+   "disponible_espana": true,
+   "final_feliz": true,
+   "poster": "513",
+   "generos": [
+    "Drama"
+   ],
+   "tematicas": [
+    "Acoso",
+    "Acoso escolar",
+    "Adolescencia",
+    "Butch",
+    "Dilema moral",
+    "Lesbiana",
+    "Lesbianismo",
+    "Lesbofobia"
+   ],
+   "avisos": [
+    {
+     "nombre": "Acoso",
+     "categoria": null
+    },
+    {
+     "nombre": "Acoso escolar",
+     "categoria": null
+    },
+    {
+     "nombre": "Discriminación",
+     "categoria": null
+    },
+    {
+     "nombre": "Engaños y Mentiras",
+     "categoria": null
+    },
+    {
+     "nombre": "Homofobia",
+     "categoria": null
+    },
+    {
+     "nombre": "Lesbofobia",
+     "categoria": null
+    },
+    {
+     "nombre": "Manipulación",
+     "categoria": null
+    },
+    {
+     "nombre": "Violencia",
+     "categoria": null
+    }
+   ],
+   "actrices": [
+    "Amy Booth-Steel",
+    "Kate Soulsby",
+    "Kerrie Hayes",
+    "Lucy Halliday",
+    "Rosy McEwen",
+    "Stacy Abalogun"
+   ],
+   "directores": [
+    "Georgia Oakley"
+   ],
+   "donde_ver": [
+    "https://www.filmin.es/pelicula/blue-jean"
+   ],
+   "plataformas": [
+    {
+     "n": "Filmin",
+     "p": "ES",
+     "u": "https://www.filmin.es/pelicula/blue-jean"
+    }
+   ],
+   "info": [
+    "https://www.imdb.com/title/tt8649344/"
+   ],
+   "letterboxd": "https://letterboxd.com/tmdb/971699/",
+   "publicada": "2026-11-29 00:11:22",
+   "fecha": "2023-04-05",
+   "rel": [
+    379,
+    512,
+    36,
+    296,
+    378,
+    517,
+    480,
+    508,
+    498,
+    501,
+    503,
+    504,
+    505,
+    384,
+    502,
+    484,
+    391,
+    47,
+    381,
+    236
    ]
   },
   {
@@ -3485,6 +3814,7 @@
     266,
     102,
     47,
+    516,
     33,
     52,
     50,
@@ -3498,7 +3828,6 @@
     83,
     86,
     298,
-    138,
     237,
     97,
     204
@@ -3574,6 +3903,7 @@
     490,
     489,
     484,
+    508,
     485,
     54
    ]
@@ -3650,14 +3980,14 @@
     239,
     115,
     109,
-    240,
     380,
     483,
     387,
     139,
     398,
     391,
-    130
+    130,
+    257
    ]
   },
   {
@@ -3847,8 +4177,8 @@
     277,
     87,
     196,
-    47,
     375,
+    47,
     88,
     55,
     53,
@@ -3857,11 +4187,11 @@
     263,
     138,
     489,
-    288,
-    298,
     490,
+    288,
     482,
-    168
+    168,
+    170
    ]
   },
   {
@@ -4101,17 +4431,17 @@
     135,
     40,
     142,
+    509,
     399,
     130,
     87,
     89,
+    214,
     47,
     132,
-    214,
     128,
     129,
-    103,
-    177
+    103
    ]
   },
   {
@@ -4391,14 +4721,14 @@
     112,
     56,
     109,
+    379,
     498,
     501,
     503,
     396,
     295,
     103,
-    128,
-    129
+    128
    ]
   },
   {
@@ -4473,6 +4803,7 @@
     47,
     48,
     108,
+    508,
     107,
     392,
     54,
@@ -4481,14 +4812,13 @@
     129,
     263,
     32,
-    504,
     132,
+    504,
     484,
     489,
     490,
-    56,
-    170,
-    109
+    517,
+    56
    ]
   },
   {
@@ -4798,23 +5128,23 @@
     42,
     165,
     223,
-    135,
     155,
+    135,
     481,
     482,
     78,
     192,
     110,
     124,
+    512,
     205,
     497,
     189,
     501,
-    284,
     480,
+    284,
     488,
-    489,
-    397
+    489
    ]
   },
   {
@@ -5187,12 +5517,12 @@
     131,
     387,
     398,
-    395,
     490,
-    384,
-    505,
+    395,
     130,
     381,
+    384,
+    505,
     56,
     110,
     109
@@ -5496,12 +5826,13 @@
     192,
     42,
     148,
-    481,
     205,
+    481,
     124,
     100,
     158,
     394,
+    515,
     371,
     397,
     490,
@@ -5510,8 +5841,7 @@
     488,
     489,
     88,
-    69,
-    278
+    69
    ]
   },
   {
@@ -5603,19 +5933,19 @@
    "fecha": "2020-05-22",
    "rel": [
     76,
-    59,
     273,
+    59,
     69,
     275,
     371,
     217,
+    515,
     488,
     490,
     234,
     266,
     400,
     489,
-    397,
     205,
     165,
     223,
@@ -6063,15 +6393,15 @@
     50,
     255,
     273,
-    293,
     87,
+    293,
     48,
+    515,
     275,
     32,
     69,
     288,
-    385,
-    371,
+    43,
     205
    ]
   },
@@ -6124,12 +6454,13 @@
     246,
     282,
     87,
-    242,
     51,
+    242,
+    508,
     83,
     6,
-    219,
     50,
+    219,
     489,
     504,
     47,
@@ -6138,8 +6469,7 @@
     48,
     484,
     53,
-    134,
-    245
+    517
    ]
   },
   {
@@ -6433,6 +6763,7 @@
     170,
     140,
     169,
+    513,
     379,
     161,
     159
@@ -6508,16 +6839,16 @@
     273,
     217,
     137,
+    164,
+    516,
     247,
     232,
     256,
-    164,
     51,
     283,
     49,
     187,
-    107,
-    149
+    107
    ]
   },
   {
@@ -6666,6 +6997,7 @@
     105,
     54,
     47,
+    508,
     53,
     89,
     87,
@@ -6673,14 +7005,13 @@
     132,
     107,
     502,
+    390,
     50,
     48,
     51,
     52,
-    390,
     106,
     490,
-    489,
     56
    ]
   },
@@ -6737,6 +7068,7 @@
     71,
     61,
     273,
+    508,
     166,
     202,
     394,
@@ -6972,6 +7304,7 @@
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-11-15",
    "rel": [
+    516,
     247,
     256,
     398,
@@ -6987,7 +7320,6 @@
     261,
     33,
     399,
-    480,
     366,
     394,
     199,
@@ -7333,6 +7665,7 @@
     490,
     384,
     397,
+    508,
     489,
     47,
     501,
@@ -7340,11 +7673,10 @@
     396,
     480,
     387,
-    392,
     399,
     485,
-    487,
-    379
+    379,
+    517
    ]
   },
   {
@@ -7533,22 +7865,22 @@
     150,
     251,
     367,
+    517,
     109,
     379,
+    513,
+    512,
     44,
     56,
     110,
-    115,
     381,
-    391,
     380,
+    391,
     263,
     505,
     384,
     130,
-    484,
-    504,
-    498
+    484
    ]
   },
   {
@@ -7775,23 +8107,23 @@
     489,
     235,
     88,
+    508,
     59,
     371,
-    505,
     303,
     397,
+    505,
+    515,
     498,
     501,
     503,
     236,
     71,
-    500,
+    381,
     42,
     148,
     290,
-    91,
-    165,
-    223
+    91
    ]
   },
   {
@@ -7860,6 +8192,7 @@
     502,
     487,
     263,
+    508,
     490,
     384,
     387,
@@ -7871,8 +8204,7 @@
     380,
     483,
     498,
-    501,
-    399,
+    517,
     378
    ]
   },
@@ -8080,13 +8412,13 @@
     394,
     379,
     159,
+    513,
+    512,
     191,
-    369,
     498,
     501,
     503,
-    480,
-    500
+    480
    ]
   },
   {
@@ -8156,17 +8488,17 @@
     51,
     53,
     49,
+    508,
     55,
     106,
     83,
     102,
     126,
-    282,
     89,
     87,
+    282,
     108,
     132,
-    245,
     74,
     377
    ]
@@ -8267,9 +8599,11 @@
    "fecha": "2019-05-24",
    "rel": [
     92,
+    513,
     110,
     56,
     109,
+    379,
     498,
     501,
     503,
@@ -8283,9 +8617,7 @@
     387,
     54,
     105,
-    484,
-    490,
-    111
+    484
    ]
   },
   {
@@ -8391,7 +8723,7 @@
     274,
     275,
     262,
-    283,
+    511,
     82,
     296,
     379,
@@ -8456,6 +8788,7 @@
    "rel": [
     32,
     255,
+    508,
     489,
     145,
     51,
@@ -8643,7 +8976,7 @@
     254,
     110,
     499,
-    161
+    512
    ]
   },
   {
@@ -8997,6 +9330,7 @@
     275,
     216,
     234,
+    515,
     248,
     86,
     76,
@@ -9185,10 +9519,10 @@
     279,
     171,
     274,
-    146,
     304,
-    500,
+    146,
     61,
+    500,
     222,
     378,
     493,
@@ -9309,8 +9643,8 @@
     90,
     59,
     291,
-    299,
     43,
+    299,
     47,
     227,
     169,
@@ -9439,13 +9773,13 @@
     273,
     490,
     76,
+    515,
     275,
     504,
     59,
     371,
     218,
     81,
-    248,
     221,
     481,
     205,
@@ -9936,17 +10270,17 @@
     505,
     384,
     502,
+    508,
     484,
-    504,
     80,
     78,
     68,
     379,
     159,
+    513,
+    512,
     191,
-    189,
-    155,
-    166
+    189
    ]
   },
   {
@@ -10055,6 +10389,7 @@
    "fecha": "2014-02-10",
    "rel": [
     150,
+    517,
     506,
     493,
     109,
@@ -10067,12 +10402,12 @@
     490,
     498,
     502,
+    508,
     103,
     105,
     236,
     395,
-    49,
-    111
+    49
    ]
   },
   {
@@ -10168,11 +10503,11 @@
     378,
     109,
     379,
+    296,
+    517,
     238,
     239,
     251,
-    296,
-    110,
     115
    ]
   },
@@ -10261,8 +10596,8 @@
     175,
     174,
     179,
-    499,
     506,
+    499,
     493,
     380,
     398,
@@ -10438,18 +10773,18 @@
     254,
     384,
     280,
-    505,
     71,
+    505,
     391,
     138,
     387,
     53,
     77,
     171,
-    484,
     272,
     378,
-    204
+    204,
+    394
    ]
   },
   {
@@ -10505,8 +10840,8 @@
     399,
     273,
     34,
-    270,
     103,
+    270,
     136,
     105,
     253,
@@ -10571,20 +10906,20 @@
     133,
     83,
     33,
+    516,
     232,
     256,
     280,
     107,
+    102,
+    134,
     299,
     64,
     34,
-    102,
-    134,
     289,
     261,
+    508,
     47,
-    103,
-    136,
     366,
     199,
     114
@@ -10687,6 +11022,7 @@
    "fecha": "2019-11-29",
    "rel": [
     47,
+    508,
     55,
     134,
     50,
@@ -10696,16 +11032,15 @@
     244,
     390,
     83,
-    282,
     138,
     263,
     89,
+    282,
     49,
     484,
     33,
     22,
-    375,
-    87
+    517
    ]
   },
   {
@@ -10896,11 +11231,11 @@
     503,
     498,
     396,
-    395,
     115,
     109,
     493,
-    496
+    496,
+    176
    ]
   },
   {
@@ -11029,8 +11364,8 @@
     380,
     384,
     131,
-    489,
     257,
+    489,
     498,
     399,
     109,
@@ -11091,6 +11426,7 @@
    "fecha": "2014-04-28",
    "rel": [
     43,
+    508,
     47,
     49,
     132,
@@ -11342,6 +11678,7 @@
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-05-17",
    "rel": [
+    515,
     254,
     302,
     248,
@@ -11353,15 +11690,14 @@
     234,
     490,
     272,
+    508,
     226,
     32,
     86,
     224,
-    372,
-    371,
     394,
-    259,
-    101
+    509,
+    259
    ]
   },
   {
@@ -11612,17 +11948,17 @@
     48,
     47,
     107,
+    508,
     105,
     255,
     54,
     392,
-    489,
     128,
     129,
+    489,
     43,
     131,
-    490,
-    103,
+    517,
     56,
     112,
     170
@@ -11915,10 +12251,10 @@
     226,
     230,
     209,
+    515,
     272,
     32,
-    224,
-    372
+    224
    ]
   },
   {
@@ -12001,6 +12337,7 @@
     124,
     205,
     79,
+    515,
     371,
     488,
     489,
@@ -12009,8 +12346,7 @@
     248,
     273,
     69,
-    278,
-    275
+    278
    ]
   },
   {
@@ -12098,9 +12434,9 @@
     275,
     138,
     146,
+    262,
     144,
     278,
-    50,
     237,
     204,
     378,
@@ -12253,8 +12589,8 @@
     370,
     299,
     134,
-    74,
-    56
+    56,
+    74
    ]
   },
   {
@@ -12412,7 +12748,6 @@
     160,
     366,
     199,
-    151,
     49,
     88,
     89,
@@ -12424,6 +12759,7 @@
     50,
     34,
     126,
+    516,
     247,
     232,
     256
@@ -12655,6 +12991,7 @@
     489,
     504,
     484,
+    508,
     505,
     498,
     399,
@@ -12668,8 +13005,7 @@
     387,
     47,
     485,
-    367,
-    109
+    367
    ]
   },
   {
@@ -12799,6 +13135,7 @@
     32,
     397,
     487,
+    508,
     484,
     502,
     498,
@@ -12813,8 +13150,7 @@
     387,
     398,
     380,
-    42,
-    170
+    42
    ]
   },
   {
@@ -12899,13 +13235,14 @@
     88,
     371,
     503,
-    254,
+    515,
     275,
+    254,
     490,
     397,
     248,
-    484,
     81,
+    484,
     273,
     233,
     97,
@@ -12914,8 +13251,7 @@
     165,
     100,
     192,
-    123,
-    79
+    123
    ]
   },
   {
@@ -13124,7 +13460,7 @@
     202,
     36,
     93,
-    92,
+    515,
     371,
     88,
     372,
@@ -13227,13 +13563,12 @@
    "publicada": "2026-10-21 08:48:57",
    "fecha": "2018-07-18",
    "rel": [
+    513,
+    512,
     110,
     45,
     109,
     56,
-    378,
-    150,
-    238,
     236,
     498,
     399,
@@ -13246,6 +13581,7 @@
     504,
     372,
     502,
+    508,
     484
    ]
   },
@@ -13322,6 +13658,7 @@
     108,
     489,
     49,
+    508,
     234
    ]
   },
@@ -13389,6 +13726,7 @@
    "rel": [
     189,
     394,
+    511,
     166,
     154,
     68,
@@ -13565,9 +13903,9 @@
     271,
     227,
     218,
-    216,
     277,
     90,
+    216,
     22,
     288,
     63,
@@ -13667,6 +14005,123 @@
     51,
     49,
     48
+   ]
+  },
+  {
+   "id": 511,
+   "tipo": "pelicula",
+   "titulo": "La cronología del agua",
+   "titulo_original": "The Chronology of Water",
+   "titulo_latam": null,
+   "pais": "EE.UU., Francia, Letonia",
+   "anio": 2025,
+   "anio_fin": null,
+   "sinopsis": "La escritora Lidia Yuknavitch encontró la salvación, tras una infancia y juventud marcados por los abusos y adicciones, en la literatura y la natación y acabó convirtiéndose en una exitosa maestra, madre y escritora.",
+   "edad": null,
+   "relevancia": "A",
+   "temporadas": null,
+   "disponible_espana": true,
+   "final_feliz": false,
+   "poster": "511",
+   "generos": [
+    "Biográfico",
+    "Drama"
+   ],
+   "tematicas": [
+    "Bisexual",
+    "Bisexualidad",
+    "Deportes"
+   ],
+   "avisos": [
+    {
+     "nombre": "Abuso",
+     "categoria": null
+    },
+    {
+     "nombre": "Abuso sexual",
+     "categoria": null
+    },
+    {
+     "nombre": "Alzheimer",
+     "categoria": null
+    },
+    {
+     "nombre": "Cruda",
+     "categoria": null
+    },
+    {
+     "nombre": "Enfermedad",
+     "categoria": null
+    },
+    {
+     "nombre": "Incesto",
+     "categoria": null
+    },
+    {
+     "nombre": "Maltrato",
+     "categoria": null
+    },
+    {
+     "nombre": "Pederastia",
+     "categoria": null
+    },
+    {
+     "nombre": "Violación",
+     "categoria": null
+    },
+    {
+     "nombre": "Violencia",
+     "categoria": null
+    }
+   ],
+   "actrices": [
+    "Eleanor Hahn",
+    "Esmé Creed-Miles",
+    "Imogen Poots",
+    "Kim Gordon",
+    "Susannah Flood",
+    "Thora Birch"
+   ],
+   "directores": [
+    "Kristen Stewart"
+   ],
+   "donde_ver": [
+    "https://www.filmin.es/pelicula/la-cronologia-del-agua"
+   ],
+   "plataformas": [
+    {
+     "n": "Filmin",
+     "p": "ES",
+     "u": "https://www.filmin.es/pelicula/la-cronologia-del-agua"
+    }
+   ],
+   "info": [
+    "https://www.imdb.com/title/tt8667404/"
+   ],
+   "letterboxd": "https://letterboxd.com/tmdb/524635/",
+   "publicada": "2026-11-29 00:11:22",
+   "fecha": "2026-01-09",
+   "rel": [
+    512,
+    161,
+    110,
+    113,
+    204,
+    292,
+    71,
+    400,
+    250,
+    269,
+    286,
+    272,
+    254,
+    131,
+    500,
+    371,
+    55,
+    515,
+    53,
+    47
    ]
   },
   {
@@ -14030,11 +14485,12 @@
     47,
     51,
     49,
+    508,
     108,
     132,
     107,
-    392,
     504,
+    392,
     255,
     105,
     484,
@@ -14042,8 +14498,7 @@
     43,
     399,
     131,
-    130,
-    128,
+    517,
     56,
     109,
     112
@@ -14113,11 +14568,11 @@
    "rel": [
     44,
     378,
+    517,
     109,
     379,
     56,
     110,
-    366,
     257,
     380,
     130,
@@ -14128,9 +14583,9 @@
     105,
     498,
     502,
+    508,
     399,
-    54,
-    395
+    54
    ]
   },
   {
@@ -14300,10 +14755,10 @@
     216,
     291,
     49,
-    226,
     277,
     90,
     89,
+    226,
     132,
     372
    ]
@@ -14648,6 +15103,7 @@
     22,
     196,
     375,
+    515,
     218,
     43,
     255,
@@ -14661,8 +15117,7 @@
     170,
     482,
     169,
-    296,
-    207
+    296
    ]
   },
   {
@@ -14730,25 +15185,25 @@
    "fecha": "1934-02-09",
    "rel": [
     220,
-    170,
-    300,
+    517,
     224,
     52,
     50,
     48,
     134,
+    504,
     219,
     242,
     143,
     392,
-    504,
     47,
     282,
     51,
     246,
     83,
     6,
-    53
+    53,
+    508
    ]
   },
   {
@@ -14825,8 +15280,8 @@
     43,
     272,
     375,
-    47,
     218,
+    47,
     53,
     55,
     390,
@@ -14903,6 +15358,7 @@
     48,
     53,
     134,
+    508,
     242,
     246,
     143,
@@ -14912,8 +15368,7 @@
     504,
     224,
     219,
-    300,
-    377
+    300
    ]
   },
   {
@@ -15001,12 +15456,84 @@
     396,
     489,
     103,
+    508,
     485,
     387,
     105,
     47,
-    381,
     109
+   ]
+  },
+  {
+   "id": 510,
+   "tipo": "pelicula",
+   "titulo": "La torre de hielo",
+   "titulo_original": "La Tour de glace",
+   "titulo_latam": null,
+   "pais": "Francia, Alemania",
+   "anio": 2025,
+   "anio_fin": null,
+   "sinopsis": "Años 70. Atraída por las luces de la ciudad, Jeanne, de 16 años, huye de un orfanato situado en lo alto de las montañas. Se refugia en un estudio de cine que explora en secreto por las noches. Durante el día se rueda allí la película La Reina de las Nieves, protagonizada por la enigmática Cristina. Jeanne cae inmediatamente bajo el hechizo de la bella y atormentada estrella. Entre la actriz y la chica surge una fascinación mutua. Poco a poco, Jeanne empieza a desempeñar un papel cada vez más importante en el rodaje. A medida que crece su obsesión por el reino de la Reina de las Nieves, entre el plató y la pantalla, el cine y la realidad se funden en un juego mágico y laberíntico. Pero hay un precio que pagar. ¿Ama Jeanne a la Reina de las Nieves lo suficiente como para hacer el sacrificio que ella exige?",
+   "edad": "16",
+   "relevancia": "B",
+   "temporadas": null,
+   "disponible_espana": true,
+   "final_feliz": false,
+   "poster": "510",
+   "generos": [
+    "Drama",
+    "Fantasía"
+   ],
+   "tematicas": [
+    "Cuento de hadas",
+    "Diferencia de edad",
+    "Huir de casa",
+    "Metacine",
+    "Relación madre-hija"
+   ],
+   "avisos": [
+    {
+     "nombre": "Diferencia de edad",
+     "categoria": null
+    }
+   ],
+   "actrices": [
+    "Clara Pacini",
+    "Dounia Sichov",
+    "Lila-Rose Gilberti",
+    "Marine Gesbert",
+    "Marion Cotillard",
+    "Valentina Vezzoso"
+   ],
+   "directores": [
+    "Lucile Hadzihalilovic"
+   ],
+   "donde_ver": [
+    "https://www.filmin.es/pelicula/la-torre-de-hielo"
+   ],
+   "plataformas": [
+    {
+     "n": "Filmin",
+     "p": "ES",
+     "u": "https://www.filmin.es/pelicula/la-torre-de-hielo"
+    }
+   ],
+   "info": [
+    "https://www.imdb.com/title/tt28171985/"
+   ],
+   "letterboxd": "https://letterboxd.com/tmdb/1143440/",
+   "publicada": "2026-11-29 00:11:22",
+   "fecha": "2026-03-06",
+   "rel": [
+    512,
+    135,
+    148,
+    507,
+    128,
+    501,
+    284,
+    384,
+    502
    ]
   },
   {
@@ -15103,10 +15630,12 @@
     159,
     167,
     379,
+    512,
     110,
     188,
     203,
     91,
+    511,
     206,
     222,
     202,
@@ -15115,8 +15644,6 @@
     482,
     38,
     73,
-    135,
-    35,
     71,
     75,
     236
@@ -15207,8 +15734,8 @@
     381,
     399,
     214,
-    284,
     498,
+    284,
     274,
     34,
     45,
@@ -15494,6 +16021,7 @@
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2016-01-05",
    "rel": [
+    508,
     47,
     53,
     143,
@@ -15512,8 +16040,7 @@
     49,
     83,
     6,
-    377,
-    300
+    517
    ]
   },
   {
@@ -15683,10 +16210,132 @@
     500,
     371,
     292,
-    293,
-    106,
     183,
-    119
+    119,
+    128,
+    129
+   ]
+  },
+  {
+   "id": 515,
+   "tipo": "serie",
+   "titulo": "Las esposas cazadoras",
+   "titulo_original": "The Hunting Wives",
+   "titulo_latam": null,
+   "pais": "EE.UU.",
+   "anio": 2025,
+   "anio_fin": null,
+   "sinopsis": "Sophie O'Neil se traslada al profundo este de Texas y sucumbe a los encantos de Margo, una socialité de la zona. Su vida pronto se ve consumida por la obsesión, la seducción y el asesinato",
+   "edad": "18",
+   "relevancia": "A",
+   "temporadas": "2026-02-01 00:00:00",
+   "disponible_espana": true,
+   "final_feliz": null,
+   "poster": "515",
+   "generos": [
+    "Drama",
+    "Terror",
+    "Thriller"
+   ],
+   "tematicas": [
+    "Asesinato",
+    "Bisexual",
+    "Body Horror",
+    "Cazadores",
+    "Crimen",
+    "Erótico-festivo",
+    "Misterio",
+    "Sobriedad",
+    "Suspense"
+   ],
+   "avisos": [
+    {
+     "nombre": "Asesinato",
+     "categoria": null
+    },
+    {
+     "nombre": "Body Horror",
+     "categoria": null
+    },
+    {
+     "nombre": "Crimen",
+     "categoria": null
+    },
+    {
+     "nombre": "Desnudos",
+     "categoria": null
+    },
+    {
+     "nombre": "Engaños y Mentiras",
+     "categoria": null
+    },
+    {
+     "nombre": "Manipulación",
+     "categoria": null
+    },
+    {
+     "nombre": "Pareja tóxica",
+     "categoria": null
+    },
+    {
+     "nombre": "Sexo",
+     "categoria": null
+    },
+    {
+     "nombre": "Sexo explícito",
+     "categoria": null
+    },
+    {
+     "nombre": "Violencia",
+     "categoria": null
+    }
+   ],
+   "actrices": [
+    "Brittany Snow",
+    "Jaime Ray Newman",
+    "Karen Rodriguez",
+    "Malin Akerman"
+   ],
+   "directores": [
+    "Rebecca Perry Cutter"
+   ],
+   "donde_ver": [
+    "https://www.netflix.com/es/title/82013700"
+   ],
+   "plataformas": [
+    {
+     "n": "Netflix",
+     "p": "ES",
+     "u": "https://www.netflix.com/es/title/82013700"
+    }
+   ],
+   "info": [
+    "https://www.imdb.com/title/tt31038430/"
+   ],
+   "letterboxd": null,
+   "publicada": "2026-11-29 00:11:22",
+   "fecha": "2025-07-21",
+   "rel": [
+    230,
+    371,
+    88,
+    277,
+    372,
+    375,
+    216,
+    397,
+    489,
+    490,
+    248,
+    226,
+    273,
+    488,
+    192,
+    208,
+    481,
+    165,
+    223,
+    42
    ]
   },
   {
@@ -15939,10 +16588,10 @@
     253,
     34,
     379,
+    511,
     113,
     394,
-    296,
-    237
+    296
    ]
   },
   {
@@ -16128,6 +16777,7 @@
    "fecha": "2016-01-21",
    "rel": [
     505,
+    508,
     392,
     47,
     395,
@@ -16138,15 +16788,14 @@
     503,
     54,
     51,
-    48,
     367,
+    517,
     109,
     378,
     44,
     506,
     115,
-    499,
-    56
+    499
    ]
   },
   {
@@ -16539,8 +17188,8 @@
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2012-06-26",
    "rel": [
-    278,
     234,
+    278,
     248,
     59,
     230,
@@ -16550,13 +17199,13 @@
     273,
     64,
     489,
+    515,
     275,
     69,
     138,
-    385,
     484,
+    385,
     371,
-    217,
     205,
     165
    ]
@@ -16645,7 +17294,7 @@
     136,
     105,
     126,
-    490,
+    508,
     205
    ]
   },
@@ -16754,6 +17403,7 @@
     158,
     296,
     375,
+    515,
     372,
     226,
     298,
@@ -16764,10 +17414,9 @@
     53,
     264,
     505,
+    508,
     216,
-    137,
-    385,
-    116
+    137
    ]
   },
   {
@@ -17556,8 +18205,8 @@
     170,
     110,
     109,
-    379,
     56,
+    379,
     112
    ]
   },
@@ -17636,6 +18285,7 @@
     270,
     187,
     34,
+    516,
     247,
     232,
     256,
@@ -17645,13 +18295,12 @@
     480,
     186,
     185,
+    383,
     305,
     149,
     380,
-    383,
     366,
-    199,
-    38
+    199
    ]
   },
   {
@@ -17722,11 +18371,11 @@
     482,
     148,
     56,
+    512,
     109,
     379,
     161,
     159,
-    155,
     501,
     284,
     103,
@@ -17895,8 +18544,107 @@
     502,
     55,
     204,
-    161,
-    45
+    512,
+    161
+   ]
+  },
+  {
+   "id": 512,
+   "tipo": "pelicula",
+   "titulo": "Madres paralelas",
+   "titulo_original": "Madres paralelas",
+   "titulo_latam": null,
+   "pais": "España",
+   "anio": 2021,
+   "anio_fin": null,
+   "sinopsis": "Dos mujeres solteras que se han quedado embarazadas por accidente y que están a punto de dar a luz coinciden en una habitación de hospital: Janis, de mediana edad, no se arrepiente y es feliz; Ana, una adolescente, se siente arrepentida y asustada.",
+   "edad": null,
+   "relevancia": "A",
+   "temporadas": null,
+   "disponible_espana": true,
+   "final_feliz": true,
+   "poster": "512",
+   "generos": [
+    "Drama"
+   ],
+   "tematicas": [
+    "Bisexual",
+    "Bisexualidad",
+    "Diferencia de edad",
+    "Lesbiana",
+    "Lesbianismo",
+    "Maternidad",
+    "Memoria Histórica",
+    "Poliamor",
+    "Roommates",
+    "Secretos"
+   ],
+   "avisos": [
+    {
+     "nombre": "Diferencia de edad",
+     "categoria": null
+    },
+    {
+     "nombre": "Muerte",
+     "categoria": null
+    },
+    {
+     "nombre": "Violación",
+     "categoria": null
+    },
+    {
+     "nombre": "Violencia",
+     "categoria": null
+    }
+   ],
+   "actrices": [
+    "Aitana Sánchez-Gijón",
+    "Arantxa Aranguren",
+    "Julieta Serrano",
+    "Milena Smit",
+    "Penélope Cruz",
+    "Rossy de Palma"
+   ],
+   "directores": [
+    "Pedro Almodóvar"
+   ],
+   "donde_ver": [
+    "https://www.netflix.com/es/title/81346439"
+   ],
+   "plataformas": [
+    {
+     "n": "Netflix",
+     "p": "ES",
+     "u": "https://www.netflix.com/es/title/81346439"
+    }
+   ],
+   "info": [
+    "https://www.imdb.com/title/tt12618926/"
+   ],
+   "letterboxd": "https://letterboxd.com/tmdb/766798/",
+   "publicada": "2026-11-29 00:11:22",
+   "fecha": "2021-10-08",
+   "rel": [
+    513,
+    379,
+    110,
+    517,
+    378,
+    507,
+    503,
+    501,
+    131,
+    505,
+    384,
+    502,
+    54,
+    498,
+    128,
+    504,
+    508,
+    484,
+    391,
+    47
    ]
   },
   {
@@ -18033,10 +18781,10 @@
     134,
     67,
     49,
+    508,
     51,
     83,
     47,
-    81,
     56
    ]
   },
@@ -18425,6 +19173,7 @@
     372,
     250,
     224,
+    515,
     397,
     484,
     490,
@@ -18434,8 +19183,7 @@
     226,
     230,
     272,
-    32,
-    254
+    32
    ]
   },
   {
@@ -18915,19 +19663,19 @@
     216,
     278,
     385,
+    515,
     76,
     371,
     59,
     488,
+    516,
     75,
-    236,
     79,
     165,
     223,
     205,
     39,
-    65,
-    192
+    65
    ]
   },
   {
@@ -19051,6 +19799,7 @@
     482,
     379,
     290,
+    517,
     368,
     271,
     217,
@@ -19280,23 +20029,23 @@
     60,
     246,
     392,
-    143,
     83,
     51,
+    143,
     6,
     244,
     390,
+    89,
     504,
     224,
-    89,
-    219,
     263,
     47,
     50,
     52,
     48,
-    53,
-    134
+    219,
+    508,
+    53
    ]
   },
   {
@@ -19359,6 +20108,7 @@
     397,
     254,
     248,
+    508,
     76,
     64,
     234,
@@ -19510,7 +20260,8 @@
     370,
     272,
     54,
-    50
+    50,
+    512
    ]
   },
   {
@@ -19985,6 +20736,7 @@
    "fecha": "2013-03-30",
    "rel": [
     87,
+    508,
     281,
     490,
     75,
@@ -19998,7 +20750,6 @@
     392,
     24,
     505,
-    484,
     367,
     109,
     379,
@@ -20142,9 +20893,9 @@
     480,
     384,
     149,
+    292,
     157,
     59,
-    292,
     136,
     105,
     89,
@@ -20241,6 +20992,7 @@
    "fecha": "2019-08-29",
    "rel": [
     367,
+    517,
     35,
     38,
     159,
@@ -20253,9 +21005,8 @@
     44,
     486,
     215,
-    378,
-    56,
     293,
+    508,
     490,
     281,
     263,
@@ -20361,12 +21112,12 @@
     277,
     371,
     278,
-    293,
     227,
     168,
     170,
     169,
-    296
+    296,
+    513
    ]
   },
   {
@@ -20482,6 +21233,7 @@
     399,
     480,
     217,
+    508,
     483,
     498,
     501,
@@ -20490,7 +21242,6 @@
     398,
     381,
     391,
-    395,
     124,
     42
    ]
@@ -20863,7 +21614,6 @@
     64,
     298,
     273,
-    234,
     254,
     86,
     371,
@@ -20872,6 +21622,7 @@
     53,
     226,
     230,
+    515,
     272,
     32,
     154,
@@ -21051,6 +21802,104 @@
    ]
   },
   {
+   "id": 517,
+   "tipo": "pelicula",
+   "titulo": "Princesa lesbiana del espacio",
+   "titulo_original": "Lesbian Space Princess",
+   "titulo_latam": null,
+   "pais": "Australia",
+   "anio": 2025,
+   "anio_fin": null,
+   "sinopsis": "Una princesa del espacio se ve empujada a abandonar su cómoda vida y a embarcarse en una búsqueda galáctica para salvar a su ex novia cazarrecompensas de los Malienses Blancos.",
+   "edad": "15",
+   "relevancia": "A",
+   "temporadas": null,
+   "disponible_espana": true,
+   "final_feliz": true,
+   "poster": "517",
+   "generos": [
+    "Acción",
+    "Animación",
+    "Ciencia ficción",
+    "Comedia",
+    "Musical"
+   ],
+   "tematicas": [
+    "Amistad",
+    "Autodescubrimiento",
+    "Aventura",
+    "Comedia absurda",
+    "Espacio",
+    "Ex-novia",
+    "Heartwarming",
+    "Lesbiana",
+    "Lesbianismo",
+    "No binarie",
+    "Parodia",
+    "Protagonista Idiota",
+    "Protagonista lesbiana",
+    "Road Movie",
+    "Surrealismo"
+   ],
+   "avisos": [
+    {
+     "nombre": "Engaños y Mentiras",
+     "categoria": null
+    },
+    {
+     "nombre": "Manipulación",
+     "categoria": null
+    },
+    {
+     "nombre": "Violencia",
+     "categoria": null
+    }
+   ],
+   "actrices": [],
+   "directores": [
+    "Emma Hough Hobbs",
+    "Leela Varghese"
+   ],
+   "donde_ver": [
+    "https://www.filmin.es/pelicula/princesa-lesbiana-del-espacio"
+   ],
+   "plataformas": [
+    {
+     "n": "Filmin",
+     "p": "ES",
+     "u": "https://www.filmin.es/pelicula/princesa-lesbiana-del-espacio"
+    }
+   ],
+   "info": [
+    "https://www.imdb.com/title/tt29781139/"
+   ],
+   "letterboxd": "https://letterboxd.com/tmdb/1333141/",
+   "publicada": "2026-11-29 00:11:22",
+   "fecha": "2025-09-11",
+   "rel": [
+    44,
+    367,
+    109,
+    378,
+    507,
+    56,
+    150,
+    506,
+    263,
+    508,
+    47,
+    505,
+    392,
+    484,
+    504,
+    51,
+    48,
+    502,
+    391,
+    384
+   ]
+  },
+  {
    "id": 134,
    "tipo": "serie",
    "titulo": "Prodigiosa: Las Aventuras de Ladybug",
@@ -21116,15 +21965,15 @@
     49,
     106,
     55,
+    508,
     390,
     244,
     133,
-    282,
-    89,
     138,
     263,
-    74,
-    377
+    89,
+    282,
+    74
    ]
   },
   {
@@ -21502,16 +22351,16 @@
     202,
     205,
     188,
-    154,
     148,
     482,
     78,
+    154,
     70,
     69,
     270,
     34,
     126,
-    133
+    516
    ]
   },
   {
@@ -21575,8 +22424,8 @@
     91,
     135,
     110,
-    68,
     393,
+    68,
     189,
     482,
     77,
@@ -21664,12 +22513,14 @@
    "rel": [
     378,
     251,
+    513,
     380,
     381,
     505,
     484,
     490,
     480,
+    508,
     262,
     217
    ]
@@ -21765,10 +22616,10 @@
     504,
     502,
     387,
+    484,
     398,
     391,
-    381,
-    484
+    381
    ]
   },
   {
@@ -21843,8 +22694,8 @@
     54,
     50,
     48,
-    53,
     107,
+    53,
     370,
     219,
     132,
@@ -21854,8 +22705,8 @@
     275,
     299,
     217,
-    385,
     106,
+    385,
     74
    ]
   },
@@ -21931,6 +22782,7 @@
     236,
     282,
     231,
+    513,
     379,
     161,
     159
@@ -22004,6 +22856,7 @@
     496,
     109,
     379,
+    512,
     497,
     238,
     239,
@@ -22011,7 +22864,6 @@
     506,
     493,
     45,
-    499,
     399,
     498,
     480,
@@ -22144,6 +22996,7 @@
     51,
     53,
     49,
+    508,
     55,
     106,
     137,
@@ -22154,7 +23007,6 @@
     244,
     385,
     126,
-    59,
     160,
     74
    ]
@@ -22215,13 +23067,120 @@
     381,
     490,
     107,
-    47,
     501,
     503,
+    396,
     110,
     497,
     56,
     109
+   ]
+  },
+  {
+   "id": 509,
+   "tipo": "pelicula",
+   "titulo": "Sangre en los labios",
+   "titulo_original": "Love Lies Bleeding",
+   "titulo_latam": null,
+   "pais": "Reino Unido, EE.UU.",
+   "anio": 2024,
+   "anio_fin": null,
+   "sinopsis": "Jackie está decidida a triunfar como culturista y se dirige a Las Vegas para participar en una competición. En su camino, pasa por un pequeño pueblo de Nuevo México donde conoce a Lou, la solitaria gerente del gimnasio local. El padre de Lou es traficante de armas y lleva las riendas de un sindicato del crimen. Jackie y Lou se enamoran. Pero su relación provoca violencia y ambas se ven inmersas en las maquinaciones de la familia de Lou.",
+   "edad": "16",
+   "relevancia": "A",
+   "temporadas": null,
+   "disponible_espana": true,
+   "final_feliz": null,
+   "poster": "509",
+   "generos": [
+    "Fantasía",
+    "Policíaca",
+    "Romance"
+   ],
+   "tematicas": [
+    "Armas",
+    "Crimen",
+    "Culturismo",
+    "Violencia"
+   ],
+   "avisos": [
+    {
+     "nombre": "Asesinato",
+     "categoria": null
+    },
+    {
+     "nombre": "Conductas perjudiciales",
+     "categoria": null
+    },
+    {
+     "nombre": "Consumo de drogas",
+     "categoria": null
+    },
+    {
+     "nombre": "Crimen",
+     "categoria": null
+    },
+    {
+     "nombre": "Sexo",
+     "categoria": null
+    },
+    {
+     "nombre": "Violencia",
+     "categoria": null
+    },
+    {
+     "nombre": "Violencia de género",
+     "categoria": null
+    }
+   ],
+   "actrices": [
+    "Anna Baryshnikov",
+    "Catherine Haun",
+    "Hilary Fleming",
+    "Jena Malone",
+    "Katy O'Brian",
+    "Kristen Stewart"
+   ],
+   "directores": [
+    "Rose Glass"
+   ],
+   "donde_ver": [
+    "https://www.filmin.es/pelicula/sangre-en-los-labios"
+   ],
+   "plataformas": [
+    {
+     "n": "Filmin",
+     "p": "ES",
+     "u": "https://www.filmin.es/pelicula/sangre-en-los-labios"
+    }
+   ],
+   "info": [
+    "https://www.imdb.com/title/tt19637052/"
+   ],
+   "letterboxd": "https://letterboxd.com/tmdb/948549/",
+   "publicada": "2026-11-29 00:11:22",
+   "fecha": "2024-04-12",
+   "rel": [
+    394,
+    382,
+    31,
+    73,
+    484,
+    397,
+    230,
+    490,
+    248,
+    254,
+    138,
+    375,
+    22,
+    32,
+    53,
+    64,
+    76,
+    234,
+    298,
+    50
    ]
   },
   {
@@ -22381,11 +23340,12 @@
     218,
     273,
     248,
+    515,
     298,
     275,
     385,
-    69,
     234,
+    69,
     371,
     233,
     481,
@@ -22394,8 +23354,97 @@
     227,
     168,
     170,
-    169,
-    192
+    169
+   ]
+  },
+  {
+   "id": 516,
+   "tipo": "serie",
+   "titulo": "Se tiene que morir mucha gente",
+   "titulo_original": "Se tiene que morir mucha gente",
+   "titulo_latam": null,
+   "pais": "España",
+   "anio": 2026,
+   "anio_fin": null,
+   "sinopsis": "Bárbara, Maca y Elena fueron juntas al colegio y 20 años después siguen siendo amigas, más o menos. Bárbara es una bomba de relojería: vive frustrada por su trabajo y está enganchada a las benzodiacepinas. Maca, con la que comparte piso, intenta salir adelante como actriz, aunque es camarera. Y Elena está embarazada tras casarse con un señor de 60 años que dirige hoteles. La crisis personal de Bárbara hará que todo explote.",
+   "edad": null,
+   "relevancia": "B",
+   "temporadas": "1.0",
+   "disponible_espana": true,
+   "final_feliz": null,
+   "poster": "516",
+   "generos": [
+    "Comedia"
+   ],
+   "tematicas": [
+    "Amigas de la infancia",
+    "Amistad",
+    "Drogodependencia"
+   ],
+   "avisos": [
+    {
+     "nombre": "Conductas perjudiciales",
+     "categoria": null
+    },
+    {
+     "nombre": "Consumo de alcohol",
+     "categoria": null
+    },
+    {
+     "nombre": "Consumo de drogas",
+     "categoria": null
+    },
+    {
+     "nombre": "Drogodependencia",
+     "categoria": null
+    }
+   ],
+   "actrices": [
+    "Anna Castillo",
+    "Laura Weissmahr",
+    "Macarena García",
+    "Sofía Otero"
+   ],
+   "directores": [
+    "Victoria Martín"
+   ],
+   "donde_ver": [
+    "https://www.movistarplus.es/series/se-tiene-que-morir-mucha-gente"
+   ],
+   "plataformas": [
+    {
+     "n": "Movistar+",
+     "p": "ES",
+     "u": "https://www.movistarplus.es/series/se-tiene-que-morir-mucha-gente"
+    }
+   ],
+   "info": [
+    "https://www.imdb.com/title/tt37050740/"
+   ],
+   "letterboxd": null,
+   "publicada": "2026-11-29 00:11:22",
+   "fecha": "2026-05-21",
+   "rel": [
+    247,
+    232,
+    256,
+    81,
+    149,
+    69,
+    102,
+    299,
+    64,
+    34,
+    133,
+    83,
+    289,
+    261,
+    33,
+    150,
+    65,
+    366,
+    199,
+    114
    ]
   },
   {
@@ -22485,12 +23534,12 @@
     112,
     44,
     56,
+    517,
     380,
     391,
     387,
     384,
-    261,
-    131
+    261
    ]
   },
   {
@@ -22582,6 +23631,7 @@
     278,
     233,
     283,
+    515,
     76,
     253,
     301,
@@ -22589,7 +23639,6 @@
     274,
     371,
     59,
-    385,
     165,
     205,
     79,
@@ -22665,17 +23714,18 @@
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2015-06-05",
    "rel": [
+    508,
     186,
     104,
     89,
     47,
+    390,
     489,
     88,
-    390,
     55,
     143,
-    99,
     255,
+    99,
     277,
     53,
     484,
@@ -22683,7 +23733,6 @@
     75,
     71,
     236,
-    50,
     46
    ]
   },
@@ -22758,6 +23807,7 @@
     205,
     115,
     233,
+    515,
     248,
     86,
     371,
@@ -22769,8 +23819,7 @@
     275,
     216,
     76,
-    234,
-    385
+    234
    ]
   },
   {
@@ -22864,9 +23913,9 @@
     302,
     233,
     489,
+    515,
     278,
     138,
-    484,
     259,
     79
    ]
@@ -23060,6 +24109,7 @@
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-11-13",
    "rel": [
+    508,
     48,
     51,
     49,
@@ -23073,13 +24123,12 @@
     490,
     108,
     132,
-    392,
     43,
-    107,
+    392,
+    517,
     56,
     367,
-    109,
-    112
+    109
    ]
   },
   {
@@ -23367,10 +24416,10 @@
     501,
     396,
     131,
-    254,
     379,
     161,
     159,
+    512,
     167
    ]
   },
@@ -23772,7 +24821,6 @@
     257,
     484,
     131,
-    261,
     115,
     251,
     496,
@@ -23781,7 +24829,8 @@
     174,
     238,
     239,
-    109
+    109,
+    179
    ]
   },
   {
@@ -23871,8 +24920,8 @@
     138,
     76,
     118,
-    276,
-    272
+    508,
+    276
    ]
   },
   {
@@ -24149,7 +25198,6 @@
     369,
     482,
     251,
-    378,
     155,
     36,
     93,
@@ -24157,6 +25205,7 @@
     92,
     135,
     110,
+    378,
     296,
     222,
     80,
@@ -24219,6 +25268,7 @@
     392,
     242,
     282,
+    508,
     51,
     83,
     6,
@@ -24233,8 +25283,7 @@
     48,
     53,
     134,
-    377,
-    300
+    517
    ]
   },
   {
@@ -24328,15 +25377,15 @@
     242,
     392,
     107,
+    247,
+    120,
     47,
     52,
     48,
     50,
-    247,
-    120,
     126,
-    143,
     60,
+    143,
     34,
     274,
     300
@@ -24408,6 +25457,7 @@
     107,
     480,
     498,
+    508,
     399,
     103,
     47,
@@ -24415,11 +25465,10 @@
     490,
     398,
     380,
-    384,
     130,
     381,
+    384,
     49,
-    111,
     56,
     110,
     109,
@@ -24494,8 +25543,8 @@
     501,
     503,
     396,
-    196,
     103,
+    196,
     131,
     502,
     387,
@@ -24503,12 +25552,12 @@
     105,
     484,
     490,
-    111,
     36,
     92,
     110,
     56,
-    109
+    109,
+    379
    ]
   },
   {
@@ -24566,13 +25615,14 @@
    "fecha": "2015-10-26",
    "rel": [
     263,
+    508,
     51,
     47,
     504,
-    505,
-    490,
-    48,
     49,
+    490,
+    505,
+    48,
     484,
     502,
     391,
@@ -24582,8 +25632,8 @@
     384,
     381,
     367,
-    378,
-    379
+    517,
+    378
    ]
   },
   {
@@ -24650,6 +25700,7 @@
     133,
     480,
     498,
+    508,
     399,
     103,
     47,
@@ -24657,7 +25708,6 @@
     500,
     53,
     502,
-    490,
     56,
     135
    ]
@@ -24757,9 +25807,10 @@
    "fecha": "2021-10-14",
    "rel": [
     372,
+    515,
     371,
-    375,
     291,
+    375,
     298,
     216,
     230,
@@ -24768,14 +25819,13 @@
     254,
     86,
     224,
-    208,
     168,
     170,
+    208,
     192,
     227,
     169,
-    507,
-    101
+    507
    ]
   },
   {
@@ -25150,17 +26200,18 @@
     507,
     65,
     379,
-    225,
+    165,
+    155,
+    203,
+    36,
+    93,
     75,
     71,
     485,
     243,
     131,
     54,
-    87,
-    128,
-    129,
-    67
+    87
    ]
   },
   {
@@ -25657,8 +26708,8 @@
     498,
     480,
     103,
-    500,
     33,
+    500,
     119,
     502,
     136,
@@ -25788,6 +26839,7 @@
     49,
     279,
     104,
+    508,
     484,
     490,
     50,
@@ -25795,7 +26847,6 @@
     269,
     58,
     280,
-    500,
     379,
     190,
     72,
@@ -25875,6 +26926,7 @@
    "fecha": "2021-03-12",
    "rel": [
     22,
+    508,
     248,
     397,
     71,
@@ -25888,12 +26940,11 @@
     149,
     254,
     131,
+    515,
     302,
     502,
     55,
-    484,
-    490,
-    161
+    484
    ]
   },
   {
@@ -26062,8 +27113,8 @@
     274,
     34,
     120,
-    70,
     261,
+    70,
     128,
     129,
     298,
@@ -26306,11 +27357,11 @@
     269,
     58,
     504,
+    304,
     146,
     266,
-    304,
-    500,
     61,
+    500,
     366,
     190,
     72,
@@ -27112,11 +28163,11 @@
     51,
     246,
     83,
-    219,
     41,
     128,
     129,
     224,
+    219,
     245,
     49,
     504,
@@ -27201,6 +28252,7 @@
    "publicada": "2026-10-16 15:03:54",
    "fecha": "2022-03-24",
    "rel": [
+    517,
     378,
     45,
     493,
@@ -27208,6 +28260,7 @@
     239,
     497,
     263,
+    508,
     490,
     484,
     392,
@@ -27217,8 +28270,8 @@
     58,
     395,
     502,
-    49,
-    108
+    384,
+    49
    ]
   },
   {
@@ -27691,10 +28744,12 @@
     34,
     135,
     148,
+    512,
     290,
     507,
     366,
-    200
+    200,
+    510
    ]
   },
   {
@@ -27777,7 +28832,7 @@
    "titulo_original": "Tú no eres Yo",
    "titulo_latam": null,
    "pais": "España",
-   "anio": 2023,
+   "anio": 2024,
    "anio_fin": null,
    "sinopsis": "Aitana regresa a casa por Navidad por primera vez después de tres años. Para su sorpresa, sus padres la han sustituido por una mujer desconocida a la que tratan como a su hija.",
    "edad": "16",
@@ -27873,6 +28928,8 @@
     }
    ],
    "actrices": [
+    "Anna Kurika",
+    "Pilar Almería",
     "Roser Tapias",
     "Yapoena Silva"
    ],
@@ -27909,10 +28966,10 @@
     379,
     368,
     205,
-    92,
     216,
-    371,
+    515,
     248,
+    371,
     217,
     397,
     88,
@@ -28154,6 +29211,7 @@
     498,
     226,
     230,
+    515,
     272,
     32,
     254,
@@ -28162,8 +29220,7 @@
     372,
     371,
     484,
-    490,
-    397
+    490
    ]
   },
   {
@@ -28231,11 +29288,11 @@
     73,
     112,
     205,
+    84,
     269,
     149,
     266,
-    484,
-    502
+    484
    ]
   },
   {
@@ -28367,6 +29424,7 @@
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-09-10",
    "rel": [
+    517,
     378,
     58,
     173
@@ -28467,9 +29525,9 @@
     47,
     52,
     298,
+    508,
     128,
     129,
-    53,
     56
    ]
   },
@@ -28548,12 +29606,12 @@
     171,
     272,
     55,
+    515,
     47,
-    22,
-    81,
-    30,
     204,
+    512,
     161,
+    511,
     110,
     158,
     192
@@ -28673,9 +29731,10 @@
     138,
     302,
     489,
-    272,
     216,
+    272,
     234,
+    515,
     484,
     371,
     490,
@@ -28683,8 +29742,7 @@
     124,
     481,
     165,
-    394,
-    192
+    394
    ]
   },
   {
@@ -28754,6 +29812,8 @@
    "rel": [
     202,
     369,
+    513,
+    512,
     191,
     379,
     159,
@@ -28764,14 +29824,12 @@
     189,
     496,
     394,
-    378,
     152,
     75,
     71,
     61,
     286,
-    77,
-    500
+    77
    ]
   },
   {
@@ -28944,6 +30002,8 @@
     93,
     379,
     161,
+    513,
+    512,
     191,
     167,
     486,
@@ -28958,9 +30018,7 @@
     202,
     40,
     45,
-    188,
-    75,
-    71
+    188
    ]
   },
   {
@@ -29130,6 +30188,7 @@
     176,
     175,
     174,
+    509,
     177,
     214,
     173,
@@ -29231,11 +30290,11 @@
     59,
     273,
     69,
+    515,
     275,
     385,
     234,
-    371,
-    217
+    371
    ]
   },
   {
@@ -29298,6 +30357,7 @@
    "fecha": "2016-04-01",
    "rel": [
     255,
+    508,
     47,
     132,
     49,
@@ -29390,20 +30450,20 @@
     282,
     224,
     53,
-    242,
-    143,
-    392,
+    508,
     51,
     50,
     48,
     137,
+    242,
+    143,
+    392,
+    372,
     246,
     83,
     6,
-    52,
-    372,
-    134,
-    367
+    367,
+    517
    ]
   },
   {
@@ -29481,6 +30541,7 @@
     50,
     48,
     504,
+    508,
     484
    ]
   },
@@ -29558,12 +30619,15 @@
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-08-17",
    "rel": [
+    513,
+    512,
     379,
     159,
     155,
     166,
     482,
     394,
+    517,
     378,
     369,
     65,
@@ -29574,10 +30638,7 @@
     500,
     498,
     501,
-    503,
-    504,
-    505,
-    384
+    503
    ]
   },
   {
@@ -29715,6 +30776,7 @@
    "publicada": "2026-10-16 15:03:54",
    "fecha": "2021-11-14",
    "rel": [
+    515,
     88,
     488,
     500,
@@ -29726,15 +30788,14 @@
     292,
     275,
     216,
-    400,
     484,
+    400,
     226,
     192,
-    481,
     165,
+    481,
     482,
-    223,
-    221
+    223
    ]
   },
   {
@@ -30078,9 +31139,9 @@
     236,
     280,
     305,
+    293,
     136,
-    105,
-    293
+    105
    ]
   },
   {
@@ -30281,6 +31342,7 @@
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2022-10-04",
    "rel": [
+    517,
     377,
     83,
     49,
@@ -30291,6 +31353,7 @@
     52,
     50,
     48,
+    508,
     242,
     245,
     246,
@@ -30298,9 +31361,7 @@
     392,
     6,
     504,
-    282,
-    224,
-    219
+    282
    ]
   },
   {
@@ -30447,10 +31508,10 @@
     253,
     301,
     270,
+    515,
     76,
     209,
-    280,
-    79
+    280
    ]
   },
   {
@@ -30516,6 +31577,7 @@
     132,
     48,
     47,
+    508,
     128,
     129,
     484,
@@ -30529,8 +31591,7 @@
     391,
     490,
     58,
-    255,
-    54
+    255
    ]
   }
  ]

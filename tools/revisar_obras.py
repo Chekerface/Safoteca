@@ -2,7 +2,7 @@
 """Revisión rápida de las obras recién importadas: lo que conviene mirar a mano antes de mergear.
 
 Avisa de: sinopsis que parece en inglés (o falta), obras sin póster descargado, películas sin dirección,
-obras sin actrices, obras sin enlace de «dónde verla», y nombres de personas raros (otra escritura, paréntesis,
+obras repetidas (misma ficha de TMDB que otra), obras sin actrices, obras sin enlace de «dónde verla», y nombres de personas raros (otra escritura, paréntesis,
 comillas, «as»/«como» + personaje, o casi iguales a una persona que ya existe).
 
 Uso: python tools/revisar_obras.py --desde-id 497      # revisa las obras con id mayor que 497
@@ -59,6 +59,11 @@ def main():
     puntos = []
     for oid, tipo, tit, sin, estado in obras:
         p = [] if estado == "publicada" else [f"queda como {estado} (no sale en la web)"]
+        dup = db.execute("SELECT o2.id, coalesce(o2.titulo_es, o2.titulo_original) FROM obra o1 JOIN obra o2 "
+                         "ON o2.tmdb_id = o1.tmdb_id AND o2.id <> o1.id WHERE o1.id = ? AND o1.tmdb_id IS NOT NULL "
+                         "AND o1.tmdb_id <> '' ORDER BY o2.id LIMIT 1", (oid,)).fetchone()
+        if dup:
+            p.append(f"⚠️ POSIBLE REPETIDA: tiene la misma ficha de TMDB que «{dup[1]}» (id {dup[0]})")
         if not (sin or "").strip():
             p.append("sin sinopsis")
         elif idioma(sin) == "en":
