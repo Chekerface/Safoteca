@@ -16,6 +16,7 @@
      entornos/{pro|pre}/obras/{id}/comentarios/{id}         ← futuro: comentarios
      entornos/{pro|pre}/sugerencias/{obra}_{uid}            ← votos de temáticas y avisos (js/etiquetas.js)
      entornos/{pro|pre}/revision/{obra}                     ← decisiones del equipo sobre esos votos
+     entornos/{pro|pre}/valoraciones/{obra}_{uid}           ← valoración con liras (1 a 10 = media lira a 5)
      entornos/{pro|pre}/equipo/{uid}                        ← quién es del equipo (se crea a mano en la consola)
 
    Sincronización: el dispositivo manda. Cada cambio se guarda en el móvil y, unos segundos después, en la cuenta.
@@ -138,6 +139,9 @@ export async function crear(cfg, g) {
       // también sus votos de temáticas y avisos
       const sug = await F.getDocs(F.query(F.collection(db, "entornos", entorno, "sugerencias"), F.where("uid", "==", u.uid)));
       await Promise.all(sug.docs.map((d) => F.deleteDoc(d.ref)));
+      // y sus valoraciones con liras
+      const val = await F.getDocs(F.query(F.collection(db, "entornos", entorno, "valoraciones"), F.where("uid", "==", u.uid)));
+      await Promise.all(val.docs.map((d) => F.deleteDoc(d.ref)));
       try { await A.deleteUser(u); }
       catch (e) {
         if (e && e.code === "auth/requires-recent-login") {

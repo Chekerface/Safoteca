@@ -11,7 +11,9 @@ y escribe SOLO recuentos (nunca quién ha votado):
         "st": {"Fotografía": 3},               temáticas que la gente echa en falta
         "sa": {...},                           avisos que la gente echa en falta
         "q":  ["t:Época"]                      el equipo decidió que se quedan: ya no salen «en duda»
+        "v":  [4.5, 23]                        valoración con liras: media (0,5 a 5, un decimal) y nº de valoraciones
     }}}
+También lee entornos/{pro|pre}/valoraciones/{obra}_{uid} (puntos de 1 a 10 = media lira a 5 liras).
 Una sugerencia que NO está en la lista de temáticas o avisos solo se publica si la han escrito al menos
 2 personas distintas (así nadie puede colar un texto suyo en la web); el equipo las ve todas en #/revision.
 Los umbrales de «confirmada» y «en duda» no se aplican aquí: están en config.js (votarEtiquetas).
@@ -112,6 +114,17 @@ def contar(sugerencias, revisiones, obras, catalogos):
     return salida
 
 
+def contar_valoraciones(valoraciones, obras):
+    """{obra_id: [media en liras con un decimal, nº de valoraciones]} solo de obras que existen y puntos 1–10."""
+    ids = {o["id"] for o in obras}
+    suma = {}
+    for d in valoraciones:
+        o, p = d.get("obra"), d.get("puntos")
+        if o in ids and isinstance(p, int) and 1 <= p <= 10:
+            s = suma.setdefault(o, [0, 0]); s[0] += p; s[1] += 1
+    return {o: [round(s / n / 2, 1), n] for o, (s, n) in suma.items()}
+
+
 def leer_firestore(entorno):
     import firebase_admin
     from firebase_admin import credentials, firestore
@@ -124,7 +137,8 @@ def leer_firestore(entorno):
     for d in base.collection("revision").stream():
         if d.id.isdigit():
             rev[int(d.id)] = d.to_dict()
-    return sug, rev, base
+    val = [d.to_dict() for d in base.collection("valoraciones").stream()]
+    return sug, rev, base, val
 
 
 def publicar_ids(base, obras):
@@ -142,21 +156,25 @@ def main():
     if a.prueba:
         p = json.load(open(a.prueba, encoding="utf-8"))
         sug, rev = p.get("sugerencias", []), {int(k): v for k, v in p.get("revision", {}).items()}
+        val = p.get("valoraciones", [])
     elif not os.environ.get("FIREBASE_VOTOS"):
         print("Sin la clave FIREBASE_VOTOS: no se cuentan votos (las fichas se ven como siempre).")
         return
     else:
-        sug, rev, base = leer_firestore(a.entorno)
+        sug, rev, base, val = leer_firestore(a.entorno)
     obras = json.load(open(web / "data" / "obras.json", encoding="utf-8"))["obras"]
     if not a.prueba:
         publicar_ids(base, obras)
     catalogos = json.load(open(web / "data" / "catalogos.json", encoding="utf-8"))
     res = contar(sug, rev, obras, catalogos)
+    for oid, v in contar_valoraciones(val, obras).items():
+        res.setdefault(str(oid), {})["v"] = v
     out = {"generado": datetime.now(timezone.utc).isoformat(timespec="seconds"), "obras": res}
     (web / "data" / "votos.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     personas = len({d.get("uid") for d in sug})
     print(f"Votos {a.entorno.upper()}: {len(sug)} fichas votadas por {personas} personas → {len(res)} obras en "
-          f"{web / 'data' / 'votos.json'} ({(web / 'data' / 'votos.json').stat().st_size / 1024:.1f} KB)")
+          f"{web / 'data' / 'votos.json'} ({(web / 'data' / 'votos.json').stat().st_size / 1024:.1f} KB) · "
+          f"{len(val)} valoraciones con liras")
 
 
 if __name__ == "__main__":

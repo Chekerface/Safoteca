@@ -84,13 +84,109 @@
     return null;
   }
   function cargarVotos() {
-    if (!VOTAR || cargarVotos.p) return;
+    if (!(VOTAR || VALORAR) || cargarVotos.p) return;
     cargarVotos.p = fetch("data/votos.json").then((r) => (r.ok ? r.json() : null)).then((v) => {
       if (!v || !v.obras) return;
       E.votos = v;
+      rellenarMinis();
       if (rutaActual().ruta.startsWith("/obra/") && !hoja().open) { const y = scrollY; pintar(false); scrollTo(0, y); }
     }).catch(() => { /* sin recuentos: la ficha se ve como siempre */ });
   }
+
+  // ---------- Valoraciones con liras ----------
+  // config.js → valorar: { minimo }. Cada persona valora de 0,5 a 5 liras (se guarda como 1 a 10 «puntos») en
+  // Firestore: entornos/{env}/valoraciones/{obra}_{uid}. La media la calcula cada noche tools/contar_votos.py y llega
+  // en data/votos.json → obras[id].v = [media, nº de valoraciones]. Solo se enseña con «minimo» valoraciones o más.
+  const VALORAR = !!(CFG.valorar && CUENTA);
+  const mediaDe = (id) => {
+    const v = E.votos && E.votos.obras && E.votos.obras[id] && E.votos.obras[id].v;
+    return v && v[1] >= ((CFG.valorar && CFG.valorar.minimo) || 3) ? { m: v[0], n: v[1] } : null;
+  };
+  const decimal = (x) => x.toLocaleString("es-ES", { maximumFractionDigits: 1 });
+  const lirasHTML = (x) => [1, 2, 3, 4, 5].map((i) => `<span class="lira" style="--p:${x >= i ? 100 : x >= i - 0.5 ? 50 : 0}%"><i></i><b></b></span>`).join("");
+  const miniValor = (id) => { const x = mediaDe(id); return x ? `<span class="lira lira--mini" style="--p:100%"><i></i><b></b></span>${decimal(x.m)}` : ""; };
+  function rellenarMinis() { $$("[data-val]").forEach((e) => { e.innerHTML = miniValor(Number(e.dataset.val)); e.hidden = !e.innerHTML; }); }
+  function bloqueMedia(id) {
+    const x = mediaDe(id); if (!x) return "";
+    return `<button type="button" class="val-media" data-accion="ir-valorar" aria-label="Media: ${decimal(x.m)} liras de 5, con ${x.n} valoraciones. Ir a valorar">
+      <span class="val-media__fila"><span class="liras" aria-hidden="true">${lirasHTML(Math.round(x.m * 2) / 2)}</span><b>${decimal(x.m)}</b></span>
+      <span class="val-media__n">${x.n} valoraciones · <u>Valorar</u></span></button>`;
+  }
+  E.misValores = new Map();   // id de obra → puntos (1–10) de esta persona; 0 = sin valorar
+  const textoValor = (p) => (p ? `${decimal(p / 2)} ${p === 2 ? "lira" : "liras"}` : "Sin valorar");
+  function cuerpoValorar(id) {
+    const conCuenta = conSesion() && cuenta.fb;
+    const p = E.misValores.get(id);
+    let pie = "";
+    if (!conSesion()) {
+      pie = guardar.leer("cuenta", false) ? '<p class="resumen">Cargando tu cuenta…</p>'
+        : `<p class="resumen" style="margin-bottom:.75rem">Entra con tu cuenta de Google para valorar.</p><button class="boton" type="button" data-accion="cuenta-entrar">${textoEntrar()}</button>`;
+    }
+    return `<h2 id="t-val">Tu valoración</h2>
+      <div class="val-fila"><span class="liras liras--control" id="val-control" data-obra="${id}" role="slider" tabindex="${conCuenta ? 0 : -1}"
+        aria-label="Tu valoración" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${(p || 0) / 2}" aria-valuetext="${textoValor(p || 0)}" ${conCuenta && p !== undefined ? "" : 'aria-disabled="true"'}>${lirasHTML((p || 0) / 2)}</span>
+        ${conCuenta ? `<span class="val-texto" id="val-texto">${p === undefined ? "Cargando…" : textoValor(p)}</span>` : ""}</div>${pie}`;
+  }
+  function repintarValorar() {
+    const b = $("#bloque-valorar"); if (!b) return;
+    const id = Number(b.dataset.obra);
+    const foco = document.activeElement && document.activeElement.id === "val-control";
+    b.innerHTML = cuerpoValorar(id);
+    if (foco) { const c = $("#val-control"); if (c) c.focus({ preventScroll: true }); }
+  }
+  // Se vuelve a leer cada vez que se abre la ficha (puede haber cambiado en otro dispositivo).
+  async function leerMiValor(id) {
+    if (!(conSesion() && cuenta.fb)) return;
+    const f = cuenta.fb, turno = (leerMiValor.turno = (leerMiValor.turno || 0) + 1);
+    try {
+      const d = await f.F.getDoc(f.F.doc(f.db, "entornos", f.entorno, "valoraciones", `${id}_${f.uid()}`));
+      if (turno !== leerMiValor.turno || valorando.t) return;
+      E.misValores.set(id, d.exists() ? d.data().puntos | 0 : 0);
+    } catch (e) { console.warn("[valorar]", e); if (!E.misValores.has(id)) E.misValores.set(id, 0); }
+    repintarValorar();
+  }
+  const valorando = { t: null };
+  function valorar(id, puntos) {
+    if (!(conSesion() && cuenta.fb)) { toast("Entra con tu cuenta de Google para valorar."); return; }
+    if (!E.misValores.has(id)) return;
+    E.misValores.set(id, puntos); repintarValorar();
+    clearTimeout(valorando.t);
+    valorando.t = setTimeout(async () => {
+      valorando.t = null;
+      const f = cuenta.fb, ref = f.F.doc(f.db, "entornos", f.entorno, "valoraciones", `${id}_${f.uid()}`);
+      try {
+        if (!puntos) await f.F.deleteDoc(ref);
+        else await f.F.setDoc(ref, { obra: id, uid: f.uid(), puntos, actualizado: f.F.serverTimestamp() });
+        toast(puntos ? "Valoración guardada" : "Valoración quitada");
+      } catch (e) { console.warn("[valorar]", e); toast("No se ha podido guardar tu valoración. Inténtalo de nuevo."); }
+    }, 700);
+  }
+  // Punto de las liras bajo el dedo o el ratón: mitad izquierda = media lira.
+  function puntosEn(c, x) {
+    const r = c.getBoundingClientRect(), w = r.width / 5, d = Math.max(0, Math.min(r.width - 1, x - r.left)), i = Math.floor(d / w);
+    return i * 2 + (d - i * w < w / 2 ? 1 : 2);
+  }
+  document.addEventListener("click", (e) => {
+    const c = e.target.closest("#val-control"); if (!c) return;
+    const id = Number(c.dataset.obra), p = puntosEn(c, e.clientX);
+    valorar(id, E.misValores.get(id) === p ? 0 : p);
+  });
+  document.addEventListener("pointermove", (e) => {
+    const c = e.target.closest && e.target.closest("#val-control");
+    if (!c || e.pointerType !== "mouse" || c.getAttribute("aria-disabled")) return;
+    const p = puntosEn(c, e.clientX); c.innerHTML = lirasHTML(p / 2);
+    const t = $("#val-texto"); if (t) t.textContent = textoValor(p);
+  });
+  document.addEventListener("pointerout", (e) => {
+    if (e.target.closest && e.target.closest("#val-control") && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest("#val-control"))) repintarValorar();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!e.target.closest || !e.target.closest("#val-control")) return;
+    const id = Number(e.target.dataset.obra), p = E.misValores.get(id); if (p === undefined) return;
+    const n = { ArrowRight: p + 1, ArrowUp: p + 1, ArrowLeft: p - 1, ArrowDown: p - 1, Home: 0, End: 10 }[e.key];
+    if (n === undefined) return;
+    e.preventDefault(); valorar(id, Math.max(0, Math.min(10, n)));
+  });
   // La hoja de votar y la pantalla de revisión solo se descargan cuando alguien las abre.
   const cargarEtiquetas = () => (window.SafotecaEtiquetas ? Promise.resolve() : (cargarEtiquetas.p ||= new Promise((ok, mal) => {
     const s = document.createElement("script"); s.src = "js/etiquetas.js"; s.onload = ok;
@@ -201,7 +297,7 @@
     const on = E.favs.has(o.id);
     return `<button class="corazon" type="button" data-fav="${o.id}" aria-pressed="${on}" aria-label="Guardar ${esc(o.titulo)} en favoritos">${ICONO.corazon}</button>`;
   };
-  const meta = (o) => `<p class="meta"><span>${TIPO[o.tipo] || ""}</span>${o.anio ? `<span>${o.anio}</span>` : ""}</p>`;
+  const meta = (o) => `<p class="meta"><span>${TIPO[o.tipo] || ""}</span>${o.anio ? `<span>${o.anio}</span>` : ""}${VALORAR ? `<span class="val-mini" data-val="${o.id}" ${miniValor(o.id) ? "" : "hidden"}>${miniValor(o.id)}</span>` : ""}</p>`;
   const tarjeta = (o) => `
     <article class="tarjeta">
       <a class="tarjeta__imagen" href="#/obra/${o.id}" tabindex="-1" aria-hidden="true">${poster(o)}</a>
@@ -547,6 +643,7 @@
     });
   }
 
+  const MAX_TEM = 8;   // temáticas visibles en la ficha antes de «Ver las N»
   function vistaObra(id) {
     const o = E.porId.get(id);
     if (!o) return `<h1 class="solo-lectores">Ficha no encontrada</h1><div class="vacio"><p>No hemos encontrado esta ficha.</p><a class="boton" href="#/catalogo">Ver el catálogo</a></div>`;
@@ -627,15 +724,19 @@
               <span>${TIPO[o.tipo] || ""}${o.anio ? " " + anios(o) : ""}</span>
               ${o.edad != null ? `<span class="edad" title="Edad recomendada">${esc(textoEdad(o))}</span>` : ""}
             </div>
+            ${VALORAR ? bloqueMedia(o.id) : ""}
             <p class="ficha__listas"><button class="boton boton--claro" type="button" data-la="abrir-obra" data-obra="${o.id}">${listasDe(o.id).length ? "En " + (listasDe(o.id).length === 1 ? "1 lista" : listasDe(o.id).length + " listas") + " · cambiar" : "Añadir a una lista"}</button></p>
             ${explica}
           </header>
           ${avisos}
-          ${o.sinopsis ? `<section class="bloque"><h2>Sinopsis</h2><p>${esc(o.sinopsis)}</p></section>` : ""}
+          ${o.sinopsis ? `<section class="bloque"><h2>Sinopsis</h2><p class="sinopsis plegada" id="sinopsis">${esc(o.sinopsis)}</p>
+            <p class="mas-menos" hidden><button class="enlace-suave boton-texto" type="button" data-accion="sinopsis" aria-expanded="false" aria-controls="sinopsis">Leer más</button></p></section>` : ""}
           ${lugares ? `<section class="bloque"><h2>Dónde ver</h2><div class="enlaces">${lugares}</div>${hayFuera ? '<p class="resumen" style="margin-top:.5rem">Los enlaces marcados con otro país pueden no estar disponibles en España.</p>' : ""}${rep && rep.url ? '<p class="resumen" style="margin-top:.5rem">¿Un enlace no funciona? Toca la bandera junto a él para avisarnos.</p>' : ""}</section>` : ""}
+          ${VALORAR ? `<section class="bloque val-tuya" id="bloque-valorar" data-obra="${o.id}" aria-labelledby="t-val">${cuerpoValorar(o.id)}</section>` : ""}
           ${o.generos.length || o.tematicas.length || o.actrices.length || o.directores.length || VOTAR ? `<section class="bloque"><h2>Explorar</h2>
             ${o.generos.length ? `<h3>Géneros</h3><div class="chips">${chipLista("gen", o.generos)}</div>` : ""}
-            ${o.tematicas.length ? `<h3>Temáticas</h3><div class="chips">${o.tematicas.map(chipTematica).join("")}</div>${votar("t", "¿Sobra o falta alguna temática?")}`
+            ${o.tematicas.length ? `<h3>Temáticas</h3><div class="chips ${o.tematicas.length > MAX_TEM ? "plegada" : ""}" id="tematicas">${o.tematicas.map(chipTematica).join("")}</div>${o.tematicas.length > MAX_TEM
+              ? `<p class="mas-menos"><button class="enlace-suave boton-texto" type="button" data-accion="tematicas" data-n="${o.tematicas.length}" aria-expanded="false" aria-controls="tematicas">Ver las ${o.tematicas.length}</button></p>` : ""}${votar("t", "¿Sobra o falta alguna temática?")}`
               : VOTAR ? `<h3>Temáticas</h3>${votar("t", "¿Falta alguna temática?")}` : ""}
             ${personas("Reparto", "act", o.actrices, E.nAct)}${personas("Dirección", "dir", o.directores, E.nDir)}</section>` : ""}
           ${o.pais || o.temporadas || disp ? `<section class="bloque"><h2>Datos</h2><dl class="dato">
@@ -798,6 +899,11 @@
       else h.close();   // ha cerrado sesión o borrado la cuenta
     }
     if (window.SafotecaEtiquetas) window.SafotecaEtiquetas.cuentaCambiada(ctxEtiquetas());
+    if (VALORAR) {
+      const uid = conSesion() && cuenta.fb ? cuenta.fb.uid() : null;
+      if (uid !== E.valorUid) { E.valorUid = uid; E.misValores.clear(); const b = $("#bloque-valorar"); if (b && uid) leerMiValor(Number(b.dataset.obra)); }
+      repintarValorar();
+    }
   };
 
   function errorEntrar(e) {
@@ -1026,6 +1132,11 @@
     document.head.appendChild(s);
   }
 
+  // «Leer más» solo si la sinopsis no cabe en 5 líneas.
+  function ajustarSinopsis() {
+    const p = $("#sinopsis"); if (!p) return;
+    if (p.scrollHeight > p.clientHeight + 4) p.nextElementSibling.hidden = false; else p.classList.remove("plegada");
+  }
   function pintar(arriba = true) {
     const { ruta, p } = rutaActual();
     const vista = $("#vista");
@@ -1055,6 +1166,8 @@
       cargarVotos();
       const id = parseInt(ruta.split("/")[2], 10);
       vista.innerHTML = vistaObra(id);
+      ajustarSinopsis();
+      if (VALORAR) leerMiValor(id);
       const o = E.porId.get(id);
       titulo = o ? o.titulo : "Ficha"; doc = titulo + " · " + doc;
     } else {
@@ -1167,6 +1280,19 @@
             .catch(() => toast("No hemos podido conectar con Google. Comprueba tu conexión e inténtalo de nuevo."));
           break;
         case "compartir-obra": compartirObra(Number(acc.dataset.id)); break;
+        case "ir-valorar": {
+          const b = $("#bloque-valorar"); if (!b) break;
+          b.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+          setTimeout(() => { const c = $("#val-control"); if (c && c.tabIndex === 0) c.focus({ preventScroll: true }); }, 450);
+          break;
+        }
+        case "sinopsis": case "tematicas": {
+          const caja = $("#" + (acc.dataset.accion === "sinopsis" ? "sinopsis" : "tematicas"));
+          const abierta = !caja.classList.toggle("plegada");
+          acc.setAttribute("aria-expanded", String(abierta));
+          acc.textContent = acc.dataset.accion === "sinopsis" ? (abierta ? "Leer menos" : "Leer más") : (abierta ? "Ver menos" : `Ver las ${acc.dataset.n}`);
+          break;
+        }
         case "etiquetas-votar": abrirVotar(Number(acc.dataset.id), acc.dataset.evTipo === "a" ? "a" : "t"); break;
         case "etiqueta-duda": toast(`Varias personas creen que «${acc.dataset.nombre}» no encaja en esta obra. Lo estamos revisando.`, 4500); break;
         case "copiar-enlace": {
@@ -1340,6 +1466,7 @@
       E.nAct = contar("actrices"); E.nDir = contar("directores");
       E.cargado = true;
       pintar(false);
+      if (VALORAR) cargarVotos();   // medias de las tarjetas
       // quien ya entró con su cuenta en este dispositivo: se recupera la sesión sin frenar la primera pintura
       if (CUENTA && guardar.leer("cuenta", false)) setTimeout(() => cargarCuenta().catch(() => {}), 1200);
     } catch {

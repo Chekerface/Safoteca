@@ -622,3 +622,37 @@ textarea.prop-campo { resize: vertical; }
 .rev-senal--duda { background: var(--alerta-fondo); color: var(--alerta-texto); }
 .ev-borrar { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
 .ev-borrar .boton-texto { text-align: left; }
+
+/* ---------- Valoraciones con liras (W19) ---------- */
+.lira { display: inline-block; position: relative; flex: none; width: var(--w, 32px); height: calc(var(--w, 32px) * .79); }
+.lira i, .lira b { position: absolute; inset: 0; background: url("../marca/lira.png") left center / var(--w, 32px) auto no-repeat; }
+.lira i { opacity: .22; filter: grayscale(1); }
+.lira b { width: var(--p, 0%); }
+@media (prefers-color-scheme: dark) { .lira i { opacity: .4; } }
+.liras { display: inline-flex; align-items: center; gap: 5px; }
+.val-media {
+  display: grid; gap: .2rem; justify-items: start; margin-top: .75rem; padding: 0; border: 0;
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.val-media__fila { display: flex; align-items: center; gap: .6rem; }
+.val-media__fila b { font-size: 1.25rem; }
+.val-media__n { font-size: .9rem; color: var(--tinta-suave); }
+.val-media__n u { color: var(--violeta); font-weight: 700; text-underline-offset: 2px; }
+.val-media:focus-visible { outline: 3px solid var(--violeta); outline-offset: 4px; border-radius: 8px; }
+.val-tuya { border: 1.5px solid var(--lila); border-radius: 16px; padding: 1rem 1.1rem; background: var(--superficie); }
+.val-tuya h2 { margin-bottom: .5rem; }
+.val-fila { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.liras--control { --w: 40px; gap: 8px; padding: 4px 0; cursor: pointer; touch-action: manipulation; }
+.liras--control .lira { --w: 40px; }
+.liras--control[aria-disabled="true"] { cursor: default; }
+.liras--control:focus-visible { outline: 3px solid var(--violeta); outline-offset: 4px; border-radius: 8px; }
+.val-texto { font-weight: 700; min-width: 6.5rem; }
+.val-mini { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; color: var(--violeta); }
+.val-mini .lira { --w: 15px; }
+.val-mini[hidden] { display: none; }
+
+/* Sinopsis con «Leer más» y temáticas plegadas */
+.sinopsis.plegada { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
+.mas-menos { margin-top: .5rem; }
+.mas-menos[hidden] { display: none; }
+#tematicas.plegada > :nth-child(n + 9) { display: none; }
