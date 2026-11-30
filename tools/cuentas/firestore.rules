@@ -9,7 +9,8 @@ rules_version = '2';
 //   - Dos entornos separados: «pro» (www.lasafoteca.com) y «pre» (www.lasafoteca.com/uat/).
 //   - App Check (reCAPTCHA v3) se activa aparte, en la consola: Firestore solo acepta peticiones de la web de verdad.
 //
-// Lo que está ACTIVO hoy: favoritos y listas (usuarias/{uid}/privado/biblioteca).
+// Lo que está ACTIVO hoy: favoritos y listas (usuarias/{uid}/privado/biblioteca) y, en PRE, los votos de
+// temáticas y avisos (sugerencias, revision y equipo).
 // Lo que está PREPARADO pero APAGADO: perfiles públicos, estrellas y comentarios. Cada bloque tiene debajo,
 // comentada, una versión lista para encender cuando se decida hacer la funcionalidad.
 service cloud.firestore {
@@ -30,6 +31,44 @@ service cloud.firestore {
         && d.favs is list && d.favs.size() <= 2000
         && d.listas is list && d.listas.size() <= 200
         && d.actualizado == request.time;
+    }
+
+    // ---------- ACTIVO (PRE): votos de temáticas y avisos (js/etiquetas.js) ----------
+    // Un documento por persona y obra: el id es «{obra}_{uid}», así nadie vota dos veces la misma obra.
+    // Cada etiqueta va como «t:Nombre» (temática) o «a:Nombre» (aviso) en una de las tres listas:
+    //   encaja / sobra  → etiquetas que la ficha YA tiene
+    //   nuevas          → etiquetas que la persona echa en falta (de la lista o escritas por ella)
+    // Nadie lee los votos de otra persona; el equipo sí (pantalla de revisión) y la acción nocturna los cuenta.
+    function esEquipo(e) { return conSesion() && exists(/databases/$(database)/documents/entornos/$(e)/equipo/$(request.auth.uid)); }
+    function esSuyo(doc) { return conSesion() && doc.matches('[0-9]{1,6}_' + request.auth.uid); }
+    function listaCorta(x, n) { return x is list && x.size() <= n; }
+    match /entornos/{e}/sugerencias/{doc} {
+      allow get: if entornoValido(e) && (esSuyo(doc) || esEquipo(e));
+      allow list: if entornoValido(e) && (esEquipo(e) || (conSesion() && resource.data.uid == request.auth.uid));
+      allow delete: if entornoValido(e) && esSuyo(doc);
+      allow create, update: if entornoValido(e) && esSuyo(doc)
+        && request.resource.data.keys().hasOnly(['obra', 'uid', 'encaja', 'sobra', 'nuevas', 'actualizado'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.obra is int && doc == string(request.resource.data.obra) + '_' + request.auth.uid
+        && listaCorta(request.resource.data.encaja, 80) && listaCorta(request.resource.data.sobra, 80)
+        && listaCorta(request.resource.data.nuevas, 10)
+        && request.resource.data.actualizado == request.time;
+    }
+
+    // Decisiones del equipo sobre esos votos (una por obra). Solo el equipo las lee y escribe.
+    match /entornos/{e}/revision/{obra} {
+      allow read: if entornoValido(e) && esEquipo(e);
+      allow write: if entornoValido(e) && esEquipo(e)
+        && request.resource.data.keys().hasOnly(['decisiones', 'nombres', 'actualizado'])
+        && request.resource.data.decisiones is map && request.resource.data.decisiones.size() <= 200
+        && request.resource.data.nombres is map && request.resource.data.nombres.size() <= 50;
+    }
+
+    // Quién es del equipo: un documento vacío con el uid de cada una, creado A MANO en la consola de Firebase.
+    // Cada persona solo puede comprobar si ella misma está; nadie puede añadirse desde la web.
+    match /entornos/{e}/equipo/{uid} {
+      allow get: if entornoValido(e) && esElla(uid);
+      allow list, write: if false;
     }
 
     // ---------- PREPARADO (apagado): perfil público, para firmar comentarios con un alias ----------

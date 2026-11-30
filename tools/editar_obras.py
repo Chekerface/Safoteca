@@ -2,13 +2,16 @@
 """Cambia obras que YA existen en la base de datos a partir de un Excel sencillo (acción «Editar obras» de
 Safoteca-datos). Pensado para hacerlo sin Claude: enlaces, títulos, año, etiquetas, actrices, publicar…
 
-El Excel (ver ediciones/plantilla_editar_obras.xlsx en Safoteca-datos) tiene una fila por cambio:
+El Excel (ver ediciones/plantilla_editar_obras.xlsx en Safoteca-datos) tiene una fila por cambio. También vale un
+.csv con las mismas columnas (por ejemplo, el que descarga la pantalla #/revision de temáticas y avisos votados):
     ID | Obra | Qué cambiar | Valor nuevo
   - ID: el número de la obra (sale en la dirección de su ficha: lasafoteca.com/#/obra/ID). Si se deja vacío,
     se busca la obra por el título escrito en «Obra» (tiene que coincidir con una sola).
   - Obra: el título, para que la revisora sepa qué es; si hay ID, solo se usa para comprobar que no hay errores.
   - Qué cambiar: una de las opciones de QUE (abajo), tal cual o sin tildes/mayúsculas.
   - Valor nuevo: lo que corresponda (un enlace, un título, «Sí», el nombre de una temática…).
+«Añadir temática nueva» y «Añadir aviso nuevo» son el okay del equipo para una etiqueta que todavía no está en las
+listas aceptadas (data/mapeos/): se añade a la lista y a la obra (solo la primera letra en mayúscula).
 
 Todo o nada: si alguna fila tiene un error, no se cambia NADA y se explica qué arreglar. Con --simular solo informa.
 Antes de guardar se hace una copia de la base de datos en Safoteca-datos/copias/.
@@ -24,7 +27,7 @@ import openpyxl
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rutas import DB_DEFECTO, COPIAS, RAIZ  # noqa: E402
 from limpiar_enlaces import limpiar  # noqa: E402
-from importar_plantilla import leer_aceptadas  # noqa: E402
+from importar_plantilla import leer_aceptadas, guardar_aceptadas  # noqa: E402
 
 
 def sin(s):
@@ -55,8 +58,10 @@ QUE = {
     "Añadir género": ("etiqueta+", "genero"),
     "Quitar género": ("etiqueta-", "genero"),
     "Añadir temática": ("etiqueta+", "tematica"),
+    "Añadir temática nueva": ("etiqueta+nueva", "tematica"),
     "Quitar temática": ("etiqueta-", "tematica"),
     "Añadir aviso": ("etiqueta+", "aviso"),
+    "Añadir aviso nuevo": ("etiqueta+nueva", "aviso"),
     "Quitar aviso": ("etiqueta-", "aviso"),
     "Añadir actriz": ("persona+", "actriz"),
     "Quitar actriz": ("persona-", "actriz"),
@@ -128,8 +133,15 @@ def url(v):
 
 
 def leer(ruta):
-    ws = openpyxl.load_workbook(ruta, data_only=True).worksheets[0]
-    filas = list(ws.iter_rows(values_only=True))
+    if str(ruta).lower().endswith(".csv"):
+        import csv
+        with open(ruta, encoding="utf-8-sig", newline="") as fh:
+            muestra = fh.read(4096); fh.seek(0)
+            sep = ";" if muestra.count(";") > muestra.count(",") else ","
+            filas = [tuple(c if c != "" else None for c in r) for r in csv.reader(fh, delimiter=sep)]
+    else:
+        ws = openpyxl.load_workbook(ruta, data_only=True).worksheets[0]
+        filas = list(ws.iter_rows(values_only=True))
     cab = next((i for i, r in enumerate(filas) if r and any(sin(c) == "que cambiar" for c in r if c)), None)
     if cab is None:
         raise SystemExit("El Excel no tiene la columna «Qué cambiar». Usa la plantilla ediciones/plantilla_editar_obras.xlsx")
@@ -168,6 +180,7 @@ def main():
             titulos.setdefault(t, set()).add(oid)
 
     hechos, errores, borrar_img = [], [], set()
+    nuevas_aceptadas = {"genero": set(), "tematica": set(), "aviso": set()}
     for n, id_, obra, que, valor in leer(a.excel):
         etiqueta = f"Fila {n}"
         try:
@@ -234,7 +247,15 @@ def main():
                 db.execute("DELETE FROM obra_enlace WHERE obra_id = ? AND tipo = ?", (oid, det))
                 db.execute("INSERT INTO obra_enlace (obra_id, tipo, url) VALUES (?, ?, ?)", (oid, det, u))
                 hechos.append(f"{etiqueta}: dónde ver «{', '.join(viejos) or '—'}» → «{u}»")
-            elif tipo in ("etiqueta+", "etiqueta-"):
+            elif tipo in ("etiqueta+", "etiqueta-", "etiqueta+nueva"):
+                if tipo == "etiqueta+nueva":           # okay del equipo: entra en la lista aceptada
+                    limpio = re.sub(r"\s+", " ", v).strip().rstrip(".;,")
+                    if not limpio or len(limpio) > 40:
+                        raise Error("falta el nombre (máximo 40 letras)")
+                    if sin(limpio) not in aceptadas[det]:
+                        aceptadas[det][sin(limpio)] = limpio[:1].upper() + limpio[1:].lower()
+                        nuevas_aceptadas[det].add(aceptadas[det][sin(limpio)])
+                    tipo = "etiqueta+"
                 nombre = aceptadas[det].get(sin(v))
                 if not nombre:
                     raise Error(f"«{v}» no está en la lista de {det}s aceptados (data/mapeos/{det}s_aceptad*.csv)")
@@ -304,6 +325,10 @@ def main():
 
     db.commit()
     db.close()
+    for t, nombres in nuevas_aceptadas.items():
+        if nombres:
+            guardar_aceptadas(t, nombres)
+            print(f"\nNuevas en la lista de {t}s aceptad{'a' if t == 'tematica' else 'o'}s: {', '.join(sorted(nombres))}")
     for oid in borrar_img:                      # el póster se vuelve a descargar (o desaparece si la obra se borró)
         for f in Path(a.web, "img").glob(f"{oid}_*.webp"):
             f.unlink()
