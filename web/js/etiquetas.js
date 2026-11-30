@@ -52,13 +52,15 @@
   // =====================================================================================================
   // Hoja «Temáticas y avisos» (para todo el mundo)
   // =====================================================================================================
-  function abrir(id, ctx) {
+  // tipo: "t" (temáticas) o "a" (avisos de contenido): la hoja enseña solo esa parte.
+  function abrir(id, ctx, tipo) {
     X = ctx;
     const o = X.E.porId.get(id); if (!o) return;
+    S.tipo = tipo === "a" ? "a" : "t";
     if (S.obra !== id) { if (S.sucio) guardarYa(); S.obra = id; S.mio = null; S.error = ""; S.estado = ""; S.avisos = null; }
     const h = X.hoja();
     h.dataset.modo = "etiquetas";
-    h.innerHTML = `<div class="hoja__cabecera"><h2 id="hoja-titulo">Temáticas y avisos</h2><button class="boton boton--claro" type="button" data-accion="cerrar-hoja">Cerrar</button></div>
+    h.innerHTML = `<div class="hoja__cabecera"><h2 id="hoja-titulo">${S.tipo === "a" ? "Avisos de contenido" : "Temáticas"}</h2><button class="boton boton--claro" type="button" data-accion="cerrar-hoja">Cerrar</button></div>
       <div class="hoja__cuerpo" id="ev-cuerpo"></div>
       <div class="hoja__pie"><button class="boton" type="button" data-accion="cerrar-hoja">Listo</button></div>`;
     pintarHoja();
@@ -83,21 +85,20 @@
     } else if (!listo) {
       acceso = `<p class="resumen">${S.error ? esc(S.error) : "Cargando tus votos…"}</p>`;
     }
-    const verAvisos = S.avisos === null ? !!X.E.verAvisos : S.avisos;
     const tags = etiquetas(o);
     const fecha = X.E.votos && X.E.votos.generado
       ? new Date(X.E.votos.generado).toLocaleDateString("es-ES", { day: "numeric", month: "long" }) : "";
     cuerpo.innerHTML = `
-      <p class="ev-intro">¿Encajan con <b>${esc(o.titulo)}</b>? Dinos si alguna sobra y sugiere las que faltan. El equipo lo revisa antes de cambiar la ficha.</p>
+      <p class="ev-intro">${S.tipo === "a"
+        ? `¿Encajan estos avisos con <b>${esc(o.titulo)}</b>? Dinos si alguno sobra y sugiere los que faltan.`
+        : `¿Encajan estas temáticas con <b>${esc(o.titulo)}</b>? Dinos si alguna sobra y sugiere las que faltan.`} El equipo lo revisa antes de cambiar la ficha.</p>
       ${acceso}
-      <section class="ev-grupo" aria-labelledby="ev-h-t"><h3 id="ev-h-t">Temáticas</h3>${bloque("t", tags.t, V, listo)}</section>
-      <details class="ev-grupo ev-avisos" ${verAvisos ? "open" : ""}><summary><h3>Avisos de contenido</h3><span class="resumen">Pueden destripar la historia</span></summary>
-        ${tags.a.length ? "" : '<p class="resumen">Esta ficha no tiene avisos. Si echas alguno en falta, sugiérelo.</p>'}${bloque("a", tags.a, V, listo)}</details>
+      <section class="ev-grupo">${S.tipo === "a"
+        ? `${tags.a.length ? "" : '<p class="resumen">Esta ficha no tiene avisos. Si echas alguno en falta, sugiérelo.</p>'}${bloque("a", tags.a, V, listo)}`
+        : `${tags.t.length ? "" : '<p class="resumen">Esta ficha no tiene temáticas. Si echas alguna en falta, sugiérela.</p>'}${bloque("t", tags.t, V, listo)}`}</section>
       <p class="resumen ev-pie">${fecha ? `Recuentos del ${esc(fecha)}: se actualizan cada noche, así que tu voto se suma mañana.` : "Los recuentos se actualizan cada noche, así que tu voto se suma mañana."}</p>
       <p class="resumen ev-estado" id="ev-estado" aria-live="polite">${esc(S.estado)}</p>`;
     cuerpo.scrollTop = arriba;
-    const det = cuerpo.querySelector(".ev-avisos");
-    det.addEventListener("toggle", () => { S.avisos = det.open; });
     if (foco) { const b = cuerpo.querySelector(`[data-ev="${foco.ev}"][data-k="${CSS.escape(foco.k)}"]`); if (b) b.focus(); }
   }
 

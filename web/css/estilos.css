@@ -570,17 +570,12 @@ textarea.prop-campo { resize: vertical; }
 }
 .lista-avisos li.aviso--confirmado { display: inline-flex; align-items: center; gap: .35rem; }
 .lista-avisos li.aviso--confirmado .chip__votos { color: inherit; }
-.votar-etiquetas { margin-top: -.25rem; }
+.votar-etiquetas { margin-top: .6rem; }
+.bloque h3 + .votar-etiquetas { margin-top: 0; }
 
 .ev-intro { color: var(--tinta-suave); }
 .ev-acceso { margin: 0; }
 .ev-grupo h3 { font: 700 1.125rem/1.2 var(--serif); margin-bottom: .5rem; }
-.ev-avisos summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; list-style: none; }
-.ev-avisos summary::-webkit-details-marker { display: none; }
-.ev-avisos summary h3 { margin: 0; }
-.ev-avisos summary::after { content: "Mostrar"; margin-left: auto; color: var(--violeta); font-weight: 700; font-size: .9375rem; }
-.ev-avisos[open] summary::after { content: "Ocultar"; }
-.ev-avisos[open] summary { margin-bottom: .5rem; }
 .ev-sub { font-size: .9375rem; font-weight: 700; margin: 1rem 0 .5rem; color: var(--tinta-suave); }
 .votos { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
 .voto {
