@@ -103,7 +103,7 @@ def contar(sugerencias, revisiones, obras, catalogos):
             elif x["pide"] and dec not in ("descartar", "quitar"):
                 en_lista = sin(x["nombre"]) in cat[x["tipo"]]
                 if en_lista or x["pide"] >= MIN_PERSONAS_NUEVA:
-                    nombre = sorted(x["formas"].items(), key=lambda f: (-f[1], f[0]))[0][0]
+                    nombre = sorted(x["formas"].items(), key=lambda f: (-f[1], not f[0][:1].isupper(), f[0]))[0][0]
                     r.setdefault("s" + x["tipo"], {})[nombre] = x["pide"]
         if r:
             salida[str(oid)] = r
