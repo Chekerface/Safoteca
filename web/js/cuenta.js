@@ -14,6 +14,9 @@
      entornos/{pro|pre}/perfiles/{uid}                      ← futuro: alias público para comentarios
      entornos/{pro|pre}/obras/{id}/votos/{uid}              ← futuro: estrellas (una por persona y obra)
      entornos/{pro|pre}/obras/{id}/comentarios/{id}         ← futuro: comentarios
+     entornos/{pro|pre}/sugerencias/{obra}_{uid}            ← votos de temáticas y avisos (js/etiquetas.js)
+     entornos/{pro|pre}/revision/{obra}                     ← decisiones del equipo sobre esos votos
+     entornos/{pro|pre}/equipo/{uid}                        ← quién es del equipo (se crea a mano en la consola)
 
    Sincronización: el dispositivo manda. Cada cambio se guarda en el móvil y, unos segundos después, en la cuenta.
    Al entrar por primera vez en un dispositivo se JUNTAN las dos copias (no se pierde nada). Después, si la copia
@@ -132,6 +135,9 @@ export async function crear(cfg, g) {
     async borrarCuenta() {
       const u = auth.currentUser; if (!u) return;
       await F.deleteDoc(ref(u.uid));
+      // también sus votos de temáticas y avisos
+      const sug = await F.getDocs(F.query(F.collection(db, "entornos", entorno, "sugerencias"), F.where("uid", "==", u.uid)));
+      await Promise.all(sug.docs.map((d) => F.deleteDoc(d.ref)));
       try { await A.deleteUser(u); }
       catch (e) {
         if (e && e.code === "auth/requires-recent-login") {
@@ -150,5 +156,7 @@ export async function crear(cfg, g) {
       temporizador = setTimeout(() => sincronizar(), 3000);
     },
     sincronizar,
+    // Para js/etiquetas.js (votos de temáticas y avisos): el mismo Firebase, sin descargarlo dos veces.
+    fb: { F, db, entorno, uid: () => (auth.currentUser ? auth.currentUser.uid : null) },
   };
 }

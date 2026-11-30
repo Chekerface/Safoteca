@@ -50,6 +50,14 @@ window.SAFOTECA_CONFIG = {
     recaptcha: "6Ld5zTMuAAAAADey_LNn-F3B8ciODKVBoIxXsqcX",   // clave de SITIO de reCAPTCHA v3 (pública); la secreta está en Firebase
     entorno: "pre",
   },
+  // Votar temáticas y avisos (necesita «cuentas»). En la ficha: «¿Sobra o falta alguna temática o aviso?».
+  // La ficha marca una etiqueta como «confirmada» (con su número) o «en duda» (borde discontinuo y «?»)
+  // solo cuando tiene al menos «minimo» votos:
+  //   - confirmada: al menos «confirmada» (0,75 = 75 %) de esos votos dicen que encaja.
+  //   - en duda: más votos dicen que sobra que que encaja (y el equipo no ha decidido que se queda).
+  // Los recuentos se calculan cada noche (acción «Publicar web»). Revisión del equipo: #/revision.
+  // null = sin votos.
+  votarEtiquetas: { minimo: 5, confirmada: 0.75 },
   // Campaña con barra de progreso en el Inicio. Se muestra solo entre "desde" y "hasta" (AAAA-MM-DD).
   // La barra cuenta las obras publicadas desde la fecha "desde" (se calcula sola, no se edita a mano).
   // Para una campaña nueva, cambia "id" (así vuelve a salir a quien cerró la anterior), las fechas y el objetivo.
