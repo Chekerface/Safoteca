@@ -52,7 +52,8 @@ def contar(sugerencias, revisiones, obras, catalogos):
     """sugerencias: lista de dicts {obra, encaja, sobra, nuevas}; revisiones: {obra_id: {decisiones, nombres}};
     obras: lista de obras de obras.json; catalogos: catalogos.json. Devuelve el dict de votos.json["obras"]."""
     por_id = {o["id"]: o for o in obras}
-    cat = {"t": {sin(n) for n in catalogos.get("tematicas", [])}, "a": {sin(n) for n in catalogos.get("avisos", [])}}
+    nombre = lambda x: x if isinstance(x, str) else (x or {}).get("nombre", "")   # los avisos vienen como {nombre, categoria}
+    cat = {"t": {sin(nombre(n)) for n in catalogos.get("tematicas", [])}, "a": {sin(nombre(n)) for n in catalogos.get("avisos", [])}}
     grupos = {}
     for d in sugerencias:
         o = por_id.get(d.get("obra"))
@@ -62,7 +63,8 @@ def contar(sugerencias, revisiones, obras, catalogos):
         g = grupos.setdefault(o["id"], {"tags": tags, "items": {}, "personas": {}})
 
         def item(k):
-            if not clave_valida(k):
+            # vale si cumple el formato o si es una etiqueta de las listas aceptadas («"Cosas de chicas"»)
+            if not (clave_valida(k) or (isinstance(k, str) and k[1:2] == ":" and k[:1] in "ta" and sin(k[2:]) in cat[k[0]])):
                 return None
             clave = nk(k)
             if clave not in g["items"]:

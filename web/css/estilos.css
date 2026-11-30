@@ -621,4 +621,4 @@ textarea.prop-campo { resize: vertical; }
 .rev-senal { font-size: .75rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px; background: var(--suave); color: var(--violeta); }
 .rev-senal--duda { background: var(--alerta-fondo); color: var(--alerta-texto); }
 .ev-borrar { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
-.ev-borrar .boton { min-height: 2.5rem; font-size: .9375rem; }
+.ev-borrar .boton-texto { text-align: left; }

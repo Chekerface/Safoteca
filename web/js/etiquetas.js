@@ -30,22 +30,24 @@
   function fb() { const c = X.cuenta(); return c && c.fb && c.fb.uid() ? c.fb : null; }
   const refSug = (f, obra) => f.F.doc(f.db, "entornos", f.entorno, "sugerencias", `${obra}_${f.uid()}`);
   const etiquetas = (o) => ({ t: o.tematicas, a: o.avisos.map((a) => a.nombre) });
-  const catalogo = (tipo) => (tipo === "t" ? X.E.cat.tematicas : X.E.cat.avisos) || [];
+  // Listas aceptadas (catalogos.json): las temáticas son textos y los avisos objetos {nombre, categoria}.
+  const catalogo = (tipo) => ((tipo === "t" ? X.E.cat.tematicas : X.E.cat.avisos) || []).map((x) => (typeof x === "string" ? x : x && x.nombre)).filter(Boolean);
 
   // Nombres válidos: empiezan por letra o número; después solo letras, números, espacios y signos básicos;
   // máximo 40. Nada de «=», «<», «@», comillas… (lo mismo comprueban tools/contar_votos.py y editar_obras.py).
   const VALIDO = /^[\p{L}\p{N}][\p{L}\p{N} '’.,:;()¡!¿?\/&+-]{0,39}$/u;
   const valido = (n) => VALIDO.test(n);
-  const claveValida = (k) => typeof k === "string" && /^[ta]:/.test(k) && valido(k.slice(2));
+  // Una etiqueta de las listas aceptadas siempre vale (p. ej. «"Cosas de chicas"», con comillas).
+  const claveValida = (k) => typeof k === "string" && /^[ta]:/.test(k) && (valido(k.slice(2)) || enCatalogo(k[0], k.slice(2)));
 
   // Si coincide con una etiqueta de la lista se usa tal cual; si es nueva, solo la primera letra en mayúscula.
   // Devuelve null si tiene caracteres que no se aceptan.
   function limpiarNombre(tipo, txt) {
     const t = String(txt || "").replace(/\s+/g, " ").trim().replace(/[.;,]+$/, "");
     if (!t) return "";
-    if (!valido(t)) return null;
     const igual = catalogo(tipo).find((x) => sin(x) === sin(t));
     if (igual) return igual;
+    if (!valido(t)) return null;
     return t.charAt(0).toLocaleUpperCase("es") + t.slice(1).toLocaleLowerCase("es");
   }
   const enCatalogo = (tipo, nombre) => catalogo(tipo).some((x) => sin(x) === sin(nombre));
@@ -102,7 +104,7 @@
         : `${tags.t.length ? "" : '<p class="resumen">Esta ficha no tiene temáticas. Si echas alguna en falta, sugiérela.</p>'}${bloque("t", tags.t, V, listo)}`}</section>
       <p class="resumen ev-pie">${fecha ? `Recuentos del ${esc(fecha)}: se actualizan cada noche, así que tu voto se suma mañana.` : "Los recuentos se actualizan cada noche, así que tu voto se suma mañana."}</p>
       <p class="resumen ev-estado" id="ev-estado" aria-live="polite">${esc(S.estado)}</p>
-      ${listo && (S.mio.encaja.size || S.mio.sobra.size || S.mio.nuevas.size) ? `<p class="ev-borrar"><button class="boton boton--claro" type="button" data-ev-borrar>${S.borrar
+      ${listo && (S.mio.encaja.size || S.mio.sobra.size || S.mio.nuevas.size) ? `<p class="ev-borrar"><button class="enlace-suave boton-texto" type="button" data-ev-borrar>${S.borrar
         ? "Pulsa otra vez: se borran todos tus votos y sugerencias de esta obra"
         : "Borrar todos mis votos de esta obra"}</button><span class="resumen">Incluye los de temáticas y los de avisos.</span></p>` : ""}`;
     cuerpo.scrollTop = arriba;
