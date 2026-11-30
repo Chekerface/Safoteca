@@ -5,6 +5,7 @@
   "use strict";
 
   const CFG = window.SAFOTECA_CONFIG || {};
+  const ALMACEN = CFG.almacen || "safoteca.";   // PRE usa «safoteca-pre.» (config.js) para no mezclarse con PRO
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -15,18 +16,18 @@
   const memoria = {};
   const guardar = {
     leer(k, def) {
-      try { const v = localStorage.getItem("safoteca." + k); return v === null ? def : JSON.parse(v); }
+      try { const v = localStorage.getItem(ALMACEN + k); return v === null ? def : JSON.parse(v); }
       catch { return k in memoria ? memoria[k] : def; }
     },
     escribir(k, v) {
       memoria[k] = v;
-      try { localStorage.setItem("safoteca." + k, JSON.stringify(v)); } catch { /* sin almacenamiento */ }
+      try { localStorage.setItem(ALMACEN + k, JSON.stringify(v)); } catch { /* sin almacenamiento */ }
       // con la sesión iniciada, cada cambio de favoritos o listas se sube también a la cuenta (agrupado)
       if ((k === "favs" || k === "listas") && cuenta && cuenta.cambiado && !aplicandoCuenta) cuenta.cambiado();
     },
     borrar() {
       Object.keys(memoria).forEach((k) => delete memoria[k]);
-      try { Object.keys(localStorage).filter((k) => k.startsWith("safoteca.")).forEach((k) => localStorage.removeItem(k)); } catch { /* nada */ }
+      try { Object.keys(localStorage).filter((k) => k.startsWith(ALMACEN)).forEach((k) => localStorage.removeItem(k)); } catch { /* nada */ }
     },
   };
 

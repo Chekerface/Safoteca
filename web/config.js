@@ -40,16 +40,22 @@ window.SAFOTECA_CONFIG = {
   // Guía: retrospectiva técnica, W16 «Cuentas».
   cuentas: {
     firebase: {
-      apiKey: "AIzaSyBog9z9ARp-TGAUo38agxyPcr6r2wMdgsY",
-      authDomain: "lasafoteca-e3680.firebaseapp.com",
-      projectId: "lasafoteca-e3680",
-      storageBucket: "lasafoteca-e3680.firebasestorage.app",
-      messagingSenderId: "963227097109",
-      appId: "1:963227097109:web:cdca30d6268112143c961c",
+      // PRE usa su PROPIO proyecto de Firebase (lasafoteca-pre): lo que se pruebe aquí (reglas, App Check, ajustes
+      // de la consola) no puede romper PRO. PRO (rama main) sigue con lasafoteca-e3680.
+      apiKey: "AIzaSyBbpmTC34v0ZtedOzvh_7yCXyN6znac2Ac",
+      authDomain: "lasafoteca-pre.firebaseapp.com",
+      projectId: "lasafoteca-pre",
+      storageBucket: "lasafoteca-pre.firebasestorage.app",
+      messagingSenderId: "137442889941",
+      appId: "1:137442889941:web:55d637767be217ea80125c",
     },
-    recaptcha: "6Ld5zTMuAAAAADey_LNn-F3B8ciODKVBoIxXsqcX",   // clave de SITIO de reCAPTCHA v3 (pública); la secreta está en Firebase
+    recaptcha: null,   // PRE: sin App Check hasta configurarlo y probarlo en lasafoteca-pre (null = no se usa)
     entorno: "pre",
   },
+  // Prefijo de lo que se guarda en el navegador (favoritos, listas, avisos a evitar, sesión…). PRE y PRO están en la
+  // misma dirección (lasafoteca.com), así que PRE usa otro para no mezclar sus pruebas con los datos de PRO.
+  // En PRO no se pone (se usa "safoteca.").
+  almacen: "safoteca-pre.",
   // Votar temáticas y avisos (necesita «cuentas»). En la ficha: «¿Sobra o falta alguna temática o aviso?».
   // La ficha marca una etiqueta como «confirmada» (con su número) o «en duda» (borde discontinuo y «?»)
   // solo cuando tiene al menos «minimo» votos:
