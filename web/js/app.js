@@ -62,8 +62,47 @@
     cerrar: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
     bandera: svg('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', 'width="18" height="18"'),
     compartir: svg('<circle cx="18" cy="5" r="2.600"/><circle cx="6" cy="12" r="2.600"/><circle cx="18" cy="19" r="2.600"/><path d="M8.300 10.700l7.400-4.200M8.300 13.300l7.400 4.200"/>', 'width="22" height="22"'),
+    personas: svg('<circle cx="9" cy="8" r="3.200"/><path d="M3.500 19.500c.600-3.300 2.800-5 5.500-5s4.900 1.700 5.500 5"/><circle cx="16.500" cy="9" r="2.600"/><path d="M15.500 14.600c2.600-.300 4.500 1.200 5 4.400"/>', 'width="15" height="15"'),
     fuera: svg('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>', 'width="18" height="18"'),
   };
+
+  // ---------- Votos de temáticas y avisos (B3) ----------
+  // config.js → votarEtiquetas: { minimo, confirmada }. La hoja para votar y la revisión del equipo están en
+  // js/etiquetas.js (se descarga al abrirlas). Aquí solo se leen los recuentos de anoche (data/votos.json, los
+  // escribe la acción «Publicar web» cada noche con tools/contar_votos.py) para poner la señal en la ficha.
+  const VOTAR = !!(CFG.votarEtiquetas && CUENTA);
+  function senal(o, tipo, nombre) {
+    const V = E.votos && E.votos.obras && E.votos.obras[o.id];
+    const c = V && V[tipo] && V[tipo][nombre];
+    if (!c) return null;
+    const [si, no] = c, n = si + no, cfg = CFG.votarEtiquetas;
+    if (n < (cfg.minimo || 5)) return null;
+    const mantenida = (V.q || []).includes(tipo + ":" + nombre);   // el equipo ya decidió que se queda
+    if (no > si && !mantenida) return { duda: true };
+    if (si / n >= (cfg.confirmada || 0.75)) return { n: si };
+    return null;
+  }
+  function cargarVotos() {
+    if (!VOTAR || cargarVotos.p) return;
+    cargarVotos.p = fetch("data/votos.json").then((r) => (r.ok ? r.json() : null)).then((v) => {
+      if (!v || !v.obras) return;
+      E.votos = v;
+      if (rutaActual().ruta.startsWith("/obra/") && !hoja().open) { const y = scrollY; pintar(false); scrollTo(0, y); }
+    }).catch(() => { /* sin recuentos: la ficha se ve como siempre */ });
+  }
+  // La hoja de votar y la pantalla de revisión solo se descargan cuando alguien las abre.
+  const cargarEtiquetas = () => (window.SafotecaEtiquetas ? Promise.resolve() : (cargarEtiquetas.p ||= new Promise((ok, mal) => {
+    const s = document.createElement("script"); s.src = "js/etiquetas.js"; s.onload = ok;
+    s.onerror = () => { cargarEtiquetas.p = null; mal(); }; document.head.appendChild(s);
+  })));
+  const ctxEtiquetas = () => ({
+    CFG, E, esc, norm, toast, hoja, guardar, conSesion, cargarCuenta, textoEntrar,
+    cuenta: () => cuenta, repintarFicha: () => { if (rutaActual().ruta.startsWith("/obra/")) { const y = scrollY; pintar(false); scrollTo(0, y); } },
+  });
+  function abrirVotar(id) {
+    cargarEtiquetas().then(() => window.SafotecaEtiquetas.abrir(id, ctxEtiquetas()))
+      .catch(() => toast("No hemos podido cargarlo. Comprueba tu conexión."));
+  }
 
   // ---------- Utilidades de datos ----------
   const TIPO = { serie: "Serie", pelicula: "Película", libro: "Libro", comic: "Cómic" };
@@ -191,12 +230,12 @@
   // Pone al día el aviso «Estás evitando…» de la página sin repintarla (también con la hoja de filtros abierta).
   const refrescarNota = () => $$(".nota-ocultas").forEach((d) => { d.innerHTML = textoNota(); });
 
-  function toast(texto) {
+  function toast(texto, ms = 2200) {
     const t = $("#toast");
     t.textContent = texto;
     t.classList.add("visible");
     clearTimeout(toast.id);
-    toast.id = setTimeout(() => t.classList.remove("visible"), 2200);
+    toast.id = setTimeout(() => t.classList.remove("visible"), ms);
   }
 
   // ---------- Campaña para ampliar la base de datos ----------
@@ -529,6 +568,19 @@
     const nombres = o.avisos.map((a) => a.nombre);
     const evitados = nombres.filter((n) => E.evitar.has(claveAviso(n)));
     const chipLista = (clave, valores) => valores.map((v) => `<a class="chip" href="#/catalogo?${clave}=${encodeURIComponent(v)}">${esc(v)}</a>`).join("");
+    // Temáticas con la señal de los votos (B3): «confirmada» o «en duda»; si no hay bastantes votos, como siempre.
+    const chipTematica = (v) => {
+      const x = senal(o, "t", v), a = `href="#/catalogo?tem=${encodeURIComponent(v)}"`;
+      if (!x) return `<a class="chip" ${a}>${esc(v)}</a>`;
+      if (x.duda) return `<span class="chip-par"><a class="chip chip--duda" ${a}>${esc(v)}</a><button class="chip-par__duda" type="button" data-accion="etiqueta-duda" data-nombre="${esc(v)}" aria-label="«${esc(v)}» está en duda: ver por qué">?</button></span>`;
+      return `<a class="chip chip--confirmada" ${a} aria-label="${esc(v)}, confirmada por ${x.n} personas">${esc(v)} <span class="chip__votos" aria-hidden="true">${ICONO.personas}${x.n}</span></a>`;
+    };
+    const itemAviso = (n) => {
+      const x = senal(o, "a", n);
+      if (!x) return `<li>${esc(n)}</li>`;
+      if (x.duda) return `<li class="aviso--duda">${esc(n)} <button class="aviso__duda" type="button" data-accion="etiqueta-duda" data-nombre="${esc(n)}" aria-label="«${esc(n)}» está en duda: ver por qué">?</button></li>`;
+      return `<li class="aviso--confirmado" aria-label="${esc(n)}, confirmado por ${x.n} personas">${esc(n)} <span class="chip__votos" aria-hidden="true">${ICONO.personas}${x.n}</span></li>`;
+    };
 
     const final = o.final_feliz === true ? "Final feliz" : o.final_feliz === false ? "Final no feliz" : "";
     const totalAvisos = nombres.length + (final ? 1 : 0);
@@ -538,7 +590,7 @@
     } else {
       if (evitados.length) avisos += `<p class="nota nota--alerta">Incluye ${evitados.length > 1 ? "avisos que has elegido evitar" : "un aviso que has elegido evitar"}: ${evitados.map(esc).join(", ")}.</p>`;
       avisos += `<p id="avisos-resumen" ${E.verAvisos ? "hidden" : ""}>Esta ficha tiene ${totalAvisos === 1 ? "1 aviso" : totalAvisos + " avisos"}. Están ocultos para no destripar la historia.</p>
-        <div id="avisos-contenido" ${E.verAvisos ? "" : "hidden"}><ul class="lista-avisos">${final ? `<li class="aviso-final">${final}</li>` : ""}${nombres.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>
+        <div id="avisos-contenido" ${E.verAvisos ? "" : "hidden"}><ul class="lista-avisos">${final ? `<li class="aviso-final">${final}</li>` : ""}${nombres.map(itemAviso).join("")}</ul></div>
         <p style="margin-top:.75rem"><button class="boton boton--claro" type="button" data-accion="alternar-avisos" aria-expanded="${E.verAvisos}" aria-controls="avisos-contenido">${E.verAvisos ? "Ocultar los avisos" : "Ver los avisos"}</button></p>`;
     }
     avisos += `</section>`;
@@ -580,8 +632,9 @@
           ${lugares ? `<section class="bloque"><h2>Dónde ver</h2><div class="enlaces">${lugares}</div>${hayFuera ? '<p class="resumen" style="margin-top:.5rem">Los enlaces marcados con otro país pueden no estar disponibles en España.</p>' : ""}${rep && rep.url ? '<p class="resumen" style="margin-top:.5rem">¿Un enlace no funciona? Toca la bandera junto a él para avisarnos.</p>' : ""}</section>` : ""}
           ${o.generos.length || o.tematicas.length || o.actrices.length || o.directores.length ? `<section class="bloque"><h2>Explorar</h2>
             ${o.generos.length ? `<h3>Géneros</h3><div class="chips">${chipLista("gen", o.generos)}</div>` : ""}
-            ${o.tematicas.length ? `<h3>Temáticas</h3><div class="chips">${chipLista("tem", o.tematicas)}</div>` : ""}
+            ${o.tematicas.length ? `<h3>Temáticas</h3><div class="chips">${o.tematicas.map(chipTematica).join("")}</div>` : ""}
             ${personas("Reparto", "act", o.actrices, E.nAct)}${personas("Dirección", "dir", o.directores, E.nDir)}</section>` : ""}
+          ${VOTAR ? `<p class="votar-etiquetas"><button class="enlace-suave boton-texto" type="button" data-accion="etiquetas-votar" data-id="${o.id}">¿Sobra o falta alguna temática o aviso?</button></p>` : ""}
           ${o.pais || o.temporadas || disp ? `<section class="bloque"><h2>Datos</h2><dl class="dato">
             ${dato("País", o.pais)}${dato("Temporadas", o.temporadas)}${dato("En España", disp)}
           </dl></section>` : ""}
@@ -613,6 +666,7 @@
         ${CFG.proponer ? `<section class="bloque" aria-labelledby="a6"><h2 id="a6">Créditos</h2>
           <p>La pantalla «Proponer una obra» rellena datos con la API de <a class="enlace-suave" href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p></section>` : ""}
         ${CUENTA ? bloqueCuenta() : ""}
+        ${VOTAR && guardar.leer("equipo", false) ? `<section class="bloque"><h2>Equipo</h2><a class="boton boton--claro" href="#/revision">Revisar temáticas y avisos votados</a></section>` : ""}
         <section class="bloque" aria-labelledby="a3"><h2 id="a3">Tus datos</h2>
           <p style="margin-bottom:.75rem">${CUENTA
             ? "Favoritos y preferencias se guardan en este dispositivo. Si entras con Google, tus favoritos y listas se guardan también en tu cuenta; este botón solo los borra de aquí."
@@ -740,6 +794,7 @@
       if (conSesion()) { const c = $("#hoja-cuenta"); if (c && !c.querySelector("[data-seguro]")) c.innerHTML = cuerpoHojaCuenta(); }
       else h.close();   // ha cerrado sesión o borrado la cuenta
     }
+    if (window.SafotecaEtiquetas) window.SafotecaEtiquetas.cuentaCambiada(ctxEtiquetas());
   };
 
   function errorEntrar(e) {
@@ -988,7 +1043,13 @@
       vista.innerHTML = '<p class="cargando">Cargando el formulario…</p>';
       cargarProponer().then(() => window.SafotecaProponer.pintar(vista, { CFG, OBRAS: E.obras }))
         .catch(() => { vista.innerHTML = '<div class="vacio"><p>No hemos podido cargar el formulario. Comprueba tu conexión.</p></div>'; });
+    } else if (ruta === "/revision" && VOTAR) {
+      titulo = "Revisar etiquetas"; doc = titulo + " · " + doc;
+      vista.innerHTML = '<p class="cargando">Cargando…</p>';
+      cargarEtiquetas().then(() => window.SafotecaEtiquetas.revision(vista, ctxEtiquetas()))
+        .catch(() => { vista.innerHTML = '<div class="vacio"><p>No hemos podido cargar la revisión. Comprueba tu conexión.</p></div>'; });
     } else if (ruta.startsWith("/obra/")) {
+      cargarVotos();
       const id = parseInt(ruta.split("/")[2], 10);
       vista.innerHTML = vistaObra(id);
       const o = E.porId.get(id);
@@ -1103,6 +1164,8 @@
             .catch(() => toast("No hemos podido conectar con Google. Comprueba tu conexión e inténtalo de nuevo."));
           break;
         case "compartir-obra": compartirObra(Number(acc.dataset.id)); break;
+        case "etiquetas-votar": abrirVotar(Number(acc.dataset.id)); break;
+        case "etiqueta-duda": toast(`Varias personas creen que «${acc.dataset.nombre}» no encaja en esta obra. Lo estamos revisando.`, 4500); break;
         case "copiar-enlace": {
           const url = acc.dataset.url;
           const hecho = () => { toast("Enlace copiado"); if (hoja().open) hoja().close(); };

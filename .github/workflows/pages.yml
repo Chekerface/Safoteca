@@ -2,6 +2,8 @@
 # (o cambia el generador de páginas tools/generar_paginas.py).
 # PRE (/uat/) toma de la rama uat el diseño y las funciones, y de main los datos y los pósters.
 # Requiere activar una vez: Settings → Pages → Build and deployment → Source: GitHub Actions.
+# Además se publica sola cada noche para poner al día los recuentos de votos de temáticas y avisos
+# (data/votos.json, tools/contar_votos.py). Sin el secreto FIREBASE_VOTOS ese paso no hace nada.
 name: Publicar web
 
 on:
@@ -11,6 +13,8 @@ on:
       - "web/**"
       - ".github/workflows/pages.yml"
       - "tools/generar_paginas.py"   # páginas por obra, índice y colecciones de Fragmentos (A4)
+  schedule:
+    - cron: "41 2 * * *"    # cada noche (03:41 en invierno en España): recuentos de votos
   workflow_dispatch:
 
 permissions:
@@ -54,7 +58,7 @@ jobs:
             # navegador ni la red de GitHub (que guarda copias hasta 10 minutos) pueden servir uno viejo.
             V=$(git rev-parse --short FETCH_HEAD)
             sed -i -E "s#(src|href)=\"(config\.js|js/[a-z]+\.js|css/[a-z]+\.css)\"#\1=\"\2?v=$V\"#g" web/uat/index.html
-            sed -i -E "s#\"js/(cuenta|proponer)\.js\"#\"js/\1.js?v=$V\"#g" web/uat/js/app.js
+            sed -i -E "s#\"js/(cuenta|proponer|etiquetas)\.js\"#\"js/\1.js?v=$V\"#g" web/uat/js/app.js
             echo "PRE: archivos de código con ?v=$V"
             # PRE genera sus páginas con su propia versión del script, para poder probar cambios antes de PRO
             python3 /tmp/uat/tools/generar_paginas.py --web web/uat --noindex
@@ -62,6 +66,14 @@ jobs:
           else
             echo "No hay rama uat: se publica solo la web normal"
           fi
+      - name: Recuentos de votos de temáticas y avisos (data/votos.json)
+        env:
+          FIREBASE_VOTOS: ${{ secrets.FIREBASE_VOTOS }}
+        run: |
+          if [ -z "$FIREBASE_VOTOS" ]; then echo "Sin el secreto FIREBASE_VOTOS: no hay recuentos de votos"; exit 0; fi
+          python3 -m pip install --quiet --break-system-packages firebase-admin || { echo "::warning::No se ha podido instalar firebase-admin: sin recuentos esta vez"; exit 0; }
+          python3 tools/contar_votos.py --entorno pro --web web || echo "::warning::No se han podido contar los votos de PRO"
+          if [ -d web/uat ]; then python3 tools/contar_votos.py --entorno pre --web web/uat || echo "::warning::No se han podido contar los votos de PRE"; fi
       - name: robots.txt, sitemap.xml y páginas por obra para buscadores (PRE no se indexa)
         run: |
           { echo "User-agent: *"; [ -d web/uat ] && echo "Disallow: /uat/"; echo ""; echo "Sitemap: https://www.lasafoteca.com/sitemap.xml"; } > web/robots.txt
