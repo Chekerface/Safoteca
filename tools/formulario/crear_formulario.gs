@@ -51,7 +51,7 @@ var DATOS = {
  "tematicas": [
   {
    "titulo": "Temática (parte 1 de 4)",
-   "rango": "de «\"Cosas de chicas\"» a «Cómic mainstream»",
+   "rango": "de «\"Cosas de chicas\"» a «De amigas a amantes»",
    "opciones": [
     "\"Cosas de chicas\"",
     "Aborto",
@@ -130,18 +130,19 @@ var DATOS = {
     "Cómic indie",
     "Cómic infantil",
     "Cómic juvenil",
-    "Cómic mainstream"
+    "Cómic mainstream",
+    "DC",
+    "De amigas a amantes"
    ]
   },
   {
    "titulo": "Temática (parte 2 de 4)",
-   "rango": "de «DC» a «IRA»",
+   "rango": "de «De época» a «Irlanda del Norte»",
    "opciones": [
-    "DC",
-    "De amigas a amantes",
     "De época",
     "Delincuencia",
     "Demisexualidad",
+    "Demonios",
     "Deportes",
     "Desamor",
     "Desapariciones",
@@ -211,18 +212,19 @@ var DATOS = {
     "Inexactitud histórica",
     "Infancia",
     "Infidelidad",
+    "Infierno",
     "Instituto",
     "Intercambio de parejas",
     "Internet",
-    "IRA"
+    "IRA",
+    "Irlanda",
+    "Irlanda del Norte"
    ]
   },
   {
    "titulo": "Temática (parte 3 de 4)",
-   "rango": "de «Irlanda» a «Road Movie»",
+   "rango": "de «Juvenil» a «Romance de instituto»",
    "opciones": [
-    "Irlanda",
-    "Irlanda del Norte",
     "Juvenil",
     "Juventud",
     "League of Legends",
@@ -235,6 +237,7 @@ var DATOS = {
     "Madre soltera",
     "Mafia",
     "Magia",
+    "Maid café",
     "Mainstream USA",
     "Mala con ganas",
     "Manga",
@@ -276,6 +279,7 @@ var DATOS = {
     "Prisión",
     "Prom",
     "Prostitución",
+    "Protagonista heterosexual",
     "Protagonista Idiota",
     "Protagonista lesbiana",
     "Protagonistas con pocas luces",
@@ -298,15 +302,15 @@ var DATOS = {
     "Represión",
     "Riqueza",
     "Rivalidad familiar",
-    "Road Movie"
+    "Road Movie",
+    "Robots",
+    "Romance de instituto"
    ]
   },
   {
    "titulo": "Temática (parte 4 de 4)",
-   "rango": "de «Robots» a «Épica»",
+   "rango": "de «Romance en el trabajo» a «Épica»",
    "opciones": [
-    "Robots",
-    "Romance de instituto",
     "Romance en el trabajo",
     "Romcom",
     "Roommates",
@@ -382,6 +386,7 @@ var DATOS = {
     "Young Adult",
     "Yuri",
     "Zombies",
+    "Ángeles",
     "Épica"
    ]
   }
