@@ -31,10 +31,18 @@
   const etiquetas = (o) => ({ t: o.tematicas, a: o.avisos.map((a) => a.nombre) });
   const catalogo = (tipo) => (tipo === "t" ? X.E.cat.tematicas : X.E.cat.avisos) || [];
 
+  // Nombres válidos: empiezan por letra o número; después solo letras, números, espacios y signos básicos;
+  // máximo 40. Nada de «=», «<», «@», comillas… (lo mismo comprueban tools/contar_votos.py y editar_obras.py).
+  const VALIDO = /^[\p{L}\p{N}][\p{L}\p{N} '’.,:;()¡!¿?\/&+-]{0,39}$/u;
+  const valido = (n) => VALIDO.test(n);
+  const claveValida = (k) => typeof k === "string" && /^[ta]:/.test(k) && valido(k.slice(2));
+
   // Si coincide con una etiqueta de la lista se usa tal cual; si es nueva, solo la primera letra en mayúscula.
+  // Devuelve null si tiene caracteres que no se aceptan.
   function limpiarNombre(tipo, txt) {
-    const t = String(txt || "").replace(/\s+/g, " ").trim().replace(/[.;,]+$/, "").slice(0, 40);
+    const t = String(txt || "").replace(/\s+/g, " ").trim().replace(/[.;,]+$/, "");
     if (!t) return "";
+    if (!valido(t)) return null;
     const igual = catalogo(tipo).find((x) => sin(x) === sin(t));
     if (igual) return igual;
     return t.charAt(0).toLocaleUpperCase("es") + t.slice(1).toLocaleLowerCase("es");
@@ -113,9 +121,9 @@
 
     // Sugeridas: las publicadas anoche (de cualquiera) + las mías, juntas por nombre
     const sug = new Map();
-    Object.entries(V["s" + tipo] || {}).forEach(([n, c]) => sug.set(sin(n), { n, c, mia: false, k: `${tipo}:${n}` }));
+    Object.entries(V["s" + tipo] || {}).filter(([n]) => valido(n)).forEach(([n, c]) => sug.set(sin(n), { n, c, mia: false, k: `${tipo}:${n}` }));
     if (mio) mio.nuevas.forEach((k) => {
-      if (!k.startsWith(tipo + ":")) return;
+      if (!k.startsWith(tipo + ":") || !claveValida(k)) return;
       const x = sug.get(sin(k.slice(2)));
       if (x) { x.mia = true; x.k = k; } else sug.set(sin(k.slice(2)), { n: k.slice(2), c: 0, mia: true, k });
     });
@@ -207,6 +215,7 @@
       if (!S.mio) return;
       const tipo = f.dataset.evForm, campo = f.querySelector("input");
       const nombre = limpiarNombre(tipo, campo.value);
+      if (nombre === null) { X.toast("Usa solo letras, números, espacios y signos básicos (máximo 40).", 3500); campo.focus(); return; }
       if (!nombre) { campo.focus(); return; }
       const o = X.E.porId.get(S.obra);
       if (etiquetas(o)[tipo].some((n) => sin(n) === sin(nombre))) { X.toast(`«${nombre}» ya está en la ficha: vota si encaja o sobra.`, 3500); return; }
@@ -268,6 +277,7 @@
       if (!porObra.has(o.id)) porObra.set(o.id, { o, items: new Map() });
       const g = porObra.get(o.id), tags = etiquetas(o);
       const item = (k) => {
+        if (!claveValida(k)) return null;
         const tipo = k.slice(0, 1), clave = nk(k);
         if (!g.items.has(clave)) {
           const actual = tags[tipo] && tags[tipo].find((n) => sin(n) === sin(k.slice(2)));
@@ -275,10 +285,11 @@
         }
         return g.items.get(clave);
       };
-      (d.encaja || []).forEach((k) => { const x = item(k); if (x.enObra) x.si++; });
-      (d.sobra || []).forEach((k) => { const x = item(k); if (x.enObra) x.no++; });
+      (d.encaja || []).forEach((k) => { const x = item(k); if (x && x.enObra) x.si++; });
+      (d.sobra || []).forEach((k) => { const x = item(k); if (x && x.enObra) x.no++; });
       (d.nuevas || []).forEach((k) => {
         const x = item(k);
+        if (!x) return;
         if (x.enObra) x.si++;       // ya está en la ficha: cuenta como que encaja
         else { x.pide++; x.formas.set(k.slice(2), (x.formas.get(k.slice(2)) || 0) + 1); }
       });
@@ -373,7 +384,7 @@
     const campo = R.vista.querySelector(`[data-rn="${CSS.escape(clave)}"][data-obra="${obra}"]`);
     if (campo && valor === "anadir") {
       const n = limpiarNombre(clave.slice(0, 1), campo.value);
-      if (!n) { campo.focus(); X.toast("Escribe el nombre de la etiqueta."); return; }
+      if (!n) { X.toast(n === null ? "Usa solo letras, números, espacios y signos básicos (máximo 40)." : "Escribe el nombre de la etiqueta."); pintarRevision(); return; }
       nuevo.nombres[clave] = n;
     }
     if (!valor) delete nuevo.nombres[clave];
@@ -391,7 +402,10 @@
       const que = x.enObra ? `Quitar ${t}` : x.nueva ? (x.tipo === "t" ? "Añadir temática nueva" : "Añadir aviso nuevo") : `Añadir ${t}`;
       filas.push([g.o.id, g.o.titulo, que, x.enObra ? x.nombre : x.nombreFinal]);
     });
-    const csv = "﻿" + filas.map((r) => r.map((c) => { const s = String(c); return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(",")).join("\r\n") + "\r\n";
+    const csv = "﻿" + filas.map((r) => r.map((c) => {
+      let s = String(c);
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;      // que Excel nunca lo trate como fórmula
+      return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(",")).join("\r\n") + "\r\n";
     const hoy = new Date(), dd = (n) => String(n).padStart(2, "0");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
