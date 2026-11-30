@@ -70,6 +70,8 @@ QUE = {
     "Borrar obra": ("borrar", None),
 }
 QUE_SIN = {sin(k): k for k in QUE}
+# Nombre de una etiqueta nueva (igual que js/etiquetas.js y tools/contar_votos.py): nada de «=», «<», «@»…
+NOMBRE_VALIDO = re.compile(r"^[^\W_](?:[^\W_]|[ '’.,:;()¡!¿?/&+\-]){0,39}$")
 SI = {"si": 1, "s": 1, "1": 1, "true": 1, "no": 0, "n": 0, "0": 0, "false": 0}
 
 
@@ -250,8 +252,9 @@ def main():
             elif tipo in ("etiqueta+", "etiqueta-", "etiqueta+nueva"):
                 if tipo == "etiqueta+nueva":           # okay del equipo: entra en la lista aceptada
                     limpio = re.sub(r"\s+", " ", v).strip().rstrip(".;,")
-                    if not limpio or len(limpio) > 40:
-                        raise Error("falta el nombre (máximo 40 letras)")
+                    if not limpio or not NOMBRE_VALIDO.match(limpio):
+                        raise Error(f"«{limpio}» no vale como nombre: solo letras, números, espacios y signos básicos, "
+                                    "empezando por letra o número (máximo 40)")
                     if sin(limpio) not in aceptadas[det]:
                         aceptadas[det][sin(limpio)] = limpio[:1].upper() + limpio[1:].lower()
                         nuevas_aceptadas[det].add(aceptadas[det][sin(limpio)])

@@ -29,6 +29,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 MIN_PERSONAS_NUEVA = 2
+# Igual que js/etiquetas.js: empieza por letra o número; luego letras, números, espacios y signos básicos; máx. 40.
+# Lo que no cumple esto (por ejemplo, algo escrito saltándose la web) se ignora.
+VALIDO = re.compile(r"^[^\W_](?:[^\W_]|[ '’.,:;()¡!¿?/&+\-]){0,39}$")
+
+
+def clave_valida(k):
+    return isinstance(k, str) and len(k) > 2 and k[0] in "ta" and k[1] == ":" and bool(VALIDO.match(k[2:]))
 
 
 def sin(s):
@@ -55,7 +62,7 @@ def contar(sugerencias, revisiones, obras, catalogos):
         g = grupos.setdefault(o["id"], {"tags": tags, "items": {}, "personas": {}})
 
         def item(k):
-            if len(k) < 3 or k[1] != ":" or k[0] not in "ta":
+            if not clave_valida(k):
                 return None
             clave = nk(k)
             if clave not in g["items"]:
@@ -115,7 +122,12 @@ def leer_firestore(entorno):
     for d in base.collection("revision").stream():
         if d.id.isdigit():
             rev[int(d.id)] = d.to_dict()
-    return sug, rev
+    return sug, rev, base
+
+
+def publicar_ids(base, obras):
+    """Lista de obras que existen: las reglas de Firestore solo dejan votar obras de esta lista."""
+    base.collection("publico").document("obras").set({"ids": sorted(o["id"] for o in obras)})
 
 
 def main():
@@ -132,8 +144,10 @@ def main():
         print("Sin la clave FIREBASE_VOTOS: no se cuentan votos (las fichas se ven como siempre).")
         return
     else:
-        sug, rev = leer_firestore(a.entorno)
+        sug, rev, base = leer_firestore(a.entorno)
     obras = json.load(open(web / "data" / "obras.json", encoding="utf-8"))["obras"]
+    if not a.prueba:
+        publicar_ids(base, obras)
     catalogos = json.load(open(web / "data" / "catalogos.json", encoding="utf-8"))
     res = contar(sug, rev, obras, catalogos)
     out = {"generado": datetime.now(timezone.utc).isoformat(timespec="seconds"), "obras": res}
