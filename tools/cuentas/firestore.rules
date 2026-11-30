@@ -59,6 +59,21 @@ service cloud.firestore {
         && request.resource.data.actualizado == request.time;
     }
 
+    // ---------- ACTIVO (PRE): valoraciones con liras ----------
+    // Un documento por persona y obra («{obra}_{uid}»): puntos de 1 a 10 (media lira a 5 liras). Nadie lee las de
+    // otra persona; la media la calcula la acción nocturna. Solo obras que existen.
+    match /entornos/{e}/valoraciones/{doc} {
+      allow get, delete: if entornoValido(e) && esSuyo(doc);
+      allow list: if entornoValido(e) && conSesion() && resource.data.uid == request.auth.uid;
+      allow create, update: if entornoValido(e) && esSuyo(doc)
+        && request.resource.data.keys().hasOnly(['obra', 'uid', 'puntos', 'actualizado'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.obra is int && doc == string(request.resource.data.obra) + '_' + request.auth.uid
+        && obraExiste(e, request.resource.data.obra)
+        && request.resource.data.puntos is int && request.resource.data.puntos >= 1 && request.resource.data.puntos <= 10
+        && request.resource.data.actualizado == request.time;
+    }
+
     // Decisiones del equipo sobre esos votos (una por obra). Solo el equipo las lee y escribe.
     match /entornos/{e}/revision/{obra} {
       allow read: if entornoValido(e) && esEquipo(e);
@@ -92,7 +107,7 @@ service cloud.firestore {
       // allow delete: if entornoValido(e) && esElla(uid);
     }
 
-    // ---------- PREPARADO (apagado): estrellas, un voto por persona y obra ----------
+    // ---------- SUSTITUIDO por «valoraciones» (liras, más arriba): estrellas, un voto por persona y obra ----------
     // El id del documento ES el uid: así nadie puede votar dos veces la misma obra.
     match /entornos/{e}/obras/{obra}/votos/{uid} {
       allow read, write: if false;
