@@ -16,7 +16,7 @@
 (() => {
   "use strict";
   let X = null;                       // contexto que pasa app.js (CFG, E, esc, toast, hoja, cuenta()…)
-  const S = { obra: null, uid: null, mio: null, cargando: false, error: "", sucio: false, t: null, estado: "", avisos: null };
+  const S = { obra: null, uid: null, mio: null, cargando: false, error: "", sucio: false, t: null, estado: "", borrar: false, tipo: "t" };
   const R = { vista: null, docs: [], rev: new Map(), cargando: false, uid: null };
   const MAX_NUEVAS = 10;
 
@@ -24,27 +24,30 @@
   const sin = (s) => X.norm(s).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const nk = (k) => k.slice(0, 2) + sin(k.slice(2));          // clave normalizada: «t:epoca»
   const NOMBRE = { t: "temática", a: "aviso" };
+  const mayus = (s) => (s.charAt(0) !== s.charAt(0).toLocaleLowerCase("es") ? 1 : 0);
   const NUEVA = { t: "temática nueva", a: "aviso nuevo" };
 
   function fb() { const c = X.cuenta(); return c && c.fb && c.fb.uid() ? c.fb : null; }
   const refSug = (f, obra) => f.F.doc(f.db, "entornos", f.entorno, "sugerencias", `${obra}_${f.uid()}`);
   const etiquetas = (o) => ({ t: o.tematicas, a: o.avisos.map((a) => a.nombre) });
-  const catalogo = (tipo) => (tipo === "t" ? X.E.cat.tematicas : X.E.cat.avisos) || [];
+  // Listas aceptadas (catalogos.json): las temáticas son textos y los avisos objetos {nombre, categoria}.
+  const catalogo = (tipo) => ((tipo === "t" ? X.E.cat.tematicas : X.E.cat.avisos) || []).map((x) => (typeof x === "string" ? x : x && x.nombre)).filter(Boolean);
 
   // Nombres válidos: empiezan por letra o número; después solo letras, números, espacios y signos básicos;
   // máximo 40. Nada de «=», «<», «@», comillas… (lo mismo comprueban tools/contar_votos.py y editar_obras.py).
   const VALIDO = /^[\p{L}\p{N}][\p{L}\p{N} '’.,:;()¡!¿?\/&+-]{0,39}$/u;
   const valido = (n) => VALIDO.test(n);
-  const claveValida = (k) => typeof k === "string" && /^[ta]:/.test(k) && valido(k.slice(2));
+  // Una etiqueta de las listas aceptadas siempre vale (p. ej. «"Cosas de chicas"», con comillas).
+  const claveValida = (k) => typeof k === "string" && /^[ta]:/.test(k) && (valido(k.slice(2)) || enCatalogo(k[0], k.slice(2)));
 
   // Si coincide con una etiqueta de la lista se usa tal cual; si es nueva, solo la primera letra en mayúscula.
   // Devuelve null si tiene caracteres que no se aceptan.
   function limpiarNombre(tipo, txt) {
     const t = String(txt || "").replace(/\s+/g, " ").trim().replace(/[.;,]+$/, "");
     if (!t) return "";
-    if (!valido(t)) return null;
     const igual = catalogo(tipo).find((x) => sin(x) === sin(t));
     if (igual) return igual;
+    if (!valido(t)) return null;
     return t.charAt(0).toLocaleUpperCase("es") + t.slice(1).toLocaleLowerCase("es");
   }
   const enCatalogo = (tipo, nombre) => catalogo(tipo).some((x) => sin(x) === sin(nombre));
@@ -57,7 +60,10 @@
     X = ctx;
     const o = X.E.porId.get(id); if (!o) return;
     S.tipo = tipo === "a" ? "a" : "t";
-    if (S.obra !== id) { if (S.sucio) guardarYa(); S.obra = id; S.mio = null; S.error = ""; S.estado = ""; S.avisos = null; }
+    // Cada vez que se abre, los votos se vuelven a leer de la cuenta (pueden haber cambiado en otro dispositivo).
+    // Antes se guarda lo que estuviera pendiente, para no leer una versión anterior a los últimos toques.
+    const pendiente = guardarYa();
+    S.obra = id; S.mio = null; S.error = ""; S.estado = ""; S.borrar = false;
     const h = X.hoja();
     h.dataset.modo = "etiquetas";
     h.innerHTML = `<div class="hoja__cabecera"><h2 id="hoja-titulo">${S.tipo === "a" ? "Avisos de contenido" : "Temáticas"}</h2><button class="boton boton--claro" type="button" data-accion="cerrar-hoja">Cerrar</button></div>
@@ -66,7 +72,7 @@
     pintarHoja();
     eventos(h);
     if (!h.open) h.showModal();
-    cargarMio();
+    pendiente.finally(cargarMio);
   }
 
   function pintarHoja(foco) {
@@ -97,7 +103,10 @@
         ? `${tags.a.length ? "" : '<p class="resumen">Esta ficha no tiene avisos. Si echas alguno en falta, sugiérelo.</p>'}${bloque("a", tags.a, V, listo)}`
         : `${tags.t.length ? "" : '<p class="resumen">Esta ficha no tiene temáticas. Si echas alguna en falta, sugiérela.</p>'}${bloque("t", tags.t, V, listo)}`}</section>
       <p class="resumen ev-pie">${fecha ? `Recuentos del ${esc(fecha)}: se actualizan cada noche, así que tu voto se suma mañana.` : "Los recuentos se actualizan cada noche, así que tu voto se suma mañana."}</p>
-      <p class="resumen ev-estado" id="ev-estado" aria-live="polite">${esc(S.estado)}</p>`;
+      <p class="resumen ev-estado" id="ev-estado" aria-live="polite">${esc(S.estado)}</p>
+      ${listo && (S.mio.encaja.size || S.mio.sobra.size || S.mio.nuevas.size) ? `<p class="ev-borrar"><button class="enlace-suave boton-texto" type="button" data-ev-borrar>${S.borrar
+        ? "Pulsa otra vez: se borran todos tus votos y sugerencias de esta obra"
+        : "Borrar todos mis votos de esta obra"}</button><span class="resumen">Incluye los de temáticas y los de avisos.</span></p>` : ""}`;
     cuerpo.scrollTop = arriba;
     if (foco) { const b = cuerpo.querySelector(`[data-ev="${foco.ev}"][data-k="${CSS.escape(foco.k)}"]`); if (b) b.focus(); }
   }
@@ -152,18 +161,20 @@
     const f = fb();
     if (!f) { S.mio = null; S.uid = null; pintarHoja(); return; }
     if (S.uid !== f.uid()) { S.mio = null; S.uid = f.uid(); }
-    if (S.mio || S.cargando) return;
-    S.cargando = true; S.error = "";
+    if (S.mio) return;
+    const turno = (S.turno = (S.turno || 0) + 1);   // solo vale la última lectura (si se abre otra obra entretanto)
+    S.error = "";
     const obra = S.obra;
     try {
       const d = await f.F.getDoc(refSug(f, obra));
-      if (S.obra !== obra) return;
+      if (turno !== S.turno || S.obra !== obra) return;
       const x = d.exists() ? d.data() : {};
       S.mio = { encaja: new Set(x.encaja || []), sobra: new Set(x.sobra || []), nuevas: new Set(x.nuevas || []) };
     } catch (e) {
+      if (turno !== S.turno) return;
       console.warn("[etiquetas]", e);
       S.error = "No hemos podido leer tus votos. Cierra y vuelve a abrir para intentarlo de nuevo.";
-    } finally { S.cargando = false; }
+    }
     pintarHoja();
   }
 
@@ -173,9 +184,14 @@
     pintarHoja(foco);
   }
 
-  async function guardarYa() {
+  // Guarda ya lo pendiente. Devuelve la promesa del guardado en curso (abrir() la espera antes de volver a leer).
+  function guardarYa() {
     clearTimeout(S.t); S.t = null;
-    if (!S.sucio || !S.mio) return;
+    if (!S.sucio || !S.mio) return S.guardando || Promise.resolve();
+    S.guardando = guardar().finally(() => { S.guardando = null; });
+    return S.guardando;
+  }
+  async function guardar() {
     const f = fb(); if (!f) return;
     const obra = S.obra, m = S.mio;
     S.sucio = false;
@@ -193,11 +209,33 @@
     const el = document.getElementById("ev-estado"); if (el) el.textContent = S.estado;
   }
 
+  // Borra el documento de esta persona para esta obra (temáticas y avisos). Pide confirmación con un segundo toque.
+  async function borrarMios() {
+    if (!S.mio) return;
+    if (!S.borrar) {
+      S.borrar = true; pintarHoja();
+      clearTimeout(S.tb); S.tb = setTimeout(() => { if (S.borrar) { S.borrar = false; pintarHoja(); } }, 5000);
+      return;
+    }
+    const f = fb(); if (!f) return;
+    clearTimeout(S.t); clearTimeout(S.tb); S.t = null; S.sucio = false; S.borrar = false;
+    const obra = S.obra;
+    try {
+      await f.F.deleteDoc(refSug(f, obra));
+      if (S.obra === obra) { S.mio = { encaja: new Set(), sobra: new Set(), nuevas: new Set() }; S.estado = "Hemos borrado tus votos de esta obra."; }
+    } catch (e) {
+      console.warn("[etiquetas]", e);
+      S.estado = "No se han podido borrar. Comprueba tu conexión e inténtalo de nuevo.";
+    }
+    pintarHoja();
+  }
+
   function eventos(h) {
     if (h.dataset.evListo) return;
     h.dataset.evListo = "1";
     h.addEventListener("click", (e) => {
       if (h.dataset.modo !== "etiquetas") return;
+      if (e.target.closest("[data-ev-borrar]")) { borrarMios(); return; }
       const b = e.target.closest("[data-ev]"); if (!b || b.disabled || !S.mio) return;
       const k = b.dataset.k, m = S.mio;
       if (b.dataset.ev === "si") { if (m.encaja.has(k)) m.encaja.delete(k); else { m.encaja.add(k); m.sobra.delete(k); } }
@@ -298,7 +336,7 @@
     porObra.forEach((g, id) => {
       const rev = R.rev.get(id) || {};
       g.items.forEach((x) => {
-        if (!x.enObra && x.formas.size) x.nombre = [...x.formas].sort((a, b) => b[1] - a[1])[0][0];
+        if (!x.enObra && x.formas.size) x.nombre = [...x.formas].sort((a, b) => b[1] - a[1] || mayus(b[0]) - mayus(a[0]))[0][0];   // empate: la que empieza en mayúscula
         x.decision = (rev.decisiones || {})[x.clave] || "";
         x.nombreFinal = (rev.nombres || {})[x.clave] || x.nombre;
         x.nueva = !x.enObra && !enCatalogo(x.tipo, x.nombreFinal);
