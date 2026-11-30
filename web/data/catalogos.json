@@ -94,6 +94,7 @@
   "De amigas a amantes",
   "De época",
   "Delincuencia",
+  "Demonios",
   "Deportes",
   "Desamor",
   "Desapariciones",
@@ -158,6 +159,7 @@
   "India",
   "Inexactitud histórica",
   "Infancia",
+  "Infierno",
   "Instituto",
   "Intercambio de parejas",
   "Internet",
@@ -176,6 +178,7 @@
   "Madre soltera",
   "Mafia",
   "Magia",
+  "Maid café",
   "Mala con ganas",
   "Marvel",
   "Maternidad",
@@ -214,6 +217,7 @@
   "Prisión",
   "Prom",
   "Prostitución",
+  "Protagonista heterosexual",
   "Protagonista Idiota",
   "Protagonista lesbiana",
   "Protagonistas con pocas luces",
@@ -310,6 +314,7 @@
   "Young Adult",
   "Yuri",
   "Zombies",
+  "Ángeles",
   "Épica"
  ],
  "avisos": [
@@ -390,6 +395,10 @@
    "categoria": null
   },
   {
+   "nombre": "Canibalismo",
+   "categoria": null
+  },
+  {
    "nombre": "Capacitismo",
    "categoria": null
   },
@@ -411,6 +420,10 @@
   },
   {
    "nombre": "Conductas perjudiciales",
+   "categoria": null
+  },
+  {
+   "nombre": "Consentimiento dudoso",
    "categoria": null
   },
   {
