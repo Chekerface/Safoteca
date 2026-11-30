@@ -100,8 +100,8 @@
     CFG, E, esc, norm, toast, hoja, guardar, conSesion, cargarCuenta, textoEntrar,
     cuenta: () => cuenta, repintarFicha: () => { if (rutaActual().ruta.startsWith("/obra/")) { const y = scrollY; pintar(false); scrollTo(0, y); } },
   });
-  function abrirVotar(id) {
-    cargarEtiquetas().then(() => window.SafotecaEtiquetas.abrir(id, ctxEtiquetas()))
+  function abrirVotar(id, tipo) {
+    cargarEtiquetas().then(() => window.SafotecaEtiquetas.abrir(id, ctxEtiquetas(), tipo))
       .catch(() => toast("No hemos podido cargarlo. Comprueba tu conexión."));
   }
 
@@ -583,15 +583,17 @@
       return `<li class="aviso--confirmado" aria-label="${esc(n)}, confirmado por ${x.n} personas">${esc(n)} <span class="chip__votos" aria-hidden="true">${ICONO.personas}${x.n}</span></li>`;
     };
 
+    // Enlaces para votar (justo debajo de las temáticas y de los avisos). data-tipo no: ese atributo ya lo usa el catálogo.
+    const votar = (tipo, texto) => (VOTAR ? `<p class="votar-etiquetas"><button class="enlace-suave boton-texto" type="button" data-accion="etiquetas-votar" data-id="${o.id}" data-ev-tipo="${tipo}">${texto}</button></p>` : "");
     const final = o.final_feliz === true ? "Final feliz" : o.final_feliz === false ? "Final no feliz" : "";
     const totalAvisos = nombres.length + (final ? 1 : 0);
     let avisos = `<section class="bloque bloque--avisos" aria-labelledby="t-avisos"><h2 id="t-avisos">Avisos de contenido</h2>`;
     if (!totalAvisos) {
-      avisos += `<p>No hay avisos registrados para esta obra.</p>`;
+      avisos += `<p>No hay avisos registrados para esta obra.</p>${votar("a", "¿Falta algún aviso?")}`;
     } else {
       if (evitados.length) avisos += `<p class="nota nota--alerta">Incluye ${evitados.length > 1 ? "avisos que has elegido evitar" : "un aviso que has elegido evitar"}: ${evitados.map(esc).join(", ")}.</p>`;
       avisos += `<p id="avisos-resumen" ${E.verAvisos ? "hidden" : ""}>Esta ficha tiene ${totalAvisos === 1 ? "1 aviso" : totalAvisos + " avisos"}. Están ocultos para no destripar la historia.</p>
-        <div id="avisos-contenido" ${E.verAvisos ? "" : "hidden"}><ul class="lista-avisos">${final ? `<li class="aviso-final">${final}</li>` : ""}${nombres.map(itemAviso).join("")}</ul></div>
+        <div id="avisos-contenido" ${E.verAvisos ? "" : "hidden"}><ul class="lista-avisos">${final ? `<li class="aviso-final">${final}</li>` : ""}${nombres.map(itemAviso).join("")}</ul>${votar("a", "¿Sobra o falta algún aviso?")}</div>
         <p style="margin-top:.75rem"><button class="boton boton--claro" type="button" data-accion="alternar-avisos" aria-expanded="${E.verAvisos}" aria-controls="avisos-contenido">${E.verAvisos ? "Ocultar los avisos" : "Ver los avisos"}</button></p>`;
     }
     avisos += `</section>`;
@@ -631,11 +633,11 @@
           ${avisos}
           ${o.sinopsis ? `<section class="bloque"><h2>Sinopsis</h2><p>${esc(o.sinopsis)}</p></section>` : ""}
           ${lugares ? `<section class="bloque"><h2>Dónde ver</h2><div class="enlaces">${lugares}</div>${hayFuera ? '<p class="resumen" style="margin-top:.5rem">Los enlaces marcados con otro país pueden no estar disponibles en España.</p>' : ""}${rep && rep.url ? '<p class="resumen" style="margin-top:.5rem">¿Un enlace no funciona? Toca la bandera junto a él para avisarnos.</p>' : ""}</section>` : ""}
-          ${o.generos.length || o.tematicas.length || o.actrices.length || o.directores.length ? `<section class="bloque"><h2>Explorar</h2>
+          ${o.generos.length || o.tematicas.length || o.actrices.length || o.directores.length || VOTAR ? `<section class="bloque"><h2>Explorar</h2>
             ${o.generos.length ? `<h3>Géneros</h3><div class="chips">${chipLista("gen", o.generos)}</div>` : ""}
-            ${o.tematicas.length ? `<h3>Temáticas</h3><div class="chips">${o.tematicas.map(chipTematica).join("")}</div>` : ""}
+            ${o.tematicas.length ? `<h3>Temáticas</h3><div class="chips">${o.tematicas.map(chipTematica).join("")}</div>${votar("t", "¿Sobra o falta alguna temática?")}`
+              : VOTAR ? `<h3>Temáticas</h3>${votar("t", "¿Falta alguna temática?")}` : ""}
             ${personas("Reparto", "act", o.actrices, E.nAct)}${personas("Dirección", "dir", o.directores, E.nDir)}</section>` : ""}
-          ${VOTAR ? `<p class="votar-etiquetas"><button class="enlace-suave boton-texto" type="button" data-accion="etiquetas-votar" data-id="${o.id}">¿Sobra o falta alguna temática o aviso?</button></p>` : ""}
           ${o.pais || o.temporadas || disp ? `<section class="bloque"><h2>Datos</h2><dl class="dato">
             ${dato("País", o.pais)}${dato("Temporadas", o.temporadas)}${dato("En España", disp)}
           </dl></section>` : ""}
@@ -1165,7 +1167,7 @@
             .catch(() => toast("No hemos podido conectar con Google. Comprueba tu conexión e inténtalo de nuevo."));
           break;
         case "compartir-obra": compartirObra(Number(acc.dataset.id)); break;
-        case "etiquetas-votar": abrirVotar(Number(acc.dataset.id)); break;
+        case "etiquetas-votar": abrirVotar(Number(acc.dataset.id), acc.dataset.evTipo === "a" ? "a" : "t"); break;
         case "etiqueta-duda": toast(`Varias personas creen que «${acc.dataset.nombre}» no encaja en esta obra. Lo estamos revisando.`, 4500); break;
         case "copiar-enlace": {
           const url = acc.dataset.url;
