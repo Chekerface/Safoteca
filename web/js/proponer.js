@@ -48,6 +48,7 @@
     const caja = $(`[data-sel="${clave}"] .sel__elegidas`);
     caja.innerHTML = [...elegidas[clave]].map((v) => `<span class="sel__chip">${esc(v)}<button type="button" data-quitar="${esc(v)}" aria-label="Quitar ${esc(v)}">✕</button></span>`).join("");
     $$(`[data-sel="${clave}"] .sel__lista input`).forEach((c) => { c.checked = elegidas[clave].has(c.value); });
+    guardarEnUnRato();
   }
   function activarSelector(clave, opciones) {
     const raiz = $(`[data-sel="${clave}"]`), campo = $("input[role=combobox]", raiz), sug = $(".sel__sug", raiz);
@@ -154,6 +155,67 @@
   }
   const poner = (nombre, v) => { const el = $(`[name="${CSS.escape(nombre)}"]`); if (el && v != null && v !== "") el.value = v; };
 
+  // ---------- borrador: lo escrito se guarda en este navegador hasta que se envía ----------
+  const CLAVE_BORRADOR = "safoteca.proponer.borrador";
+  const DIAS_BORRADOR = 30;
+  let tGuardar = null, restaurando = false;
+  function leerFormulario() {
+    const form = $("#proponer"); if (!form || !form.elements) return null;
+    const campos = {};
+    $$("input[name], textarea[name], select[name]", form).forEach((el) => {
+      if (el.name === "web") return;
+      if (el.type === "radio") { if (el.checked) campos[el.name] = el.value; return; }
+      if (String(el.value).trim()) campos[el.name] = el.value;
+    });
+    const b = {
+      campos, tmdbId,
+      buscar: $("#buscar-obra")?.value || "",
+      otrasTematicas: $("#otro-tematicas")?.value || "", otrosAvisos: $("#otro-avisos")?.value || "",
+      elegidas: Object.fromEntries(Object.entries(elegidas).map(([k, v]) => [k, [...v]])),
+    };
+    const algo = Object.keys(campos).length || b.buscar.trim() || b.otrasTematicas.trim() || b.otrosAvisos.trim() || Object.values(b.elegidas).some((l) => l.length);
+    return algo ? b : null;
+  }
+  function guardarBorrador() {
+    clearTimeout(tGuardar); tGuardar = null;
+    if (restaurando || !$("#proponer .prop-enviar")) return;            // ya enviada: no se guarda nada
+    const b = leerFormulario();
+    try { b ? localStorage.setItem(CLAVE_BORRADOR, JSON.stringify({ ...b, fecha: Date.now() })) : localStorage.removeItem(CLAVE_BORRADOR); } catch { /* sin almacenamiento */ }
+  }
+  const guardarEnUnRato = () => { clearTimeout(tGuardar); tGuardar = setTimeout(guardarBorrador, 400); };
+  const borrarBorrador = () => { clearTimeout(tGuardar); tGuardar = null; try { localStorage.removeItem(CLAVE_BORRADOR); } catch { /* nada */ } };
+  function leerBorrador() {
+    try {
+      const b = JSON.parse(localStorage.getItem(CLAVE_BORRADOR) || "null");
+      if (b && Date.now() - (b.fecha || 0) < DIAS_BORRADOR * 864e5) return b;
+      localStorage.removeItem(CLAVE_BORRADOR);
+    } catch { /* nada */ }
+    return null;
+  }
+  function restaurarBorrador(b) {
+    restaurando = true;
+    tmdbId = b.tmdbId || "";
+    Object.entries(b.campos || {}).forEach(([nombre, v]) => {
+      const els = $$(`[name="${CSS.escape(nombre)}"]`);
+      els.forEach((el) => { if (el.type === "radio") el.checked = el.value === v; else el.value = v; });
+    });
+    if (b.buscar) $("#buscar-obra").value = b.buscar;
+    if (b.otrasTematicas) $("#otro-tematicas").value = b.otrasTematicas;
+    if (b.otrosAvisos) $("#otro-avisos").value = b.otrosAvisos;
+    Object.entries(b.elegidas || {}).forEach(([k, lista]) => { if (elegidas[k]) { lista.forEach((v) => elegidas[k].add(v)); pintarElegidas(k); } });
+    actualizarTipo(); prevPoster(); comprobarRepetida(); marcarEscritura();
+    const cuando = new Date(b.fecha || Date.now());
+    const hoy = new Date().toDateString() === cuando.toDateString();
+    const hora = cuando.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+    const aviso = document.createElement("div");
+    aviso.className = "nota prop-borrador";
+    aviso.innerHTML = `<p>Hemos recuperado lo que estabas escribiendo ${hoy ? "hoy a las " + hora : "el " + cuando.toLocaleDateString("es-ES", { day: "numeric", month: "long" }) + " a las " + hora}.
+      Solo está guardado en este navegador.</p><p><button type="button" class="boton boton--claro" id="borrador-nuevo">Empezar de cero</button></p>`;
+    $("#proponer").prepend(aviso);
+    $("#borrador-nuevo").addEventListener("click", () => { borrarBorrador(); window.SafotecaProponer.pintar($("#vista"), { CFG, OBRAS }); scrollTo(0, 0); });
+    restaurando = false;
+  }
+
   // ---------- relleno desde TMDB ----------
   const paisES = (c) => { if (c === "US") return "EE.UU."; try { return new Intl.DisplayNames(["es"], { type: "region" }).of(c); } catch { return c; } };
   function rellenar(d) {
@@ -183,7 +245,7 @@
     $("#plataformas").textContent = plat.length ? "En España se puede ver en: " + plat.join(", ") + ". Pega aquí el enlace de la plataforma." : "";
     if (!d.sinopsis) $("#f-sinopsis").placeholder = "TMDB no tiene sinopsis en español: escribe una breve, por favor.";
     marcarEscritura(d);
-    actualizarTipo(); prevPoster(); comprobarRepetida();
+    actualizarTipo(); prevPoster(); comprobarRepetida(); guardarBorrador();
     $("#f-titulo-original").scrollIntoView({ behavior: "smooth", block: "center" });
   }
   // Avisos junto a los campos: otro alfabeto (la gente no podría buscarlo) o sinopsis en inglés
@@ -262,6 +324,7 @@
       const r = await fetch(servicio(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, redirect: "follow",
         body: JSON.stringify({ credencial, datos, tmdb: tmdbId, web: f.get("web") || "" }) });
       const d = await r.json(); if (d.error) throw new Error(d.error);
+      borrarBorrador();
       $("#proponer").innerHTML = `<div class="nota prop-gracias"><p><strong>¡Gracias!</strong> Hemos recibido «${esc(datos["Título original"])}». La revisaremos antes de publicarla.</p>
         <p><a class="boton" href="#/proponer" id="otra">Proponer otra</a> <a class="boton boton--claro" href="#/">Volver al inicio</a></p></div>`;
       $("#otra").addEventListener("click", (ev) => { ev.preventDefault(); window.SafotecaProponer.pintar($("#vista"), { CFG, OBRAS }); });
@@ -296,6 +359,17 @@
         $(`[name="${CSS.escape(n)}"]`).addEventListener("change", (e) => { if (!noLatino(e.target.value)) avisoCampo(e.target, ""); }));
       $(".prop-info").addEventListener("click", (e) => { const t = $("#info-final"), abrir = t.hidden; t.hidden = !abrir; e.currentTarget.setAttribute("aria-expanded", abrir); });
       $("#proponer").addEventListener("submit", enviar);
+      // Borrador: se guarda al escribir (poco después) y al cambiar de campo o de pantalla (al momento)
+      $("#proponer").addEventListener("input", guardarEnUnRato);
+      $("#proponer").addEventListener("change", guardarBorrador);
+      if (!window.SafotecaProponer._escuchando) {
+        window.SafotecaProponer._escuchando = true;
+        const salir = () => { if ($("#proponer .prop-enviar")) guardarBorrador(); };
+        addEventListener("hashchange", salir, true); addEventListener("pagehide", salir);
+        document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") salir(); });
+      }
+      const borrador = leerBorrador();
+      if (borrador) restaurarBorrador(borrador);
       iniciarGoogle();
     },
   };

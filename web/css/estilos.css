@@ -543,3 +543,4 @@ textarea.prop-campo { resize: vertical; }
 .cuenta-botones { display: grid; gap: .5rem; }
 .cuenta-botones .boton { width: 100%; }
 .cuenta-botones__borrar { color: var(--alerta-texto); border-color: var(--alerta-texto); }
+.prop-borrador { margin-bottom: 1rem; } .prop-borrador p + p { margin-top: .5rem; }
