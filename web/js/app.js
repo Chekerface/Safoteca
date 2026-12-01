@@ -111,7 +111,7 @@
     if (!x) {
       // Sin media todavía: liras grises y el mismo enlace a valorar. Con 1 o 2 valoraciones no se dice cuántas.
       const v = E.votos && E.votos.obras && E.votos.obras[id] && E.votos.obras[id].v;
-      const texto = !E.votos ? "" : v && v[1] ? "Aún sin valoraciones suficientes · " : "Aún sin valoraciones · ";
+      const texto = !E.votos ? "" : v && v[1] ? "Sin valoraciones suficientes · " : "Sin valoraciones · ";
       return `<button type="button" class="val-media val-media--vacia" data-accion="ir-valorar" aria-label="${esc(texto.replace(" · ", ""))}${texto ? ". " : ""}Ir a valorar">
         <span class="val-media__fila"><span class="liras" aria-hidden="true">${lirasHTML(0)}</span></span>
         <span class="val-media__n">${texto}<u>Valorar</u></span></button>`;
