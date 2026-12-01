@@ -61,10 +61,12 @@ service cloud.firestore {
 
     // ---------- ACTIVO (PRE): valoraciones con liras ----------
     // Un documento por persona y obra («{obra}_{uid}»): puntos de 1 a 10 (media lira a 5 liras). Nadie lee las de
-    // otra persona; la media la calcula la acción nocturna. Solo obras que existen.
+    // otra persona (salvo el equipo, solo para leer); la media la calcula la acción nocturna. Solo obras que existen.
+    // El equipo puede leerlas todas (pestaña «Valoraciones» de #/revision), nunca cambiarlas.
     match /entornos/{e}/valoraciones/{doc} {
-      allow get, delete: if entornoValido(e) && esSuyo(doc);
-      allow list: if entornoValido(e) && conSesion() && resource.data.uid == request.auth.uid;
+      allow get: if entornoValido(e) && (esSuyo(doc) || esEquipo(e));
+      allow delete: if entornoValido(e) && esSuyo(doc);
+      allow list: if entornoValido(e) && (esEquipo(e) || (conSesion() && resource.data.uid == request.auth.uid));
       allow create, update: if entornoValido(e) && esSuyo(doc)
         && request.resource.data.keys().hasOnly(['obra', 'uid', 'puntos', 'actualizado'])
         && request.resource.data.uid == request.auth.uid
