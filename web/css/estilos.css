@@ -656,3 +656,16 @@ textarea.prop-campo { resize: vertical; }
 .mas-menos { margin-top: .5rem; }
 .mas-menos[hidden] { display: none; }
 #tematicas.plegada > :nth-child(n + 9) { display: none; }
+
+/* Revisión: pestañas y «Valoraciones» */
+.rev-pestanas { margin-top: .25rem; }
+.rev-pestanas { flex-wrap: nowrap; }
+.rev-pestanas .chip { cursor: pointer; font: inherit; font-weight: 600; font-size: .9375rem; padding: .25rem .8rem; white-space: nowrap; }
+.rev-pestanas .chip[aria-selected="true"] { background: var(--violeta); border-color: var(--violeta); color: var(--superficie); }
+.rev-val { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem 1rem; }
+.rev-val .rev-item__texto { grid-column: 1 / -1; }
+.rev-val__datos { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; }
+.rev-reparto { display: flex; align-items: flex-end; gap: 2px; height: 28px; padding-bottom: 1px; border-bottom: 1px solid var(--linea); }
+.rev-barra { width: 7px; height: var(--h, 0%); min-height: 1px; border-radius: 2px 2px 0 0; background: var(--lila); }
+.rev-senal--gris { background: var(--suave); color: var(--tinta-suave); }
+@media (max-width: 30rem) { .rev-val { grid-template-columns: 1fr; } }

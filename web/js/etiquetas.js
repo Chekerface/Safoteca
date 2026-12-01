@@ -17,7 +17,10 @@
   "use strict";
   let X = null;                       // contexto que pasa app.js (CFG, E, esc, toast, hoja, cuenta()…)
   const S = { obra: null, uid: null, mio: null, cargando: false, error: "", sucio: false, t: null, estado: "", borrar: false, tipo: "t" };
-  const R = { vista: null, docs: [], rev: new Map(), cargando: false, uid: null };
+  // Revisión (#/revision): escucha en vivo sugerencias, decisiones y valoraciones (onSnapshot): lo que cambie
+  // cualquiera del equipo, o cualquier persona al votar, se ve al momento en las dos pestañas, sin recargar.
+  const R = { vista: null, docs: [], rev: new Map(), val: [], cargando: false, uid: null, unsub: [], listo: {}, errVal: "",
+    pestana: "etiquetas", pendiente: false };
   const MAX_NUEVAS = 10;
 
   const esc = (s) => X.esc(s);
@@ -275,7 +278,7 @@
   async function revision(vista, ctx) {
     X = ctx; R.vista = vista;
     if (!X.conSesion()) {
-      R.uid = null;
+      R.uid = null; parar();
       vista.innerHTML = `<div class="revision"><h1 class="revision__titulo">Revisar temáticas y avisos</h1>
         ${X.guardar.leer("cuenta", false) ? '<p class="cargando">Cargando tu cuenta…</p>'
           : `<p style="margin-bottom:1rem">Esta pantalla es para el equipo. Entra con tu cuenta de Google.</p><button class="boton" type="button" data-accion="cuenta-entrar">${esc(X.textoEntrar())}</button>`}</div>`;
@@ -295,17 +298,49 @@
         return;
       }
       X.guardar.escribir("equipo", true);
-      const col = (n) => f.F.collection(f.db, "entornos", f.entorno, n);
-      const [sug, rev] = await Promise.all([f.F.getDocs(col("sugerencias")), f.F.getDocs(col("revision"))]);
-      R.docs = sug.docs.map((d) => d.data());
-      R.rev = new Map(rev.docs.map((d) => [Number(d.id), d.data()]));
     } catch (e) {
       console.warn("[etiquetas]", e);
-      vista.innerHTML = '<div class="vacio"><p>No hemos podido leer los votos. Comprueba que las reglas de Firestore están publicadas.</p></div>';
+      vista.innerHTML = '<div class="vacio"><p>No hemos podido comprobar si eres del equipo. Revisa tu conexión y recarga.</p></div>';
       return;
     }
-    pintarRevision();
+    R.pestana = /[?&]ver=valoraciones\b/.test(location.hash) ? "valoraciones" : "etiquetas";
+    escuchar(f);
     eventosRevision(vista);
+  }
+
+  function parar() { R.unsub.forEach((u) => { try { u(); } catch { /* nada */ } }); R.unsub = []; R.listo = {}; }
+  function escuchar(f) {
+    parar();
+    const col = (n) => f.F.collection(f.db, "entornos", f.entorno, n);
+    const fallo = (que) => (e) => {
+      console.warn("[revision]", que, e);
+      if (que === "valoraciones") { R.errVal = "No se pueden leer las valoraciones: faltan las reglas nuevas de Firestore (bloque «valoraciones» con lectura para el equipo)."; R.listo.val = true; }
+      else { R.errEt = "No hemos podido leer los votos de temáticas y avisos. Comprueba que las reglas de Firestore están publicadas."; R.listo.sug = R.listo.rev = true; }
+      pintarTodo();
+    };
+    R.errVal = ""; R.errEt = "";
+    R.unsub.push(f.F.onSnapshot(col("sugerencias"), (s) => { R.docs = s.docs.map((d) => d.data()); R.listo.sug = true; pintarTodo(); }, fallo("sugerencias")));
+    R.unsub.push(f.F.onSnapshot(col("revision"), (s) => { R.rev = new Map(s.docs.map((d) => [Number(d.id), d.data()])); R.listo.rev = true; pintarTodo(); }, fallo("revision")));
+    R.unsub.push(f.F.onSnapshot(col("valoraciones"), (s) => { R.val = s.docs.map((d) => d.data()); R.listo.val = true; R.errVal = ""; pintarTodo(); }, fallo("valoraciones")));
+  }
+  // Al salir de #/revision se deja de escuchar (no gasta lecturas de Firebase).
+  window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#/revision")) parar(); });
+
+  function pintarTodo() {
+    if (!R.vista || !R.vista.isConnected || !location.hash.startsWith("#/revision")) return;
+    // Si alguien está escribiendo el nombre de una etiqueta nueva, se espera a que termine para no borrárselo.
+    const activo = document.activeElement;
+    if (activo && R.vista.contains(activo) && activo.matches("input")) { R.pendiente = true; return; }
+    R.pendiente = false;
+    const f = fb();
+    const tab = (id, texto) => `<button class="chip" type="button" role="tab" id="rev-tab-${id}" aria-selected="${R.pestana === id}" aria-controls="rev-panel" data-rev-tab="${id}">${texto}</button>`;
+    const listo = R.pestana === "valoraciones" ? R.listo.val : R.listo.sug && R.listo.rev;
+    R.vista.innerHTML = `<div class="revision">
+      <h1 class="revision__titulo">Revisión</h1>
+      <div class="rev-pestanas chips" role="tablist" aria-label="Qué revisar">${tab("etiquetas", "Temáticas y avisos")}${tab("valoraciones", "Valoraciones")}</div>
+      <p class="resumen">Entorno ${esc(f ? f.entorno.toUpperCase() : "")} · se actualiza solo, al momento. En las fichas, los recuentos cambian cada noche.</p>
+      <div id="rev-panel" role="tabpanel" aria-labelledby="rev-tab-${R.pestana}">${!listo ? '<p class="cargando">Cargando…</p>'
+        : R.pestana === "valoraciones" ? cuerpoValoraciones() : cuerpoEtiquetas()}</div></div>`;
   }
 
   // Junta los votos de todas por obra: misma cuenta que tools/contar_votos.py
@@ -353,7 +388,8 @@
     return "";
   }
 
-  function pintarRevision() {
+  function cuerpoEtiquetas() {
+    if (R.errEt) return `<div class="vacio"><p>${esc(R.errEt)}</p></div>`;
     const porObra = agrupar();
     const pendientes = [], exportar = [], decididas = [];
     porObra.forEach((g) => g.items.forEach((x) => {
@@ -401,9 +437,7 @@
         <ul class="rev-items">${b.filas.map((r) => fila(r, modo)).join("")}</ul></div>`).join("");
     const personas = new Set(R.docs.map((d) => d.uid)).size;
     R.exportar = exportar;
-    R.vista.innerHTML = `<div class="revision">
-      <h1 class="revision__titulo">Revisar temáticas y avisos</h1>
-      <p class="resumen" style="margin-bottom:1rem">${R.docs.length} ${R.docs.length === 1 ? "ficha votada" : "fichas votadas"} por ${personas} ${personas === 1 ? "persona" : "personas"} · entorno ${esc(fb().entorno.toUpperCase())}. Aquí los números están al momento; en las fichas se actualizan cada noche.</p>
+    return `<p class="resumen" style="margin-bottom:1rem">${R.docs.length} ${R.docs.length === 1 ? "ficha votada" : "fichas votadas"} por ${personas} ${personas === 1 ? "persona" : "personas"}.</p>
       <section class="bloque"><h2>Por revisar (${pendientes.length})</h2>
         ${pendientes.length ? fichas(pendientes, "pendiente") : '<p class="resumen">No hay nada pendiente. 🎉</p>'}</section>
       <section class="bloque"><h2>Listo para cambiar en las fichas (${exportar.length})</h2>
@@ -411,8 +445,53 @@
           <p style="margin-bottom:1rem"><button class="boton" type="button" data-rev-exportar>Descargar para «Editar obras»</button></p>${fichas(exportar, "hecha")}`
           : '<p class="resumen">Cuando decidas quitar o añadir alguna etiqueta, aparecerá aquí para descargarla.</p>'}</section>
       ${decididas.length ? `<details class="bloque"><summary><h2 style="display:inline">Ya decididas (${decididas.length})</h2></summary>
-        <p class="resumen" style="margin:.5rem 0 1rem">Las que se quedan dejan de salir «en duda» en la ficha. Las descartadas no se enseñan como sugerencia.</p>${fichas(decididas, "hecha")}</details>` : ""}
-    </div>`;
+        <p class="resumen" style="margin:.5rem 0 1rem">Las que se quedan dejan de salir «en duda» en la ficha. Las descartadas no se enseñan como sugerencia.</p>${fichas(decididas, "hecha")}</details>` : ""}`;
+  }
+
+  // ---------- Pestaña «Valoraciones» (liras) ----------
+  // Por obra: media, nº de valoraciones, si ya se ve en la ficha y cómo se reparten (de media lira a 5).
+  // Nunca se enseña quién ha valorado. Misma cuenta que tools/contar_votos.py.
+  const LIRA = (p) => `<span class="lira" style="--p:${p}%;--w:20px"><i></i><b></b></span>`;
+  const lirasMedia = (m) => { const x = Math.round(m * 2) / 2; return [1, 2, 3, 4, 5].map((i) => LIRA(x >= i ? 100 : x >= i - 0.5 ? 50 : 0)).join(""); };
+  const dec = (x) => x.toLocaleString("es-ES", { maximumFractionDigits: 1 });
+  function agruparValoraciones() {
+    const m = new Map();
+    R.val.forEach((d) => {
+      const o = X.E.porId.get(d.obra), p = d.puntos;
+      if (!o || !Number.isInteger(p) || p < 1 || p > 10) return;
+      if (!m.has(o.id)) m.set(o.id, { o, n: 0, suma: 0, reparto: Array(10).fill(0) });
+      const g = m.get(o.id); g.n++; g.suma += p; g.reparto[p - 1]++;
+    });
+    return [...m.values()].map((g) => ({ ...g, media: Math.round((g.suma / g.n / 2) * 10) / 10 }))
+      .sort((a, b) => b.n - a.n || b.media - a.media || a.o.titulo.localeCompare(b.o.titulo, "es"));
+  }
+  function cuerpoValoraciones() {
+    if (R.errVal) return `<div class="vacio"><p>${esc(R.errVal)}</p></div>`;
+    const lista = agruparValoraciones(), minimo = (X.CFG.valorar && X.CFG.valorar.minimo) || 3;
+    R.exportarVal = lista;
+    const personas = new Set(R.val.map((d) => d.uid)).size;
+    if (!lista.length) return '<p class="resumen">Todavía no hay ninguna valoración con liras.</p>';
+    const filas = lista.map((g) => {
+      const max = Math.max(...g.reparto);
+      const barras = g.reparto.map((c, i) => `<span class="rev-barra" title="${dec((i + 1) / 2)} ${i === 1 ? "lira" : "liras"}: ${c}" style="--h:${max ? Math.max(c ? 8 : 0, Math.round((c / max) * 100)) : 0}%"></span>`).join("");
+      const texto = g.reparto.map((c, i) => (c ? `${dec((i + 1) / 2)}: ${c}` : "")).filter(Boolean).join(", ");
+      const ficha = g.n >= minimo ? '<span class="rev-senal">Se ve en la ficha</span>'
+        : `<span class="rev-senal rev-senal--gris">Falta${minimo - g.n === 1 ? "" : "n"} ${minimo - g.n} para verse</span>`;
+      return `<li class="rev-item rev-val">
+        <div class="rev-item__texto"><a class="enlace-suave rev-item__nombre" href="#/obra/${g.o.id}">${esc(g.o.titulo)}</a> <span class="rev-item__tipo">id ${g.o.id}</span></div>
+        <div class="rev-val__datos"><span class="liras" aria-hidden="true">${lirasMedia(g.media)}</span><b>${dec(g.media)}</b>
+          <span class="rev-item__cuenta">${g.n} ${g.n === 1 ? "valoración" : "valoraciones"}</span>${ficha}</div>
+        <div class="rev-reparto" role="img" aria-label="Reparto: ${esc(texto)}">${barras}</div></li>`;
+    }).join("");
+    return `<p class="resumen" style="margin-bottom:1rem">${R.val.length} ${R.val.length === 1 ? "valoración" : "valoraciones"} de ${personas} ${personas === 1 ? "persona" : "personas"} en ${lista.length} ${lista.length === 1 ? "obra" : "obras"}. La media sale en la ficha a partir de ${minimo} valoraciones.</p>
+      <p style="margin-bottom:1rem"><button class="boton boton--claro" type="button" data-rev-exportar-val>Descargar las valoraciones (CSV)</button></p>
+      <ul class="rev-items">${filas}</ul>
+      <p class="resumen" style="margin-top:.75rem">Las barras de cada obra van de media lira (izquierda) a 5 liras (derecha).</p>`;
+  }
+  function exportarValoraciones() {
+    const cab = ["ID", "Obra", "Media", "Valoraciones", ...Array.from({ length: 10 }, (_, i) => `${dec((i + 1) / 2)} ${i === 1 ? "lira" : "liras"}`)];
+    const filas = [cab, ...(R.exportarVal || []).map((g) => [g.o.id, g.o.titulo, dec(g.media), g.n, ...g.reparto])];
+    descargarCSV(filas, "valoraciones");
   }
 
   async function decidir(obra, clave, valor) {
@@ -423,14 +502,14 @@
     const campo = R.vista.querySelector(`[data-rn="${CSS.escape(clave)}"][data-obra="${obra}"]`);
     if (campo && valor === "anadir") {
       const n = limpiarNombre(clave.slice(0, 1), campo.value);
-      if (!n) { X.toast(n === null ? "Usa solo letras, números, espacios y signos básicos (máximo 40)." : "Escribe el nombre de la etiqueta."); pintarRevision(); return; }
+      if (!n) { X.toast(n === null ? "Usa solo letras, números, espacios y signos básicos (máximo 40)." : "Escribe el nombre de la etiqueta."); pintarTodo(); return; }
       nuevo.nombres[clave] = n;
     }
     if (!valor) delete nuevo.nombres[clave];
     try {
       await f.F.setDoc(f.F.doc(f.db, "entornos", f.entorno, "revision", String(obra)), { ...nuevo, actualizado: f.F.serverTimestamp() });
       R.rev.set(obra, nuevo);
-      pintarRevision();
+      pintarTodo();
     } catch (e) { console.warn("[etiquetas]", e); X.toast("No se ha podido guardar la decisión."); }
   }
 
@@ -441,17 +520,20 @@
       const que = x.enObra ? `Quitar ${t}` : x.nueva ? (x.tipo === "t" ? "Añadir temática nueva" : "Añadir aviso nuevo") : `Añadir ${t}`;
       filas.push([g.o.id, g.o.titulo, que, x.enObra ? x.nombre : x.nombreFinal]);
     });
-    const csv = "﻿" + filas.map((r) => r.map((c) => {
+    descargarCSV(filas, "etiquetas_votadas");
+    X.toast(`Descargado: ${filas.length - 1} ${filas.length === 2 ? "cambio" : "cambios"}`);
+  }
+  function descargarCSV(filas, nombre) {
+    const csv = "\ufeff" + filas.map((r) => r.map((c) => {
       let s = String(c);
       if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;      // que Excel nunca lo trate como fórmula
       return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(",")).join("\r\n") + "\r\n";
     const hoy = new Date(), dd = (n) => String(n).padStart(2, "0");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    a.download = `etiquetas_votadas_${hoy.getFullYear()}${dd(hoy.getMonth() + 1)}${dd(hoy.getDate())}.csv`;
+    a.download = `${nombre}_${hoy.getFullYear()}${dd(hoy.getMonth() + 1)}${dd(hoy.getDate())}.csv`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    X.toast(`Descargado: ${filas.length - 1} ${filas.length === 2 ? "cambio" : "cambios"}`);
   }
 
   function eventosRevision(vista) {
@@ -459,10 +541,27 @@
     vista.dataset.revListo = "1";
     vista.addEventListener("click", (e) => {
       if (!R.vista || !R.vista.isConnected || !vista.querySelector(".revision")) return;
+      const t = e.target.closest("[data-rev-tab]");
+      if (t) {
+        R.pestana = t.dataset.revTab;
+        history.replaceState(null, "", "#/revision" + (R.pestana === "valoraciones" ? "?ver=valoraciones" : ""));
+        pintarTodo(); const n = document.getElementById("rev-tab-" + R.pestana); if (n) n.focus();
+        return;
+      }
       const b = e.target.closest("[data-rev]");
       if (b) { b.disabled = true; decidir(Number(b.dataset.obra), b.dataset.clave, b.dataset.rev); return; }
       if (e.target.closest("[data-rev-exportar]")) exportar();
+      if (e.target.closest("[data-rev-exportar-val]")) { exportarValoraciones(); X.toast("Valoraciones descargadas"); }
     });
+    // flechas entre pestañas
+    vista.addEventListener("keydown", (e) => {
+      const t = e.target.closest && e.target.closest("[data-rev-tab]");
+      if (!t || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+      const otra = document.querySelector(`[data-rev-tab="${t.dataset.revTab === "etiquetas" ? "valoraciones" : "etiquetas"}"]`);
+      if (otra) otra.click();
+    });
+    // al salir del campo de nombre, se pinta lo que hubiera llegado mientras se escribía
+    vista.addEventListener("focusout", () => setTimeout(() => { if (R.pendiente) pintarTodo(); }, 0));
   }
 
   // La cuenta ha cambiado (entrar, salir, terminar de cargar): se repinta lo que esté abierto.
