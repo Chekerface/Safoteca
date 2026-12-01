@@ -770,7 +770,7 @@
         ${CFG.proponer ? `<section class="bloque" aria-labelledby="a6"><h2 id="a6">Créditos</h2>
           <p>La pantalla «Proponer una obra» rellena datos con la API de <a class="enlace-suave" href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p></section>` : ""}
         ${CUENTA ? bloqueCuenta() : ""}
-        ${VOTAR && guardar.leer("equipo", false) ? `<section class="bloque"><h2>Equipo</h2><a class="boton boton--claro" href="#/revision">Revisar temáticas y avisos votados</a></section>` : ""}
+        ${VOTAR && guardar.leer("equipo", false) ? `<section class="bloque"><h2>Equipo</h2><a class="boton boton--claro" href="#/revision">Revisión: temáticas, avisos y valoraciones</a></section>` : ""}
         <section class="bloque" aria-labelledby="a3"><h2 id="a3">Tus datos</h2>
           <p style="margin-bottom:.75rem">${CUENTA
             ? "Favoritos y preferencias se guardan en este dispositivo. Si entras con Google, tus favoritos y listas se guardan también en tu cuenta; este botón solo los borra de aquí."
@@ -1158,7 +1158,7 @@
       cargarProponer().then(() => window.SafotecaProponer.pintar(vista, { CFG, OBRAS: E.obras }))
         .catch(() => { vista.innerHTML = '<div class="vacio"><p>No hemos podido cargar el formulario. Comprueba tu conexión.</p></div>'; });
     } else if (ruta === "/revision" && VOTAR) {
-      titulo = "Revisar etiquetas"; doc = titulo + " · " + doc;
+      titulo = "Revisión"; doc = titulo + " · " + doc;
       vista.innerHTML = '<p class="cargando">Cargando…</p>';
       cargarEtiquetas().then(() => window.SafotecaEtiquetas.revision(vista, ctxEtiquetas()))
         .catch(() => { vista.innerHTML = '<div class="vacio"><p>No hemos podido cargar la revisión. Comprueba tu conexión.</p></div>'; });
