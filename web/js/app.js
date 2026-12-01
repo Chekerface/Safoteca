@@ -107,7 +107,15 @@
   const miniValor = (id) => { const x = mediaDe(id); return x ? `<span class="lira lira--mini" style="--p:100%"><i></i><b></b></span>${decimal(x.m)}` : ""; };
   function rellenarMinis() { $$("[data-val]").forEach((e) => { e.innerHTML = miniValor(Number(e.dataset.val)); e.hidden = !e.innerHTML; }); }
   function bloqueMedia(id) {
-    const x = mediaDe(id); if (!x) return "";
+    const x = mediaDe(id);
+    if (!x) {
+      // Sin media todavía: liras grises y el mismo enlace a valorar. Con 1 o 2 valoraciones no se dice cuántas.
+      const v = E.votos && E.votos.obras && E.votos.obras[id] && E.votos.obras[id].v;
+      const texto = !E.votos ? "" : v && v[1] ? "Aún sin valoraciones suficientes · " : "Aún sin valoraciones · ";
+      return `<button type="button" class="val-media val-media--vacia" data-accion="ir-valorar" aria-label="${esc(texto.replace(" · ", ""))}${texto ? ". " : ""}Ir a valorar">
+        <span class="val-media__fila"><span class="liras" aria-hidden="true">${lirasHTML(0)}</span></span>
+        <span class="val-media__n">${texto}<u>Valorar</u></span></button>`;
+    }
     return `<button type="button" class="val-media" data-accion="ir-valorar" aria-label="Media: ${decimal(x.m)} liras de 5, con ${x.n} valoraciones. Ir a valorar">
       <span class="val-media__fila"><span class="liras" aria-hidden="true">${lirasHTML(Math.round(x.m * 2) / 2)}</span><b>${decimal(x.m)}</b></span>
       <span class="val-media__n">${x.n} valoraciones · <u>Valorar</u></span></button>`;
