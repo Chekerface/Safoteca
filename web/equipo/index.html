@@ -71,7 +71,7 @@ details.ideas.sobre{background:var(--soft)}
 .wip{font:700 12px var(--f-mono);padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--strong)}
 .wip.lleno{background:var(--crit);color:var(--bg)}
 .tablero{overflow-x:auto;padding-bottom:8px}
-.cols{display:grid;grid-template-columns:repeat(7,minmax(200px,1fr));gap:10px;min-width:1480px}
+.cols{display:grid;grid-template-columns:repeat(6,minmax(200px,1fr));gap:10px;min-width:1270px}
 .col{background:var(--soft);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:8px;min-height:130px}
 .col h3{margin:2px 4px 2px;font:700 11px var(--f-mono);text-transform:uppercase;letter-spacing:.6px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
 .col.off{background:repeating-linear-gradient(135deg,transparent 0 8px,var(--line) 8px 9px);opacity:.55}
@@ -278,15 +278,20 @@ input[type=text],input[type=date],select,textarea{background:var(--bg);border:1p
 /* =====================================================================
    CONFIGURACIÓN — aquí se cambia lo que casi nunca cambia
    ===================================================================== */
-const COLUMNAS = ["Backlog","Diseño","Desarrollo","Ejecución","Pruebas","Documentación","Listo para Despliegue"];
+const LISTO = "Listo para subir";
+const COLUMNAS = ["Backlog","Diseño","Maquetación","Desarrollo","Pruebas",LISTO];
+/* Estados anteriores al 2/12/2026 → estados nuevos. Se aplica solo a las tarjetas que aún tengan un estado viejo
+   (también a las de una copia antigua que se restaure). «Ejecución» era del carril 2 (→ Maquetación) y del 1 (→ Desarrollo). */
+const nuevaColumna = (col, carril) => ({ "Ejecución": carril === "redes" ? "Maquetación" : "Desarrollo",
+  "Documentación": LISTO, "Listo para Despliegue": LISTO }[col] || col);
 
 const CARRILES = {
   principal: { nombre:"Carril 1 · Web, datos y herramientas",
-               activas:["Backlog","Diseño","Desarrollo","Ejecución","Pruebas","Documentación","Listo para Despliegue"],
-               cuentanWip:["Diseño","Desarrollo","Ejecución","Pruebas","Documentación"], wip:2 },
+               activas:["Backlog","Diseño","Desarrollo","Pruebas",LISTO],
+               cuentanWip:["Diseño","Desarrollo","Pruebas"], wip:2 },
   redes:     { nombre:"Carril 2 · Series nuevas e Instagram",
-               activas:["Diseño","Ejecución","Listo para Despliegue"],
-               cuentanWip:["Diseño","Ejecución"], wip:2 },
+               activas:["Backlog","Diseño","Maquetación",LISTO],
+               cuentanWip:["Diseño","Maquetación"], wip:2 },
 };
 
 /* Color de la etiqueta según la primera letra del componente (W4 → W). Cambia las letras a tu gusto. */
@@ -529,7 +534,7 @@ function editarPersonas(id){
 function siguiente(t, paso){
   const act = CARRILES[t.carril].activas, i = act.indexOf(t.columna) + paso;
   if(i<0) return mover(t.id,"Ideas","");
-  if(i>=act.length) return mover(t.id, "Terminada", t.carril);   // › desde «Listo para Despliegue» = terminada
+  if(i>=act.length) return mover(t.id, "Terminada", t.carril);   // › desde «Listo para subir» = terminada
   mover(t.id, act[i], t.carril);
 }
 
@@ -556,7 +561,7 @@ function tarjeta(t, enIdeas){
       ? `<button class="btn small" data-a="ir" data-id="${t.id}" data-c="principal">→ Web y datos</button>
          <button class="btn small" data-a="ir" data-id="${t.id}" data-c="redes">→ Series e Instagram</button>`
       : `${esMovil()?`<button class="btn small" data-mover-mov="${t.id}">Mover a…</button><span>`:""}<button class="btn small" data-a="atras" data-id="${t.id}" aria-label="Columna anterior">‹</button>
-         <button class="btn small" data-a="avanza" data-id="${t.id}" aria-label="${t.columna==="Listo para Despliegue"?"Marcar como terminada":"Columna siguiente"}" title="${t.columna==="Listo para Despliegue"?(ev&&!ev.archivado?"Terminar y archivar su evento":"Marcar como terminada"):"Siguiente columna"}">${t.columna==="Listo para Despliegue"?"✔":"›"}</button>${esMovil()?"</span>":""}`}
+         <button class="btn small" data-a="avanza" data-id="${t.id}" aria-label="${t.columna===LISTO?"Marcar como terminada":"Columna siguiente"}" title="${t.columna===LISTO?(ev&&!ev.archivado?"Terminar y archivar su evento":"Marcar como terminada"):"Siguiente columna"}">${t.columna===LISTO?"✔":"›"}</button>${esMovil()?"</span>":""}`}
     </div></article>`;
 }
 
@@ -582,7 +587,7 @@ MQ.addEventListener?.("change", () => { if($("#velo").hidden) pintar(); });
 const recordar = (k,v) => { try{ localStorage.setItem("tablero-movil-"+k, v); }catch(_){} };
 const recuerdo = (k,d) => { try{ return localStorage.getItem("tablero-movil-"+k) || d; }catch(_){ return d; } };
 let carrilMov = recuerdo("carril","principal");
-const colMov = { principal: recuerdo("col-principal",""), redes: recuerdo("col-redes","") };
+const colMov = { principal: nuevaColumna(recuerdo("col-principal",""), "principal"), redes: nuevaColumna(recuerdo("col-redes",""), "redes") };
 const hoyD = new Date(HOY+"T00:00:00");
 let mesMov = { a: hoyD.getFullYear(), m: hoyD.getMonth() };
 
@@ -716,7 +721,7 @@ function pintarTablero(){
   const hechas = tareas.filter(t=>t.columna==="Terminada").sort((a,b)=>(a.fin||"")<(b.fin||"")?1:-1);
   h += `<details class="ideas terminadas" id="zona-term" ${abiertoFin?"open":""}>
     <summary>Terminadas <span class="wip">${hechas.length}</span></summary>
-    <div class="ideas-body">${hechas.map(tarjetaFin).join("")||`<div class="vacio">Aquí van las tareas terminadas. Pulsa ✔ en «Listo para Despliegue» o arrastra una tarjeta aquí.</div>`}</div></details>`;
+    <div class="ideas-body">${hechas.map(tarjetaFin).join("")||`<div class="vacio">Aquí van las tareas terminadas. Pulsa ✔ en «Listo para subir» o arrastra una tarjeta aquí.</div>`}</div></details>`;
   $("#vista").innerHTML = h;
 }
 
@@ -934,7 +939,7 @@ document.addEventListener("click", e => {
   if(t.id==="nueva-idea") { e.preventDefault(); return editarTarea(); }
   if(t.dataset.a){
     const x = tareas.find(z=>z.id===t.dataset.id); if(!x) return;
-    if(t.dataset.a==="reabrir"){ if(x.hito) archivarHito(x.hito, false); return x.carril ? mover(x.id,"Listo para Despliegue",x.carril) : mover(x.id,"Ideas",""); }
+    if(t.dataset.a==="reabrir"){ if(x.hito) archivarHito(x.hito, false); return x.carril ? mover(x.id,LISTO,x.carril) : mover(x.id,"Ideas",""); }
     if(t.dataset.a==="ir") return mover(x.id, t.dataset.c==="redes" ? "Diseño" : "Backlog", t.dataset.c);
     return siguiente(x, t.dataset.a==="avanza" ? 1 : -1);
   }
@@ -1041,6 +1046,17 @@ function mostrarAcceso(texto){
   $("#app").hidden = true; $("#acceso").hidden = false; $("#acceso-texto").textContent = texto;
 }
 function parar(){ desuscribir.forEach(u=>u()); desuscribir = []; tareas = []; hitos = []; series = []; }
+/* Cambio de estados del 2/12/2026: las tarjetas con un estado viejo pasan al nuevo (ver nuevaColumna).
+   Solo después de la copia diaria (que guarda el tablero tal como estaba), y además se deja una copia en este
+   navegador. Cambiar una tarjeta ya cambiada no hace nada, así que no importa si lo hacen dos personas a la vez. */
+let copiaHecha = false;
+function migrarEstados(){
+  const viejas = tareas.filter(t => t.carril && nuevaColumna(t.columna, t.carril) !== t.columna);
+  if(!viejas.length) return;
+  try { localStorage.setItem("tablero-equipo-antes-estados", JSON.stringify({ fecha: new Date().toISOString(), tareas: almacen.tareas })); } catch(_) {}
+  viejas.forEach(t => guardar("tareas", t.id, sinId({ ...t, columna: nuevaColumna(t.columna, t.carril) })));
+  toast(`Estados nuevos: ${viejas.length} ${viejas.length===1?"tarjeta cambiada":"tarjetas cambiadas"}`);
+}
 function arrancarTablero(){
   $("#acceso").hidden = true; $("#app").hidden = false;
   let v = "tablero"; try { v = localStorage.getItem("tablero-equipo-vista") || "tablero"; } catch(_) {}
@@ -1051,11 +1067,11 @@ function arrancarTablero(){
   const aviso = $("#aviso"); const tiempo = setTimeout(()=>{ aviso.hidden=false; aviso.textContent="Cargando… si tarda, comprueba la conexión."; },10000);
   const fin = () => { clearTimeout(tiempo); aviso.hidden=true; };
   const cargado = { tareas:false, hitos:false };
-  const listo = c => { if(cargado[c]) return; cargado[c] = true; if(cargado.tareas && cargado.hitos) copiaDiaria(); };
+  const listo = c => { if(cargado[c]) return; cargado[c] = true; if(cargado.tareas && cargado.hitos) copiaDiaria().then(() => { copiaHecha = true; migrarEstados(); }); };
   const error = e => { fin(); parar();
     if(e.code==="permission-denied"){ try{ localStorage.removeItem("tablero-equipo-clave"); }catch(_){} mostrarAcceso("Esa clave no es correcta o ha cambiado. Pide el enlace nuevo del equipo."); }
     else mostrarAcceso("No se pudo conectar ("+e.code+"). Comprueba la conexión y recarga."); };
-  db.collection("tareas").onSnapshot(s=>{ fin(); tareas=s.docs.map(d=>({id:d.id,...d.data()})); listo("tareas"); if($("#velo").hidden) pintar(); }, error);
+  db.collection("tareas").onSnapshot(s=>{ fin(); tareas=s.docs.map(d=>({id:d.id,...d.data()})); listo("tareas"); if(copiaHecha) migrarEstados(); if($("#velo").hidden) pintar(); }, error);
   db.collection("hitos").onSnapshot(s=>{ fin(); hitos=s.docs.map(d=>({id:d.id,...d.data()})); listo("hitos"); if($("#velo").hidden) pintar(); }, error);
   seriesError = ""; seriesCargadas = false;
   db.collection("series").onSnapshot(s=>{ seriesError = ""; seriesCargadas = true; series=s.docs.map(d=>({id:d.id,...d.data()})); crearSeriesQueFaltan(); if($("#velo").hidden && vista==="series") pintar(); },
