@@ -279,19 +279,19 @@ input[type=text],input[type=date],select,textarea{background:var(--bg);border:1p
    CONFIGURACIÓN — aquí se cambia lo que casi nunca cambia
    ===================================================================== */
 const LISTO = "Listo para subir";
-const COLUMNAS = ["Backlog","Diseño","Maquetación","Desarrollo","Pruebas",LISTO];
+const COLUMNAS = ["Backlog","Borrador","Maquetación","Desarrollo","Pruebas",LISTO];
 /* Estados anteriores al 2/12/2026 → estados nuevos. Se aplica solo a las tarjetas que aún tengan un estado viejo
    (también a las de una copia antigua que se restaure). «Ejecución» era del carril 2 (→ Maquetación) y del 1 (→ Desarrollo). */
-const nuevaColumna = (col, carril) => ({ "Ejecución": carril === "redes" ? "Maquetación" : "Desarrollo",
+const nuevaColumna = (col, carril) => ({ "Diseño": "Borrador", "Ejecución": carril === "redes" ? "Maquetación" : "Desarrollo",
   "Documentación": LISTO, "Listo para Despliegue": LISTO }[col] || col);
 
 const CARRILES = {
   principal: { nombre:"Carril 1 · Web, datos y herramientas",
-               activas:["Backlog","Diseño","Desarrollo","Pruebas",LISTO],
-               cuentanWip:["Diseño","Desarrollo","Pruebas"], wip:2 },
+               activas:["Backlog","Borrador","Desarrollo","Pruebas",LISTO],
+               cuentanWip:["Borrador","Desarrollo","Pruebas"], wip:2 },
   redes:     { nombre:"Carril 2 · Instagram",
-               activas:["Backlog","Diseño","Maquetación",LISTO],
-               cuentanWip:["Diseño","Maquetación"], wip:2 },
+               activas:["Backlog","Borrador","Maquetación",LISTO],
+               cuentanWip:["Borrador","Maquetación"], wip:2 },
 };
 
 /* Color de la etiqueta según la primera letra del componente (W4 → W). Cambia las letras a tu gusto. */
@@ -940,7 +940,7 @@ document.addEventListener("click", e => {
   if(t.dataset.a){
     const x = tareas.find(z=>z.id===t.dataset.id); if(!x) return;
     if(t.dataset.a==="reabrir"){ if(x.hito) archivarHito(x.hito, false); return x.carril ? mover(x.id,LISTO,x.carril) : mover(x.id,"Ideas",""); }
-    if(t.dataset.a==="ir") return mover(x.id, t.dataset.c==="redes" ? "Diseño" : "Backlog", t.dataset.c);
+    if(t.dataset.a==="ir") return mover(x.id, t.dataset.c==="redes" ? "Borrador" : "Backlog", t.dataset.c);
     return siguiente(x, t.dataset.a==="avanza" ? 1 : -1);
   }
   if(t.dataset.dia){ diaSel = diaSel===t.dataset.dia ? null : t.dataset.dia; return pintar(); }
