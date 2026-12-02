@@ -289,7 +289,7 @@ const CARRILES = {
   principal: { nombre:"Carril 1 · Web, datos y herramientas",
                activas:["Backlog","Diseño","Desarrollo","Pruebas",LISTO],
                cuentanWip:["Diseño","Desarrollo","Pruebas"], wip:2 },
-  redes:     { nombre:"Carril 2 · Series nuevas e Instagram",
+  redes:     { nombre:"Carril 2 · Instagram",
                activas:["Backlog","Diseño","Maquetación",LISTO],
                cuentanWip:["Diseño","Maquetación"], wip:2 },
 };
@@ -559,7 +559,7 @@ function tarjeta(t, enIdeas){
     ${t.bloqueada?`<div class="bloqueo">⛔ Bloqueada${t.motivo?": "+esc(t.motivo):""}</div>`:""}
     <div class="pie">${enIdeas
       ? `<button class="btn small" data-a="ir" data-id="${t.id}" data-c="principal">→ Web y datos</button>
-         <button class="btn small" data-a="ir" data-id="${t.id}" data-c="redes">→ Series e Instagram</button>`
+         <button class="btn small" data-a="ir" data-id="${t.id}" data-c="redes">→ Instagram</button>`
       : `${esMovil()?`<button class="btn small" data-mover-mov="${t.id}">Mover a…</button><span>`:""}<button class="btn small" data-a="atras" data-id="${t.id}" aria-label="Columna anterior">‹</button>
          <button class="btn small" data-a="avanza" data-id="${t.id}" aria-label="${t.columna===LISTO?"Marcar como terminada":"Columna siguiente"}" title="${t.columna===LISTO?(ev&&!ev.archivado?"Terminar y archivar su evento":"Marcar como terminada"):"Siguiente columna"}">${t.columna===LISTO?"✔":"›"}</button>${esMovil()?"</span>":""}`}
     </div></article>`;
@@ -603,7 +603,7 @@ function pintarTableroMovil(){
   colMov[carrilMov] = col;
   const lista = tareas.filter(t=>t.carril===carrilMov && t.columna===col).sort((a,b)=>(a.creada||0)-(b.creada||0));
   let h = `<div class="seg" role="group" aria-label="Carril">${Object.entries(CARRILES).map(([k,x])=>{ const n=enWip(k).length;
-      return `<button data-carril-mov="${k}" aria-pressed="${k===carrilMov}">${k==="principal"?"Web y datos":"Series e Instagram"}<span class="wip ${n>=x.wip?"lleno":""}">${n}/${x.wip}</span></button>`; }).join("")}</div>
+      return `<button data-carril-mov="${k}" aria-pressed="${k===carrilMov}">${k==="principal"?"Web y datos":"Instagram"}<span class="wip ${n>=x.wip?"lleno":""}">${n}/${x.wip}</span></button>`; }).join("")}</div>
     <div class="chips-col" role="group" aria-label="Columna">${c.activas.map(x=>`<button data-col-mov="${esc(x)}" aria-pressed="${x===col}">${x}<b>${cuenta(x)}</b></button>`).join("")}</div>
     <div class="columna-movil" id="col-movil">${lista.map(t=>tarjeta(t,false)).join("") || `<div class="vacio">Nada en «${esc(col)}».</div>`}</div>
     <details class="ideas" id="zona-ideas" ${abierto?"open":""} style="margin-top:22px">
@@ -769,7 +769,7 @@ function editarTarea(id){
   const opciones = [`<option value="Ideas|" ${t.columna==="Ideas"?"selected":""}>Ideas</option>`];
   opciones.push(`<option value="Terminada|${esc(t.carril||"")}" ${t.columna==="Terminada"?"selected":""}>Terminada</option>`);
   for(const [k,c] of Object.entries(CARRILES)) for(const col of c.activas)
-    opciones.push(`<option value="${esc(col)}|${k}" ${t.columna===col&&t.carril===k?"selected":""}>${k==="principal"?"Web y datos":"Series e Instagram"} · ${col}</option>`);
+    opciones.push(`<option value="${esc(col)}|${k}" ${t.columna===col&&t.carril===k?"selected":""}>${k==="principal"?"Web y datos":"Instagram"} · ${col}</option>`);
   abrirVentana(`<h3>${id?"Editar tarea":"Nueva idea"}</h3>
     <label>Título<input type="text" id="f-titulo" value="${esc(t.titulo)}"></label>
     <div class="dos">
