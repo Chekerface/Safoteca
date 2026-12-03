@@ -782,3 +782,12 @@ textarea.prop-campo { resize: vertical; }
 .pf-estado--pend { background: var(--papel); color: var(--tinta-suave); border: 1px solid var(--linea); }
 .pf-datos { display: grid; gap: .5rem; justify-items: start; }
 .pf-datos .boton-texto { color: var(--violeta); }
+/* «Para ti» en «Mi cuenta» */
+.perfil > * { min-width: 0; }
+.pt-motivo { font-size: .8rem; line-height: 1.25; color: var(--tinta-suave); margin-top: .15rem; }
+.pt-motivo b { font-weight: 600; color: var(--violeta); }
+.pt-vacio { display: flex; gap: 1rem; align-items: center; padding: 1rem 1.1rem; border: 1.5px dashed var(--lila); border-radius: 16px; background: var(--superficie); }
+.pt-vacio p { font-size: .9375rem; }
+.pt-vacio__lira { flex: none; width: 56px; height: 44px; background: url("../marca/lira.png") center / contain no-repeat; }
+.pt-progreso { height: 8px; border-radius: 999px; background: var(--suave); margin: .6rem 0 .3rem; overflow: hidden; }
+.pt-progreso span { display: block; height: 100%; background: var(--violeta); }
