@@ -58,7 +58,7 @@ jobs:
             # navegador ni la red de GitHub (que guarda copias hasta 10 minutos) pueden servir uno viejo.
             V=$(git rev-parse --short FETCH_HEAD)
             sed -i -E "s#(src|href)=\"(config\.js|js/[a-z]+\.js|css/[a-z]+\.css)\"#\1=\"\2?v=$V\"#g" web/uat/index.html
-            sed -i -E "s#\"js/(cuenta|proponer|etiquetas)\.js\"#\"js/\1.js?v=$V\"#g" web/uat/js/app.js
+            sed -i -E "s#\"js/(cuenta|proponer|etiquetas|perfil)\.js\"#\"js/\1.js?v=$V\"#g" web/uat/js/app.js
             echo "PRE: archivos de código con ?v=$V"
             # PRE genera sus páginas con su propia versión del script, para poder probar cambios antes de PRO
             python3 /tmp/uat/tools/generar_paginas.py --web web/uat --noindex
@@ -74,7 +74,8 @@ jobs:
         run: |
           if [ -z "$FIREBASE_VOTOS" ] || [ ! -d web/uat ]; then echo "Sin el secreto FIREBASE_VOTOS_PRE (o sin PRE): no hay recuentos de votos"; exit 0; fi
           python3 -m pip install --quiet --break-system-packages firebase-admin || { echo "::warning::No se ha podido instalar firebase-admin: sin recuentos esta vez"; exit 0; }
-          python3 tools/contar_votos.py --entorno pre --web web/uat || echo "::warning::No se han podido contar los votos de PRE"
+          # PRE cuenta con su propia versión del script (rama uat), para poder probar cambios antes de PRO
+          python3 /tmp/uat/tools/contar_votos.py --entorno pre --web web/uat || echo "::warning::No se han podido contar los votos de PRE"
       - name: robots.txt, sitemap.xml y páginas por obra para buscadores (PRE no se indexa)
         run: |
           { echo "User-agent: *"; [ -d web/uat ] && echo "Disallow: /uat/"; echo ""; echo "Sitemap: https://www.lasafoteca.com/sitemap.xml"; } > web/robots.txt
