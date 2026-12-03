@@ -92,6 +92,60 @@
     cargar().then(() => { if (c.open) pintarCajon(); });
   }
 
+  // ---------- «Para ti» (fase 2): recomendaciones calculadas en el propio dispositivo ----------
+  // Cada ficha trae en obras.json sus obras más parecidas («rel», de más a menos). Tus obras con 3,5 liras o más y
+  // tus favoritos suman a sus parecidas (más cuanto más alta la nota y más arriba en la lista); las de 2 liras o menos
+  // restan. Se quitan las que ya has valorado o guardado y las que tienen avisos que evitas. Como mucho 3 por cada
+  // obra que te gustó, para que haya variedad (si quedan huecos, se rellenan). Hacen falta 3 obras valoradas o en favoritos.
+  // POSIBLE MEJORA (cuando haya más usuarias): una fila «Para ti» en el panel de la foto, siempre debajo de
+  // «Avisos que evito».
+  const PT = { minimo: 3, total: 10, porObra: 3 };
+  function paraTi() {
+    const E = X.E, vals = P.vals || [];
+    const vistos = new Set([...vals.map((v) => v.obra), ...E.favs]);
+    const peso = new Map();
+    vals.forEach((v) => { if (v.puntos >= 7) peso.set(v.obra, (v.puntos - 5) / 5); else if (v.puntos <= 4) peso.set(v.obra, -0.5 * (5 - v.puntos) / 5); });
+    E.favs.forEach((id) => peso.set(id, Math.max(peso.get(id) || 0, 0.6)));
+    const punt = new Map(), motivo = new Map();
+    peso.forEach((w, s) => {
+      const o = E.porId.get(s); if (!o || !o.rel) return;
+      o.rel.forEach((r, k) => {
+        if (vistos.has(r) || !E.porId.has(r)) return;
+        const c = w * (1 - k / o.rel.length);
+        punt.set(r, (punt.get(r) || 0) + c);
+        if (c > 0 && (!motivo.has(r) || c > motivo.get(r).c)) motivo.set(r, { s, c });
+      });
+    });
+    const orden = [...punt].filter(([r, v]) => v > 0 && motivo.has(r) && !X.tieneEvitado(E.porId.get(r))).sort((a, b) => b[1] - a[1]).map(([r]) => r);
+    const porSemilla = new Map(), lista = [], puestas = new Set();
+    orden.some((r) => {
+      const s = motivo.get(r).s, n = porSemilla.get(s) || 0;
+      if (n < PT.porObra) { porSemilla.set(s, n + 1); lista.push({ id: r, motivo: s }); puestas.add(r); }
+      return lista.length >= PT.total;
+    });
+    // Si te gustan pocas obras, el tope por obra deja huecos: se rellenan con las siguientes que más suman.
+    orden.some((r) => { if (lista.length >= PT.total) return true; if (!puestas.has(r)) lista.push({ id: r, motivo: motivo.get(r).s }); return false; });
+    return { lista, llevas: vistos.size };
+  }
+  function seccionParaTi() {
+    if (!P.vals) return "";
+    const { lista, llevas } = paraTi();
+    let cuerpo;
+    if (llevas < PT.minimo) {
+      cuerpo = `<aside class="pt-vacio"><span class="pt-vacio__lira" aria-hidden="true"></span><div>
+        <p>Valora o guarda en favoritos <b>${PT.minimo} obras</b> y aquí te saldrán otras parecidas.</p>
+        <div class="pt-progreso" role="progressbar" aria-valuemin="0" aria-valuemax="${PT.minimo}" aria-valuenow="${llevas}" aria-label="Obras valoradas o guardadas"><span style="width:${Math.round(llevas / PT.minimo * 100)}%"></span></div>
+        <p class="resumen">Llevas ${llevas} de ${PT.minimo}</p></div></aside>`;
+    } else if (!lista.length) {
+      cuerpo = '<p class="resumen">De momento no tenemos más obras parecidas a las que te gustan. Prueba a valorar alguna más.</p>';
+    } else {
+      cuerpo = `<div class="carrusel">${lista.map(({ id, motivo }) => X.tarjeta(X.E.porId.get(id))
+        .replace(/<p class="meta">[\s\S]*?<\/p>/, `<p class="pt-motivo">Porque te gustó <b>${X.esc(X.E.porId.get(motivo).titulo)}</b></p>`)).join("")}</div>
+        <p class="resumen" style="margin-top:.5rem">Según lo que has valorado y guardado. Solo lo ves tú.</p>`;
+    }
+    return `<section class="pf-sec" aria-labelledby="pf-t-pt"><h2 id="pf-t-pt">Para ti</h2>${cuerpo}</section>`;
+  }
+
   // ---------- Página «Mi cuenta» (#/perfil) ----------
   let vistaEl = null;
   const norm = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
@@ -122,6 +176,7 @@
         <button class="boton" type="button" data-accion="cuenta-entrar">${X.esc(X.textoEntrar())}</button></div>` : "";
     }
     if (P.error) html += `<p class="nota">${X.esc(P.error)}</p>`;
+    html += seccionParaTi();
     // Listas
     html += `<section class="pf-sec" aria-labelledby="pf-t-lis"><h2 id="pf-t-lis">Mis listas</h2><div class="pf-chips">
       <a class="chip" href="#/favoritos">Favoritos <span class="chip__n">${E.favs.size}</span></a>

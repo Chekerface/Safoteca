@@ -264,6 +264,7 @@
   })));
   const ctxPerfil = () => ({
     CFG, E, esc, toast, poster, lirasHTML, decimal, textoValor, TIPO, anios, conSesion, textoEntrar, fotoCuenta, ICONO, VALORAR,
+    tarjeta, tieneEvitado,
     cuenta: () => cuenta, abrirEvitar: () => abrirHoja("evitar"), cambiarValor: (id) => abrirCambiarValor(id),
   });
   function abrirPerfil() {
