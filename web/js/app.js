@@ -92,6 +92,7 @@
       E.votos = v;
       rellenarMinis();
       if (rutaActual().ruta.startsWith("/obra/") && !hoja().open) { const y = scrollY; pintar(false); scrollTo(0, y); }
+      document.dispatchEvent(new CustomEvent("safoteca:votos"));
     }).catch(() => { /* sin recuentos: la ficha se ve como siempre */ });
   }
 
@@ -264,7 +265,7 @@
   })));
   const ctxPerfil = () => ({
     CFG, E, esc, toast, poster, lirasHTML, decimal, textoValor, TIPO, anios, conSesion, textoEntrar, fotoCuenta, ICONO, VALORAR,
-    tarjeta, tieneEvitado,
+    tarjeta, tieneEvitado, relIds,
     cuenta: () => cuenta, abrirEvitar: () => abrirHoja("evitar"), cambiarValor: (id) => abrirCambiarValor(id),
   });
   function abrirPerfil() {
@@ -389,8 +390,22 @@
   // ---- Obras relacionadas ----
   // La lista viene calculada en obras.json («rel», de más a menos parecida) con la misma fórmula que las páginas
   // para buscadores (tools/relacionadas.py). Aquí solo se quitan las que la persona evita y se enseñan 10.
+  // Fase 4 (config.js → relacionadasColectivas): a la lista por contenido se suma lo que han valorado bien las
+  // mismas personas (data/votos.json → obras[id].p = [[otra, nº de personas]], solo pares con 5 o más personas).
+  // Puntos: por contenido, 1 − posición/tamaño de la lista; colectivo, peso × n / (n + confianza): con 5 personas
+  // suma un tercio, con 10 la mitad y con 30 tres cuartos. Sin pares, la lista es la de siempre.
+  function relIds(o) {
+    const base = o.rel || [];
+    const C = CFG.relacionadasColectivas, v = C && VALORAR && E.votos && E.votos.obras && E.votos.obras[o.id];
+    const pares = v && v.p;
+    if (!pares || !pares.length) return base;
+    const peso = C.peso ?? 1, confianza = C.confianza ?? 10, punt = new Map();
+    base.forEach((id, k) => punt.set(id, 1 - k / base.length));
+    pares.forEach(([id, n]) => { if (id !== o.id && E.porId.has(id)) punt.set(id, (punt.get(id) || 0) + peso * n / (n + confianza)); });
+    return [...punt].sort((a, b) => b[1] - a[1]).map(([id]) => id).slice(0, Math.max(base.length, 20));
+  }
   function relacionadas(o) {
-    return (o.rel || []).map((id) => E.porId.get(id)).filter((c) => c && !tieneEvitado(c)).slice(0, 10);
+    return relIds(o).map((id) => E.porId.get(id)).filter((c) => c && !tieneEvitado(c)).slice(0, 10);
   }
 
   function textoNota() {
@@ -1257,6 +1272,7 @@
       vista.innerHTML = vistaFavoritos(p); titulo = "Favoritos"; doc = titulo + " · " + doc;
     } else if (ruta === "/perfil" && PERFIL) {
       titulo = "Mi cuenta"; doc = titulo + " · " + doc;
+      cargarVotos();   // «Para ti» usa también las relacionadas colectivas
       vista.innerHTML = '<p class="cargando">Cargando…</p>';
       cargarPerfil().then(() => window.SafotecaPerfil.vista(vista, ctxPerfil()))
         .catch(() => { vista.innerHTML = '<div class="vacio"><p>No hemos podido cargar tu cuenta. Comprueba tu conexión.</p></div>'; });

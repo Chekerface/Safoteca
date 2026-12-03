@@ -93,7 +93,7 @@
   }
 
   // ---------- «Para ti» (fase 2): recomendaciones calculadas en el propio dispositivo ----------
-  // Cada ficha trae en obras.json sus obras más parecidas («rel», de más a menos). Tus obras con 3,5 liras o más y
+  // Cada ficha trae en obras.json sus obras más parecidas («rel», de más a menos), mezcladas con las colectivas (fase 4). Tus obras con 3,5 liras o más y
   // tus favoritos suman a sus parecidas (más cuanto más alta la nota y más arriba en la lista); las de 2 liras o menos
   // restan. Se quitan las que ya has valorado o guardado y las que tienen avisos que evitas. Como mucho 3 por cada
   // obra que te gustó, para que haya variedad (si quedan huecos, se rellenan). Hacen falta 3 obras valoradas o en favoritos.
@@ -108,10 +108,11 @@
     E.favs.forEach((id) => peso.set(id, Math.max(peso.get(id) || 0, 0.6)));
     const punt = new Map(), motivo = new Map();
     peso.forEach((w, s) => {
-      const o = E.porId.get(s); if (!o || !o.rel) return;
-      o.rel.forEach((r, k) => {
+      const o = E.porId.get(s); if (!o) return;
+      const rel = X.relIds(o); if (!rel.length) return;
+      rel.forEach((r, k) => {
         if (vistos.has(r) || !E.porId.has(r)) return;
-        const c = w * (1 - k / o.rel.length);
+        const c = w * (1 - k / rel.length);
         punt.set(r, (punt.get(r) || 0) + c);
         if (c > 0 && (!motivo.has(r) || c > motivo.get(r).c)) motivo.set(r, { s, c });
       });
@@ -266,6 +267,8 @@
     pintarVista();
     const c = $("#cajon"); if (c && c.open) pintarCajon();
   });
+  // Cuando llegan los recuentos (relacionadas colectivas), «Para ti» se vuelve a calcular.
+  document.addEventListener("safoteca:votos", () => pintarVista());
   function cuentaCambiada(ctx) {
     X = ctx;
     const c = $("#cajon"), enVista = vistaEl && vistaEl.isConnected;
