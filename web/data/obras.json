@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generado": "2026-12-03T10:43:48+00:00",
+  "generado": "2026-12-03T12:55:59+00:00",
   "total": 355
  },
  "obras": [
@@ -282,19 +282,19 @@
     "Kanittha Kwanyu"
    ],
    "donde_ver": [
-    "https://www.viki.com/tv/40918c-235?utm_source=global_search_or_media_action&utm_campaign=40918c#episodes",
-    "https://www.netflix.com/mx/title/81760051"
+    "https://www.netflix.com/mx/title/81760051",
+    "https://www.viki.com/tv/40918c-235"
    ],
    "plataformas": [
-    {
-     "n": "Otras",
-     "p": "INT",
-     "u": "https://www.viki.com/tv/40918c-235?utm_source=global_search_or_media_action&utm_campaign=40918c#episodes"
-    },
     {
      "n": "Netflix",
      "p": "MX",
      "u": "https://www.netflix.com/mx/title/81760051"
+    },
+    {
+     "n": "Otras",
+     "p": "INT",
+     "u": "https://www.viki.com/tv/40918c-235"
     }
    ],
    "info": [
@@ -362,13 +362,13 @@
     "Noel Clarke"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/-/es/detail/0PV0Z04ABLV3VKWOBNW7Z2MS20"
+    "https://www.primevideo.com/detail/0PV0Z04ABLV3VKWOBNW7Z2MS20"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/-/es/detail/0PV0Z04ABLV3VKWOBNW7Z2MS20"
+     "u": "https://www.primevideo.com/detail/0PV0Z04ABLV3VKWOBNW7Z2MS20"
     }
    ],
    "info": [
@@ -459,13 +459,13 @@
     "Nacho G. Velilla"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/detail/0N0GVZ870242ELN2BKLYOQS68G/ref=atv_sr_fle_c_Tn74RA_1_1_1?sr=1-1&pageTypeIdSource=ASIN&pageTypeId=B083JKK5MY&qid=1653306123"
+    "https://www.primevideo.com/detail/0N0GVZ870242ELN2BKLYOQS68G"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/detail/0N0GVZ870242ELN2BKLYOQS68G/ref=atv_sr_fle_c_Tn74RA_1_1_1?sr=1-1&pageTypeIdSource=ASIN&pageTypeId=B083JKK5MY&qid=1653306123"
+     "u": "https://www.primevideo.com/detail/0N0GVZ870242ELN2BKLYOQS68G"
     }
    ],
    "info": [
@@ -1178,7 +1178,7 @@
     }
    ],
    "info": [
-    "https://www.imdb.com/title/tt15571732/?ref_=ext_shr"
+    "https://www.imdb.com/title/tt15571732/"
    ],
    "letterboxd": null,
    "publicada": "2026-11-01 22:45:47",
@@ -2133,13 +2133,13 @@
     "Cheewin Thanamin Wongskulphat"
    ],
    "donde_ver": [
-    "https://wetv.vip/play/wzl47su0dwgdwm9/u41019ncrhw?ptag=3_5.41.5.18940_WhatsApp"
+    "https://wetv.vip/play/wzl47su0dwgdwm9/u41019ncrhw"
    ],
    "plataformas": [
     {
      "n": "Otras",
      "p": "INT",
-     "u": "https://wetv.vip/play/wzl47su0dwgdwm9/u41019ncrhw?ptag=3_5.41.5.18940_WhatsApp"
+     "u": "https://wetv.vip/play/wzl47su0dwgdwm9/u41019ncrhw"
     }
    ],
    "info": [
@@ -2227,13 +2227,13 @@
     "Ana de la Reguera"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/detail/0PHZKDPFY34AP1R0YSQA4KLLTN/ref=atv_dp_season_select_s1"
+    "https://www.primevideo.com/detail/0PHZKDPFY34AP1R0YSQA4KLLTN"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/detail/0PHZKDPFY34AP1R0YSQA4KLLTN/ref=atv_dp_season_select_s1"
+     "u": "https://www.primevideo.com/detail/0PHZKDPFY34AP1R0YSQA4KLLTN"
     }
    ],
    "info": [
@@ -2631,7 +2631,7 @@
     }
    ],
    "info": [
-    "https://www.imdb.com/title/tt7456468/?ref_=nv_sr_srsg_0"
+    "https://www.imdb.com/title/tt7456468/"
    ],
    "letterboxd": "https://letterboxd.com/film/kase-san-and-morning-glories/",
    "publicada": "2026-10-11 22:17:42",
@@ -3129,13 +3129,13 @@
    ],
    "directores": [],
    "donde_ver": [
-    "https://play.hbomax.com/page/urn:hbo:page:GXn6NpwVG7IBKRwEAAAOo:type:series?camp=googleHBOMAX"
+    "https://www.hbomax.com/us/es/show/7d443211-9d61-4b37-b5e0-f4cfc2cdd3bf"
    ],
    "plataformas": [
     {
      "n": "HBO Max",
      "p": "US",
-     "u": "https://play.hbomax.com/page/urn:hbo:page:GXn6NpwVG7IBKRwEAAAOo:type:series?camp=googleHBOMAX"
+     "u": "https://www.hbomax.com/us/es/show/7d443211-9d61-4b37-b5e0-f4cfc2cdd3bf"
     }
    ],
    "info": [
@@ -3393,13 +3393,13 @@
     "Robert Levine"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/detail/0O2T6RYBE5PY6F29RLU6TO1UNE/ref=atv_dl_rdr?tag=justesejhd-21"
+    "https://www.primevideo.com/detail/0O2T6RYBE5PY6F29RLU6TO1UNE"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/detail/0O2T6RYBE5PY6F29RLU6TO1UNE/ref=atv_dl_rdr?tag=justesejhd-21"
+     "u": "https://www.primevideo.com/detail/0O2T6RYBE5PY6F29RLU6TO1UNE"
     }
    ],
    "info": [
@@ -3476,7 +3476,7 @@
     }
    ],
    "info": [
-    "https://www.imdb.com/title/tt0326773/?ref_=tt_mv_close"
+    "https://www.imdb.com/title/tt0326773/"
    ],
    "letterboxd": "https://letterboxd.com/film/blue-2002/",
    "publicada": "2026-10-11 22:17:42",
@@ -5043,17 +5043,17 @@
    ],
    "directores": [],
    "donde_ver": [
-    "https://www.primevideo.com/region/eu/detail/0QX2KXVCB7ILS6GY7NSXYTN3TN/ref=atv_sr_fle_c_Tn74RA__1_1_1?sr=1-1&pageTypeIdSource=ASIN&pageTypeId=B078KS24CC&qid=1624716876"
+    "https://www.primevideo.com/detail/0QX2KXVCB7ILS6GY7NSXYTN3TN"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/region/eu/detail/0QX2KXVCB7ILS6GY7NSXYTN3TN/ref=atv_sr_fle_c_Tn74RA__1_1_1?sr=1-1&pageTypeIdSource=ASIN&pageTypeId=B078KS24CC&qid=1624716876"
+     "u": "https://www.primevideo.com/detail/0QX2KXVCB7ILS6GY7NSXYTN3TN"
     }
    ],
    "info": [
-    "https://www.imdb.com/title/tt2261391/?ref_=ttfc_fc_tt"
+    "https://www.imdb.com/title/tt2261391/"
    ],
    "letterboxd": null,
    "publicada": "2026-10-11 22:17:42",
@@ -5307,13 +5307,13 @@
     "Don Mancini"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/-/es/detail/0P7DSUZ9I0FOBC51LG4JTKY6XI"
+    "https://www.primevideo.com/detail/0P7DSUZ9I0FOBC51LG4JTKY6XI"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/-/es/detail/0P7DSUZ9I0FOBC51LG4JTKY6XI"
+     "u": "https://www.primevideo.com/detail/0P7DSUZ9I0FOBC51LG4JTKY6XI"
     }
    ],
    "info": [
@@ -5840,7 +5840,7 @@
     }
    ],
    "info": [
-    "https://www.imdb.com/title/tt14164234/?ref_=ttkw_kw_tt"
+    "https://www.imdb.com/title/tt14164234/"
    ],
    "letterboxd": "https://letterboxd.com/film/ride-or-die-2021/",
    "publicada": "2026-10-11 22:17:42",
@@ -6295,13 +6295,13 @@
     "Angela Robinson"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/-/es/detail/0ST7XV2J2AW064A39GPCNM47IT"
+    "https://www.primevideo.com/detail/0ST7XV2J2AW064A39GPCNM47IT"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/-/es/detail/0ST7XV2J2AW064A39GPCNM47IT"
+     "u": "https://www.primevideo.com/detail/0ST7XV2J2AW064A39GPCNM47IT"
     }
    ],
    "info": [
@@ -6927,13 +6927,13 @@
     "Diego Martínez Ulanosky"
    ],
    "donde_ver": [
-    "https://www.netflix.com/es/title/80213288?source=35"
+    "https://www.netflix.com/es/title/80213288"
    ],
    "plataformas": [
     {
      "n": "Netflix",
      "p": "ES",
-     "u": "https://www.netflix.com/es/title/80213288?source=35"
+     "u": "https://www.netflix.com/es/title/80213288"
     }
    ],
    "info": [
@@ -7226,13 +7226,13 @@
     "Sebastián Lelio"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/detail/0TVPB5JM6F1KYCFGN07H07BQHZ/ref=atv_dl_rdr?tag=justesejhd-21"
+    "https://www.primevideo.com/detail/0TVPB5JM6F1KYCFGN07H07BQHZ"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/detail/0TVPB5JM6F1KYCFGN07H07BQHZ/ref=atv_dl_rdr?tag=justesejhd-21"
+     "u": "https://www.primevideo.com/detail/0TVPB5JM6F1KYCFGN07H07BQHZ"
     }
    ],
    "info": [
@@ -7872,13 +7872,13 @@
     "Emma Seligman"
    ],
    "donde_ver": [
-    "https://www.filmin.es/pelicula/bottoms?awinaffid=400165&awinmid=82863"
+    "https://www.filmin.es/pelicula/bottoms"
    ],
    "plataformas": [
     {
      "n": "Filmin",
      "p": "ES",
-     "u": "https://www.filmin.es/pelicula/bottoms?awinaffid=400165&awinmid=82863"
+     "u": "https://www.filmin.es/pelicula/bottoms"
     }
    ],
    "info": [
@@ -8123,13 +8123,13 @@
     "Quinn Shephard"
    ],
    "donde_ver": [
-    "https://www.netflix.com/es/title/81983578?preventIntent=true"
+    "https://www.netflix.com/es/title/81983578"
    ],
    "plataformas": [
     {
      "n": "Netflix",
      "p": "ES",
-     "u": "https://www.netflix.com/es/title/81983578?preventIntent=true"
+     "u": "https://www.netflix.com/es/title/81983578"
     }
    ],
    "info": [
@@ -8315,13 +8315,13 @@
     "Roberto Fiesco"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/detail/El-Juego-de-las-Llaves/0NLRM4TCQ8NXGY4PCYB3KBWUS4?_encoding=UTF8&language=es_ES"
+    "https://www.primevideo.com/detail/El-Juego-de-las-Llaves/0NLRM4TCQ8NXGY4PCYB3KBWUS4?language=es_ES"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/detail/El-Juego-de-las-Llaves/0NLRM4TCQ8NXGY4PCYB3KBWUS4?_encoding=UTF8&language=es_ES"
+     "u": "https://www.primevideo.com/detail/El-Juego-de-las-Llaves/0NLRM4TCQ8NXGY4PCYB3KBWUS4?language=es_ES"
     }
    ],
    "info": [
@@ -8848,13 +8848,13 @@
     "Will Graham"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/dp/amzn1.dv.gti.34300bcd-c4e0-4120-80bd-2c1b8a032985?autoplay=0&ref_=atv_cf_strg_wb"
+    "https://www.primevideo.com/dp/amzn1.dv.gti.34300bcd-c4e0-4120-80bd-2c1b8a032985"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/dp/amzn1.dv.gti.34300bcd-c4e0-4120-80bd-2c1b8a032985?autoplay=0&ref_=atv_cf_strg_wb"
+     "u": "https://www.primevideo.com/dp/amzn1.dv.gti.34300bcd-c4e0-4120-80bd-2c1b8a032985"
     }
    ],
    "info": [
@@ -9010,13 +9010,13 @@
     "Tawan Charujinda"
    ],
    "donde_ver": [
-    "https://youtu.be/0EPN_IlU2gU?is=3_cYAeEaOd4DP2c0"
+    "https://youtu.be/0EPN_IlU2gU"
    ],
    "plataformas": [
     {
      "n": "YouTube",
      "p": "INT",
-     "u": "https://youtu.be/0EPN_IlU2gU?is=3_cYAeEaOd4DP2c0"
+     "u": "https://youtu.be/0EPN_IlU2gU"
     }
    ],
    "info": [
@@ -9104,7 +9104,7 @@
     }
    ],
    "info": [
-    "https://www.imdb.com/title/tt7053188/?ref_=tt_mv_close"
+    "https://www.imdb.com/title/tt7053188/"
    ],
    "letterboxd": null,
    "publicada": "2026-10-11 22:17:42",
@@ -9372,13 +9372,13 @@
     "Sam Levinson"
    ],
    "donde_ver": [
-    "https://es.hboespana.com/series/euphoria/47b2dc30-bfdb-433a-a8cd-9a2f5c2adf8a?utm_source=affiliate&utm_medium=cpa&utm_campaign=400165&awc=17045_1625671816_075e8dc710e5ac6e205dee7a17adbfe1"
+    "https://www.hbomax.com/es/es/show/4ffd33c9-e0d6-4cd6-bd13-34c266c79be0"
    ],
    "plataformas": [
     {
      "n": "HBO Max",
      "p": "ES",
-     "u": "https://es.hboespana.com/series/euphoria/47b2dc30-bfdb-433a-a8cd-9a2f5c2adf8a?utm_source=affiliate&utm_medium=cpa&utm_campaign=400165&awc=17045_1625671816_075e8dc710e5ac6e205dee7a17adbfe1"
+     "u": "https://www.hbomax.com/es/es/show/4ffd33c9-e0d6-4cd6-bd13-34c266c79be0"
     }
    ],
    "info": [
@@ -10519,13 +10519,13 @@
     "Alexandra Kondracke"
    ],
    "donde_ver": [
-    "https://www.amazon.es/dp/B01F466GJS?tag=lesbicanari03-21&linkCode=ogi&th=1&psc=1"
+    "https://www.amazon.com/gp/video/detail/B0FWKBGHRQ"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
-     "p": "ES",
-     "u": "https://www.amazon.es/dp/B01F466GJS?tag=lesbicanari03-21&linkCode=ogi&th=1&psc=1"
+     "p": "US",
+     "u": "https://www.amazon.com/gp/video/detail/B0FWKBGHRQ"
     }
    ],
    "info": [],
@@ -10618,13 +10618,13 @@
     "Ryan Murphy"
    ],
    "donde_ver": [
-    "https://www.netflix.com/es/title/70143843?trackId=200257859"
+    "https://www.netflix.com/es/title/70143843"
    ],
    "plataformas": [
     {
      "n": "Netflix",
      "p": "ES",
-     "u": "https://www.netflix.com/es/title/70143843?trackId=200257859"
+     "u": "https://www.netflix.com/es/title/70143843"
     }
    ],
    "info": [
@@ -11024,13 +11024,13 @@
     "Paul W. Downs"
    ],
    "donde_ver": [
-    "https://play.hbomax.com/series/urn:hbo:series:GYIBToQrPdotpNQEAAAEa?camp=googleHBOMAX&action=play"
+    "https://play.hbomax.com/series/urn:hbo:series:GYIBToQrPdotpNQEAAAEa"
    ],
    "plataformas": [
     {
      "n": "HBO Max",
      "p": "US",
-     "u": "https://play.hbomax.com/series/urn:hbo:series:GYIBToQrPdotpNQEAAAEa?camp=googleHBOMAX&action=play"
+     "u": "https://play.hbomax.com/series/urn:hbo:series:GYIBToQrPdotpNQEAAAEa"
     }
    ],
    "info": [
@@ -11162,13 +11162,13 @@
    ],
    "directores": [],
    "donde_ver": [
-    "https://www.primevideo.com/detail/0O43ITM948NBWNOKIOS31XWVW9/ref=atv_dl_rdr?tag=justesejhd-21"
+    "https://www.primevideo.com/detail/0O43ITM948NBWNOKIOS31XWVW9"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/detail/0O43ITM948NBWNOKIOS31XWVW9/ref=atv_dl_rdr?tag=justesejhd-21"
+     "u": "https://www.primevideo.com/detail/0O43ITM948NBWNOKIOS31XWVW9"
     }
    ],
    "info": [
@@ -11475,13 +11475,13 @@
     "Kritsada Techanilobon"
    ],
    "donde_ver": [
-    "https://youtube.com/playlist?list=PLpRvR46QQniulz-JYJziV6GsmAE0TryaC&si=iNsqPBPVSnmfObSD"
+    "https://youtube.com/playlist?list=PLpRvR46QQniulz-JYJziV6GsmAE0TryaC"
    ],
    "plataformas": [
     {
      "n": "YouTube",
      "p": "INT",
-     "u": "https://youtube.com/playlist?list=PLpRvR46QQniulz-JYJziV6GsmAE0TryaC&si=iNsqPBPVSnmfObSD"
+     "u": "https://youtube.com/playlist?list=PLpRvR46QQniulz-JYJziV6GsmAE0TryaC"
     }
    ],
    "info": [
@@ -12261,13 +12261,13 @@
     "Ethan Jesse Coen"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/-/es/detail/0PAPIP86IA80N8Q14AOWFC9T9D"
+    "https://www.primevideo.com/detail/0PAPIP86IA80N8Q14AOWFC9T9D"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/-/es/detail/0PAPIP86IA80N8Q14AOWFC9T9D"
+     "u": "https://www.primevideo.com/detail/0PAPIP86IA80N8Q14AOWFC9T9D"
     }
    ],
    "info": [
@@ -12996,7 +12996,7 @@
     }
    ],
    "info": [
-    "https://www.imdb.com/title/tt3658070/?ref_=nv_sr_srsg_4"
+    "https://www.imdb.com/title/tt3658070/"
    ],
    "letterboxd": null,
    "publicada": "2026-10-11 22:17:42",
@@ -13160,13 +13160,13 @@
     "Karyn Kusama"
    ],
    "donde_ver": [
-    "https://www.disneyplus.com/es-es/movies/jennifers-body/7R4j4sTgafrT?irclickid=WcOUBs0Q5xyIWsXSfqTut39BUkBWs9VnlwJh2M0&irgwc=1&cid=DSS-Affiliate-Impact-Content-JustWatch%20GmbH-707638"
+    "https://www.disneyplus.com/es-es/movies/jennifers-body/7R4j4sTgafrT"
    ],
    "plataformas": [
     {
      "n": "Disney+",
      "p": "ES",
-     "u": "https://www.disneyplus.com/es-es/movies/jennifers-body/7R4j4sTgafrT?irclickid=WcOUBs0Q5xyIWsXSfqTut39BUkBWs9VnlwJh2M0&irgwc=1&cid=DSS-Affiliate-Impact-Content-JustWatch%20GmbH-707638"
+     "u": "https://www.disneyplus.com/es-es/movies/jennifers-body/7R4j4sTgafrT"
     }
    ],
    "info": [],
@@ -13283,13 +13283,13 @@
     "Jay Lowi"
    ],
    "donde_ver": [
-    "https://itunes.apple.com/es/movie/wild-things-diamonds-in-the-rough/id557305100?l=en&ign-mpt=uo%3D4"
+    "https://itunes.apple.com/es/movie/wild-things-diamonds-in-the-rough/id557305100?l=en"
    ],
    "plataformas": [
     {
      "n": "Apple TV",
      "p": "ES",
-     "u": "https://itunes.apple.com/es/movie/wild-things-diamonds-in-the-rough/id557305100?l=en&ign-mpt=uo%3D4"
+     "u": "https://itunes.apple.com/es/movie/wild-things-diamonds-in-the-rough/id557305100?l=en"
     }
    ],
    "info": [
@@ -13476,13 +13476,13 @@
     "Miranda July"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/-/es/detail/0MNPCXOTT3XWCVCHILRDTK1BUH"
+    "https://www.primevideo.com/detail/0MNPCXOTT3XWCVCHILRDTK1BUH"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/-/es/detail/0MNPCXOTT3XWCVCHILRDTK1BUH"
+     "u": "https://www.primevideo.com/detail/0MNPCXOTT3XWCVCHILRDTK1BUH"
     }
    ],
    "info": [
@@ -13861,17 +13861,17 @@
     "Yann Gonzalez"
    ],
    "donde_ver": [
-    "https://www.filmin.es/pelicula/knife-heart?utm_source=justwatch"
+    "https://www.filmin.es/pelicula/knife-heart"
    ],
    "plataformas": [
     {
      "n": "Filmin",
      "p": "ES",
-     "u": "https://www.filmin.es/pelicula/knife-heart?utm_source=justwatch"
+     "u": "https://www.filmin.es/pelicula/knife-heart"
     }
    ],
    "info": [
-    "https://www.imdb.com/title/tt6426028/?ref_=fn_al_tt_1"
+    "https://www.imdb.com/title/tt6426028/"
    ],
    "letterboxd": "https://letterboxd.com/film/knife-heart/",
    "publicada": "2026-10-11 22:17:42",
@@ -14056,13 +14056,13 @@
     "Paco Plaza"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/detail/0IU250P5U5YZMKTD680ETB6J4M/ref=atv_sr_fle_c_Tn74RA_1_1_1?sr=1-1&pageTypeIdSource=ASIN&pageTypeId=B09MJ6G162&qid=1654609083"
+    "https://www.primevideo.com/detail/0IU250P5U5YZMKTD680ETB6J4M"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/detail/0IU250P5U5YZMKTD680ETB6J4M/ref=atv_sr_fle_c_Tn74RA_1_1_1?sr=1-1&pageTypeIdSource=ASIN&pageTypeId=B09MJ6G162&qid=1654609083"
+     "u": "https://www.primevideo.com/detail/0IU250P5U5YZMKTD680ETB6J4M"
     }
    ],
    "info": [
@@ -14622,7 +14622,7 @@
     }
    ],
    "info": [
-    "https://www.imdb.com/title/tt8522006/?ref_=tt_mv_close"
+    "https://www.imdb.com/title/tt8522006/"
    ],
    "letterboxd": "https://letterboxd.com/film/happiest-season/",
    "publicada": "2026-10-11 22:17:42",
@@ -14727,13 +14727,13 @@
     "Yorgos Lanthimos"
    ],
    "donde_ver": [
-    "https://www.disneyplus.com/movies/the-favourite/1doIy5dHq9ZY?irclickid=Ut8xPnVvdxyLR%3A3SfUwr31IaUkB3SCy1h001Wc0&irgwc=1&cid=DSS-Affiliate-Impact-Content-JustWatch%20GmbH-707638"
+    "https://www.disneyplus.com/movies/the-favourite/1doIy5dHq9ZY"
    ],
    "plataformas": [
     {
      "n": "Disney+",
      "p": "INT",
-     "u": "https://www.disneyplus.com/movies/the-favourite/1doIy5dHq9ZY?irclickid=Ut8xPnVvdxyLR%3A3SfUwr31IaUkB3SCy1h001Wc0&irgwc=1&cid=DSS-Affiliate-Impact-Content-JustWatch%20GmbH-707638"
+     "u": "https://www.disneyplus.com/movies/the-favourite/1doIy5dHq9ZY"
     }
    ],
    "info": [
@@ -14810,13 +14810,13 @@
     "Angel Han Teng"
    ],
    "donde_ver": [
-    "https://www.filmin.es/serie/la-fragancia-del-primer-amor#details"
+    "https://www.filmin.es/serie/la-fragancia-del-primer-amor"
    ],
    "plataformas": [
     {
      "n": "Filmin",
      "p": "ES",
-     "u": "https://www.filmin.es/serie/la-fragancia-del-primer-amor#details"
+     "u": "https://www.filmin.es/serie/la-fragancia-del-primer-amor"
     }
    ],
    "info": [
@@ -14908,7 +14908,7 @@
     }
    ],
    "info": [
-    "https://www.imdb.com/title/tt1695360/?ref_=fn_al_tt_1"
+    "https://www.imdb.com/title/tt1695360/"
    ],
    "letterboxd": null,
    "publicada": "2026-10-11 22:17:42",
@@ -15291,13 +15291,13 @@
     "Mike Flanagan"
    ],
    "donde_ver": [
-    "https://www.netflix.com/es/title/80189221?source=35&fromWatch=true"
+    "https://www.netflix.com/es/title/80189221"
    ],
    "plataformas": [
     {
      "n": "Netflix",
      "p": "ES",
-     "u": "https://www.netflix.com/es/title/80189221?source=35&fromWatch=true"
+     "u": "https://www.netflix.com/es/title/80189221"
     }
    ],
    "info": [],
@@ -15766,13 +15766,13 @@
     "Rafe Judkins"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/detail/0U3073DE9J38JXZ5WLZW5O8MH3/ref=atv_dp_amz_det_c_UTPsmN_1_14/?language=es_ES"
+    "https://www.primevideo.com/detail/0U3073DE9J38JXZ5WLZW5O8MH3?language=es_ES"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/detail/0U3073DE9J38JXZ5WLZW5O8MH3/ref=atv_dp_amz_det_c_UTPsmN_1_14/?language=es_ES"
+     "u": "https://www.primevideo.com/detail/0U3073DE9J38JXZ5WLZW5O8MH3?language=es_ES"
     }
    ],
    "info": [
@@ -16045,17 +16045,17 @@
     "Abdellatif Kechiche"
    ],
    "donde_ver": [
-    "https://www.filmin.es/pelicula/la-vida-de-adele?utm_source=justwatch"
+    "https://www.filmin.es/pelicula/la-vida-de-adele"
    ],
    "plataformas": [
     {
      "n": "Filmin",
      "p": "ES",
-     "u": "https://www.filmin.es/pelicula/la-vida-de-adele?utm_source=justwatch"
+     "u": "https://www.filmin.es/pelicula/la-vida-de-adele"
     }
    ],
    "info": [
-    "https://www.imdb.com/title/tt2278871/?ref_=ttkw_kw_tt"
+    "https://www.imdb.com/title/tt2278871/"
    ],
    "letterboxd": "https://letterboxd.com/film/blue-is-the-warmest-color/",
    "publicada": "2026-10-11 22:17:42",
@@ -16371,13 +16371,13 @@
    ],
    "directores": [],
    "donde_ver": [
-    "https://www.primevideo.com/detail/0FLGKC8LLQUBFM0MTMWG0SNTPE/ref=atv_sr_fle_c_Tn74RA_1_1_1?sr=1-1&pageTypeIdSource=ASIN&pageTypeId=B09HK1FHYX&qid=1651925884"
+    "https://www.primevideo.com/detail/0FLGKC8LLQUBFM0MTMWG0SNTPE"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/detail/0FLGKC8LLQUBFM0MTMWG0SNTPE/ref=atv_sr_fle_c_Tn74RA_1_1_1?sr=1-1&pageTypeIdSource=ASIN&pageTypeId=B09HK1FHYX&qid=1651925884"
+     "u": "https://www.primevideo.com/detail/0FLGKC8LLQUBFM0MTMWG0SNTPE"
     }
    ],
    "info": [
@@ -16439,13 +16439,13 @@
     "Miles Millar"
    ],
    "donde_ver": [
-    "https://www.netflix.com/es/title/80084164#:~:text=Las%20cr%C3%B3nicas%20de%20Shannara%20%7C%20Netflix"
+    "https://www.netflix.com/es/title/80084164"
    ],
    "plataformas": [
     {
      "n": "Netflix",
      "p": "ES",
-     "u": "https://www.netflix.com/es/title/80084164#:~:text=Las%20cr%C3%B3nicas%20de%20Shannara%20%7C%20Netflix"
+     "u": "https://www.netflix.com/es/title/80084164"
     }
    ],
    "info": [
@@ -16990,13 +16990,13 @@
     "Marc Cistaré"
    ],
    "donde_ver": [
-    "https://www.movistarplus.es/series/las-pelotaris-1926-t1/pioneras/ficha?tipo=E&id=3419367&epi=&tduid=1a457117899d36612c0fb882e01230ae&utm_campaign=alwaysON&utm_content=Price%20Comparison&utm_medium=Affiliates&utm_source=Tradedoubler&utm_term=2854067"
+    "https://www.movistarplus.es/series/las-pelotaris-1926-t1/pioneras/ficha?tipo=E&id=3419367"
    ],
    "plataformas": [
     {
      "n": "Movistar+",
      "p": "ES",
-     "u": "https://www.movistarplus.es/series/las-pelotaris-1926-t1/pioneras/ficha?tipo=E&id=3419367&epi=&tduid=1a457117899d36612c0fb882e01230ae&utm_campaign=alwaysON&utm_content=Price%20Comparison&utm_medium=Affiliates&utm_source=Tradedoubler&utm_term=2854067"
+     "u": "https://www.movistarplus.es/series/las-pelotaris-1926-t1/pioneras/ficha?tipo=E&id=3419367"
     }
    ],
    "info": [
@@ -17194,13 +17194,13 @@
     "Greg Berlanti"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/-/es/detail/0O4V98FHHP8IRUMGYRBH490X5O"
+    "https://www.primevideo.com/detail/0O4V98FHHP8IRUMGYRBH490X5O"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/-/es/detail/0O4V98FHHP8IRUMGYRBH490X5O"
+     "u": "https://www.primevideo.com/detail/0O4V98FHHP8IRUMGYRBH490X5O"
     }
    ],
    "info": [
@@ -17606,13 +17606,13 @@
     "Jed Mercurio"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/-/es/detail/0S28LVDDBXFLLITX7DTFVB0NHA"
+    "https://www.primevideo.com/detail/0S28LVDDBXFLLITX7DTFVB0NHA"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/-/es/detail/0S28LVDDBXFLLITX7DTFVB0NHA"
+     "u": "https://www.primevideo.com/detail/0S28LVDDBXFLLITX7DTFVB0NHA"
     }
    ],
    "info": [
@@ -18002,13 +18002,13 @@
     "Lisa Cholodenko"
    ],
    "donde_ver": [
-    "https://www.filmin.es/pelicula/los-chicos-estan-bien?utm_source=justwatch"
+    "https://www.filmin.es/pelicula/los-chicos-estan-bien"
    ],
    "plataformas": [
     {
      "n": "Filmin",
      "p": "ES",
-     "u": "https://www.filmin.es/pelicula/los-chicos-estan-bien?utm_source=justwatch"
+     "u": "https://www.filmin.es/pelicula/los-chicos-estan-bien"
     }
    ],
    "info": [
@@ -18528,7 +18528,7 @@
     }
    ],
    "info": [
-    "https://www.imdb.com/video/vi726582041?playlistId=tt17506016&ref_=tt_ov_vi"
+    "https://www.imdb.com/video/vi726582041"
    ],
    "letterboxd": "https://letterboxd.com/film/love-classified/",
    "publicada": "2026-10-11 22:17:42",
@@ -18617,7 +18617,7 @@
    "donde_ver": [],
    "plataformas": [],
    "info": [
-    "https://www.imdb.com/title/tt0816393/?ref_=nv_sr_srsg_5"
+    "https://www.imdb.com/title/tt0816393/"
    ],
    "letterboxd": null,
    "publicada": "2026-10-11 22:17:42",
@@ -18700,17 +18700,17 @@
     "Rob Fisher"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/detail/0ONE3AMWUU71007KAB1ISU1VGH/ref=atv_sr_fle_c_Tn74RA_2_1_2?sr=1-2&pageTypeIdSource=ASIN&pageTypeId=B09W3687J8&qid=1656505429"
+    "https://www.primevideo.com/detail/0ONE3AMWUU71007KAB1ISU1VGH"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/detail/0ONE3AMWUU71007KAB1ISU1VGH/ref=atv_sr_fle_c_Tn74RA_2_1_2?sr=1-2&pageTypeIdSource=ASIN&pageTypeId=B09W3687J8&qid=1656505429"
+     "u": "https://www.primevideo.com/detail/0ONE3AMWUU71007KAB1ISU1VGH"
     }
    ],
    "info": [
-    "https://www.imdb.com/title/tt19848956/fullcredits/?ref_=tt_cl_sm"
+    "https://www.imdb.com/title/tt19848956/fullcredits/"
    ],
    "letterboxd": null,
    "publicada": "2026-10-11 22:17:42",
@@ -18864,13 +18864,13 @@
    ],
    "directores": [],
    "donde_ver": [
-    "https://youtu.be/Sh-N7OrU-4w?si=sgPlq5G6web-nhZD"
+    "https://youtu.be/Sh-N7OrU-4w"
    ],
    "plataformas": [
     {
      "n": "YouTube",
      "p": "INT",
-     "u": "https://youtu.be/Sh-N7OrU-4w?si=sgPlq5G6web-nhZD"
+     "u": "https://youtu.be/Sh-N7OrU-4w"
     }
    ],
    "info": [
@@ -19195,7 +19195,7 @@
    "donde_ver": [],
    "plataformas": [],
    "info": [
-    "https://www.imdb.com/title/tt1163560/?ref_=ttfc_fc_tt"
+    "https://www.imdb.com/title/tt1163560/"
    ],
    "letterboxd": null,
    "publicada": "2026-10-11 22:17:42",
@@ -19302,13 +19302,13 @@
     "Phadung Samajarn"
    ],
    "donde_ver": [
-    "https://youtube.com/playlist?list=PL-GesbDOxBcjTgdHiZsCSi9QUJQ6WBBbY&si=KP7rS3tgUxTYO1Wi"
+    "https://youtube.com/playlist?list=PL-GesbDOxBcjTgdHiZsCSi9QUJQ6WBBbY"
    ],
    "plataformas": [
     {
      "n": "YouTube",
      "p": "INT",
-     "u": "https://youtube.com/playlist?list=PL-GesbDOxBcjTgdHiZsCSi9QUJQ6WBBbY&si=KP7rS3tgUxTYO1Wi"
+     "u": "https://youtube.com/playlist?list=PL-GesbDOxBcjTgdHiZsCSi9QUJQ6WBBbY"
     }
    ],
    "info": [
@@ -19963,13 +19963,13 @@
    ],
    "directores": [],
    "donde_ver": [
-    "https://www.primevideo.com/detail/0OFMNBD4ZNAP65AL7LEA774KJA/ref=atv_sr_fle_c_Tn74RA__1_1_1?pageTypeIdSource=ASIN&language=es_ES&sr=1-1&pageTypeId=B087M5RSWF&qid=1624575056"
+    "https://tv.apple.com/us/show/motherland-fort-salem/umc.cmc.4wx2ru1m75gw8183yfh8vi1ax"
    ],
    "plataformas": [
     {
-     "n": "Prime Video",
-     "p": "INT",
-     "u": "https://www.primevideo.com/detail/0OFMNBD4ZNAP65AL7LEA774KJA/ref=atv_sr_fle_c_Tn74RA__1_1_1?pageTypeIdSource=ASIN&language=es_ES&sr=1-1&pageTypeId=B087M5RSWF&qid=1624575056"
+     "n": "Apple TV",
+     "p": "US",
+     "u": "https://tv.apple.com/us/show/motherland-fort-salem/umc.cmc.4wx2ru1m75gw8183yfh8vi1ax"
     }
    ],
    "info": [],
@@ -20076,13 +20076,13 @@
     "Sam Esmail"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/detail/0RZED4V5SOLKXX2U04B6XONCIM/ref=atv_dl_rdr?tag=justesejhd-21"
+    "https://www.primevideo.com/detail/0RZED4V5SOLKXX2U04B6XONCIM"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/detail/0RZED4V5SOLKXX2U04B6XONCIM/ref=atv_dl_rdr?tag=justesejhd-21"
+     "u": "https://www.primevideo.com/detail/0RZED4V5SOLKXX2U04B6XONCIM"
     }
    ],
    "info": [
@@ -20341,13 +20341,13 @@
     "David Lynch"
    ],
    "donde_ver": [
-    "https://play.google.com/store/movies/details/Mulholland_Drive?gl=ES&hl=en&id=vDRw4TsxU_U.P"
+    "https://www.primevideo.com/detail/0TLABF7R87YE3ZII33IM4WZN3P"
    ],
    "plataformas": [
     {
-     "n": "Google Play",
+     "n": "Prime Video",
      "p": "INT",
-     "u": "https://play.google.com/store/movies/details/Mulholland_Drive?gl=ES&hl=en&id=vDRw4TsxU_U.P"
+     "u": "https://www.primevideo.com/detail/0TLABF7R87YE3ZII33IM4WZN3P"
     }
    ],
    "info": [
@@ -20577,13 +20577,13 @@
     "Jill Blankenship"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/-/es/detail/0SJCL0TTH3MR2OZKM0TJF8UMB1"
+    "https://www.primevideo.com/detail/0SJCL0TTH3MR2OZKM0TJF8UMB1"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/-/es/detail/0SJCL0TTH3MR2OZKM0TJF8UMB1"
+     "u": "https://www.primevideo.com/detail/0SJCL0TTH3MR2OZKM0TJF8UMB1"
     }
    ],
    "info": [
@@ -20960,7 +20960,7 @@
     }
    ],
    "info": [
-    "https://www.imdb.com/title/tt11343600/?ref_=fn_al_tt_1"
+    "https://www.imdb.com/title/tt11343600/"
    ],
    "letterboxd": null,
    "publicada": "2026-10-11 22:17:42",
@@ -21433,13 +21433,13 @@
     "Mairzee Almas"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/dp/amzn1.dv.gti.04d08c86-41ed-4da3-bd1c-90914aeaa972?autoplay=0&ref_=atv_cf_strg_wb"
+    "https://www.primevideo.com/dp/amzn1.dv.gti.04d08c86-41ed-4da3-bd1c-90914aeaa972"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/dp/amzn1.dv.gti.04d08c86-41ed-4da3-bd1c-90914aeaa972?autoplay=0&ref_=atv_cf_strg_wb"
+     "u": "https://www.primevideo.com/dp/amzn1.dv.gti.04d08c86-41ed-4da3-bd1c-90914aeaa972"
     }
    ],
    "info": [
@@ -21979,13 +21979,13 @@
     "Snap25 Team"
    ],
    "donde_ver": [
-    "https://m.youtube.com/watch?v=dObc3WRi6TU&pp=ygUFUGx1dG8%3D"
+    "https://m.youtube.com/watch?v=dObc3WRi6TU"
    ],
    "plataformas": [
     {
      "n": "YouTube",
      "p": "INT",
-     "u": "https://m.youtube.com/watch?v=dObc3WRi6TU&pp=ygUFUGx1dG8%3D"
+     "u": "https://m.youtube.com/watch?v=dObc3WRi6TU"
     }
    ],
    "info": [
@@ -22057,13 +22057,13 @@
     "Marina Maesso"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/dp/0QGELM2HOGLBWF6LZUE5SAPW88?ref_=dvm_pds_tit_ES_lb_s_g_mkw_swOV2yRGDKW-dc&mrntrk=pcrid_585689447658_slid__pgrid_134222306059_pgeo_1005411_x__ptid_kwd-1418869973943&gclsrc=aw.ds&&gclid=CjwKCAjwu_mSBhAYEiwA5BBmfzxFMUe9HqsTyBL0MgxkVyv73OCz8f_k0umdmRr7nBYJawZ7WIvR8xoC41QQAvD_BwE"
+    "https://www.primevideo.com/dp/0QGELM2HOGLBWF6LZUE5SAPW88"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/dp/0QGELM2HOGLBWF6LZUE5SAPW88?ref_=dvm_pds_tit_ES_lb_s_g_mkw_swOV2yRGDKW-dc&mrntrk=pcrid_585689447658_slid__pgrid_134222306059_pgeo_1005411_x__ptid_kwd-1418869973943&gclsrc=aw.ds&&gclid=CjwKCAjwu_mSBhAYEiwA5BBmfzxFMUe9HqsTyBL0MgxkVyv73OCz8f_k0umdmRr7nBYJawZ7WIvR8xoC41QQAvD_BwE"
+     "u": "https://www.primevideo.com/dp/0QGELM2HOGLBWF6LZUE5SAPW88"
     }
    ],
    "info": [
@@ -22334,13 +22334,13 @@
     "Matthew Warchus"
    ],
    "donde_ver": [
-    "https://www.filmin.es/pelicula/pride?utm_source=justwatch"
+    "https://www.filmin.es/pelicula/pride"
    ],
    "plataformas": [
     {
      "n": "Filmin",
      "p": "ES",
-     "u": "https://www.filmin.es/pelicula/pride?utm_source=justwatch"
+     "u": "https://www.filmin.es/pelicula/pride"
     }
    ],
    "info": [
@@ -22714,13 +22714,13 @@
     "Tichakorn Phukhaotong"
    ],
    "donde_ver": [
-    "https://www.viki.com/tv/41431c-girl-rules#about"
+    "https://www.viki.com/tv/41431c-girl-rules"
    ],
    "plataformas": [
     {
      "n": "Otras",
      "p": "INT",
-     "u": "https://www.viki.com/tv/41431c-girl-rules#about"
+     "u": "https://www.viki.com/tv/41431c-girl-rules"
     }
    ],
    "info": [
@@ -22794,13 +22794,13 @@
     "Mika Kaurismäki"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/detail/0IZK4DNGR1KEO998P7M475R1FI/ref=atv_sr_fle_c_Tn74RA__1_1_1?sr=1-1&pageTypeIdSource=ASIN&pageTypeId=B08F2VQSPW&qid=1630939893"
+    "https://www.primevideo.com/detail/0IZK4DNGR1KEO998P7M475R1FI"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/detail/0IZK4DNGR1KEO998P7M475R1FI/ref=atv_sr_fle_c_Tn74RA__1_1_1?sr=1-1&pageTypeIdSource=ASIN&pageTypeId=B08F2VQSPW&qid=1630939893"
+     "u": "https://www.primevideo.com/detail/0IZK4DNGR1KEO998P7M475R1FI"
     }
    ],
    "info": [
@@ -22893,13 +22893,13 @@
     "Chris Columbus"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/detail/0OSBYJGI69EL41B2OQBB4TA2K9/ref=atv_dl_rdr?tag=justesejhd-21"
+    "https://www.primevideo.com/detail/0OSBYJGI69EL41B2OQBB4TA2K9"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/detail/0OSBYJGI69EL41B2OQBB4TA2K9/ref=atv_dl_rdr?tag=justesejhd-21"
+     "u": "https://www.primevideo.com/detail/0OSBYJGI69EL41B2OQBB4TA2K9"
     }
    ],
    "info": [
@@ -23063,13 +23063,13 @@
     "Jennifer Kaytin Robinson"
    ],
    "donde_ver": [
-    "https://www.netflix.com/es/title/81127150?source=35"
+    "https://www.netflix.com/es/title/81127150"
    ],
    "plataformas": [
     {
      "n": "Netflix",
      "p": "ES",
-     "u": "https://www.netflix.com/es/title/81127150?source=35"
+     "u": "https://www.netflix.com/es/title/81127150"
     }
    ],
    "info": [
@@ -23250,7 +23250,7 @@
    "donde_ver": [],
    "plataformas": [],
    "info": [
-    "https://www.imdb.com/title/tt3396572/?ref_=nv_sr_srsg_0"
+    "https://www.imdb.com/title/tt3396572/"
    ],
    "letterboxd": null,
    "publicada": "2026-10-11 22:17:42",
@@ -23617,7 +23617,7 @@
    "donde_ver": [],
    "plataformas": [],
    "info": [
-    "https://www.imdb.com/title/tt3198956/?ref_=tt_sims_tt_t_1"
+    "https://www.imdb.com/title/tt3198956/"
    ],
    "letterboxd": null,
    "publicada": "2026-10-11 22:17:42",
@@ -23795,7 +23795,7 @@
    "donde_ver": [],
    "plataformas": [],
    "info": [
-    "https://www.imdb.com/title/tt1515992/?ref_=nv_sr_srsg_0"
+    "https://www.imdb.com/title/tt1515992/"
    ],
    "letterboxd": null,
    "publicada": "2026-10-11 22:17:42",
@@ -24672,7 +24672,7 @@
     }
    ],
    "info": [
-    "https://www.imdb.com/title/tt7745956/?ref_=nv_sr_srsg_0"
+    "https://www.imdb.com/title/tt7745956/"
    ],
    "letterboxd": null,
    "publicada": "2026-10-11 22:17:42",
@@ -24761,17 +24761,17 @@
     "Emma Seligman"
    ],
    "donde_ver": [
-    "https://www.filmin.es/pelicula/shiva-baby?utm_source=justwatch"
+    "https://www.filmin.es/pelicula/shiva-baby"
    ],
    "plataformas": [
     {
      "n": "Filmin",
      "p": "ES",
-     "u": "https://www.filmin.es/pelicula/shiva-baby?utm_source=justwatch"
+     "u": "https://www.filmin.es/pelicula/shiva-baby"
     }
    ],
    "info": [
-    "https://www.imdb.com/title/tt11317142/?ref_=ttkw_kw_tt"
+    "https://www.imdb.com/title/tt11317142/"
    ],
    "letterboxd": "https://letterboxd.com/film/shiva-baby-2020/",
    "publicada": "2026-10-11 22:17:42",
@@ -25456,13 +25456,13 @@
     "Dennis Gansel"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/detail/0R9X4PFA3821FC97JT8HJZBQSE/ref=atv_sr_fle_c_Tn74RA_1_1_1?sr=1-1&pageTypeIdSource=ASIN&pageTypeId=B082XJZLHL&qid=1654176001"
+    "https://www.primevideo.com/detail/0R9X4PFA3821FC97JT8HJZBQSE"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/detail/0R9X4PFA3821FC97JT8HJZBQSE/ref=atv_sr_fle_c_Tn74RA_1_1_1?sr=1-1&pageTypeIdSource=ASIN&pageTypeId=B082XJZLHL&qid=1654176001"
+     "u": "https://www.primevideo.com/detail/0R9X4PFA3821FC97JT8HJZBQSE"
     }
    ],
    "info": [
@@ -25757,7 +25757,7 @@
    "donde_ver": [],
    "plataformas": [],
    "info": [
-    "https://www.imdb.com/title/tt10287908/?ref_=ext_shr"
+    "https://www.imdb.com/title/tt10287908/"
    ],
    "letterboxd": "https://letterboxd.com/film/spring-2021/",
    "publicada": "2026-11-01 22:45:47",
@@ -25818,13 +25818,13 @@
     "Alex Kurtzman"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/detail/0K6617X6BN6QWRUF6HKI2XPXOL/ref=atv_dl_rdr?tag=justesejhd-21"
+    "https://www.primevideo.com/detail/0K6617X6BN6QWRUF6HKI2XPXOL"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/detail/0K6617X6BN6QWRUF6HKI2XPXOL/ref=atv_dl_rdr?tag=justesejhd-21"
+     "u": "https://www.primevideo.com/detail/0K6617X6BN6QWRUF6HKI2XPXOL"
     }
    ],
    "info": [
@@ -26102,7 +26102,7 @@
     }
    ],
    "info": [
-    "https://m.imdb.com/title/tt21652514/?ref_=tt_sims_tt_t_1"
+    "https://m.imdb.com/title/tt21652514/"
    ],
    "letterboxd": null,
    "publicada": "2026-10-11 22:17:42",
@@ -26178,7 +26178,7 @@
     }
    ],
    "info": [
-    "https://www.imdb.com/title/tt4016454/?ref_=ext_shr"
+    "https://www.imdb.com/title/tt4016454/"
    ],
    "letterboxd": null,
    "publicada": "2026-11-01 22:45:47",
@@ -26359,13 +26359,13 @@
     "Craig William Macneill"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/detail/0TUHE2B58GS0P1GH1500DA4TYV/ref=atv_sr_fle_c_Tn74RA__1_1_1?sr=1-1&pageTypeIdSource=ASIN&pageTypeId=B09DP19PYM&qid=1634805640"
+    "https://www.primevideo.com/detail/0TUHE2B58GS0P1GH1500DA4TYV"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/detail/0TUHE2B58GS0P1GH1500DA4TYV/ref=atv_sr_fle_c_Tn74RA__1_1_1?sr=1-1&pageTypeIdSource=ASIN&pageTypeId=B09DP19PYM&qid=1634805640"
+     "u": "https://www.primevideo.com/detail/0TUHE2B58GS0P1GH1500DA4TYV"
     }
    ],
    "info": [
@@ -26581,13 +26581,13 @@
    ],
    "directores": [],
    "donde_ver": [
-    "https://www.primevideo.com/detail/Bold-Type/0RQY677JW1DEAGZEZYL9TKUMOG?_encoding=UTF8&language=es_ES"
+    "https://www.primevideo.com/detail/Bold-Type/0RQY677JW1DEAGZEZYL9TKUMOG?language=es_ES"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/detail/Bold-Type/0RQY677JW1DEAGZEZYL9TKUMOG?_encoding=UTF8&language=es_ES"
+     "u": "https://www.primevideo.com/detail/Bold-Type/0RQY677JW1DEAGZEZYL9TKUMOG?language=es_ES"
     }
    ],
    "info": [
@@ -26823,13 +26823,13 @@
     "Peter Strickland"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/detail/0GN61Z47R4CMSQFFGIS6AMDHKB/ref=atv_dl_rdr?tag=justesejhd-21"
+    "https://www.primevideo.com/detail/0GN61Z47R4CMSQFFGIS6AMDHKB"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/detail/0GN61Z47R4CMSQFFGIS6AMDHKB/ref=atv_dl_rdr?tag=justesejhd-21"
+     "u": "https://www.primevideo.com/detail/0GN61Z47R4CMSQFFGIS6AMDHKB"
     }
    ],
    "info": [
@@ -27872,13 +27872,13 @@
     "Christian E. Christiansen"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/dp/amzn1.dv.gti.f2b1a379-6082-1b8a-8ac0-b7337ef26eea?autoplay=1&ref_=atv_cf_strg_wb"
+    "https://www.primevideo.com/dp/amzn1.dv.gti.f2b1a379-6082-1b8a-8ac0-b7337ef26eea"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/dp/amzn1.dv.gti.f2b1a379-6082-1b8a-8ac0-b7337ef26eea?autoplay=1&ref_=atv_cf_strg_wb"
+     "u": "https://www.primevideo.com/dp/amzn1.dv.gti.f2b1a379-6082-1b8a-8ac0-b7337ef26eea"
     }
    ],
    "info": [
@@ -28505,13 +28505,13 @@
     "Ridley Scott"
    ],
    "donde_ver": [
-    "https://www.filmin.es/pelicula/thelma-y-louise?utm_source=justwatch"
+    "https://www.filmin.es/pelicula/thelma-y-louise"
    ],
    "plataformas": [
     {
      "n": "Filmin",
      "p": "ES",
-     "u": "https://www.filmin.es/pelicula/thelma-y-louise?utm_source=justwatch"
+     "u": "https://www.filmin.es/pelicula/thelma-y-louise"
     }
    ],
    "info": [
@@ -29055,13 +29055,13 @@
     "Abril Zamora"
    ],
    "donde_ver": [
-    "https://play.hbomax.com/series/urn:hbo:series:GYW-orArEQblUwwEAAAAG?camp=googleHBOMAX&action=play"
+    "https://www.movistarplus.es/series/todo-lo-otro/ficha?tipo=E&id=3181346"
    ],
    "plataformas": [
     {
-     "n": "HBO Max",
-     "p": "US",
-     "u": "https://play.hbomax.com/series/urn:hbo:series:GYW-orArEQblUwwEAAAAG?camp=googleHBOMAX&action=play"
+     "n": "Movistar+",
+     "p": "ES",
+     "u": "https://www.movistarplus.es/series/todo-lo-otro/ficha?tipo=E&id=3181346"
     }
    ],
    "info": [
@@ -29148,13 +29148,13 @@
     "Jon Avnet"
    ],
    "donde_ver": [
-    "https://ver.movistarplus.es/ficha?id=22107&origen=GGL"
+    "https://ver.movistarplus.es/ficha?id=22107"
    ],
    "plataformas": [
     {
      "n": "Movistar+",
      "p": "ES",
-     "u": "https://ver.movistarplus.es/ficha?id=22107&origen=GGL"
+     "u": "https://ver.movistarplus.es/ficha?id=22107"
     }
    ],
    "info": [
@@ -29227,17 +29227,17 @@
     "Zaida Bergroth"
    ],
    "donde_ver": [
-    "https://www.filmin.es/pelicula/tove?utm_source=justwatch"
+    "https://www.filmin.es/pelicula/tove"
    ],
    "plataformas": [
     {
      "n": "Filmin",
      "p": "ES",
-     "u": "https://www.filmin.es/pelicula/tove?utm_source=justwatch"
+     "u": "https://www.filmin.es/pelicula/tove"
     }
    ],
    "info": [
-    "https://www.imdb.com/title/tt11007444/?ref_=nv_sr_srsg_0"
+    "https://www.imdb.com/title/tt11007444/"
    ],
    "letterboxd": "https://letterboxd.com/film/tove/",
    "publicada": "2026-10-11 22:17:42",
@@ -29759,13 +29759,13 @@
     "Catherine Corsini"
    ],
    "donde_ver": [
-    "https://www.filmin.es/pelicula/un-amor-de-verano?origin=searcher&origin-type=primary"
+    "https://www.filmin.es/pelicula/un-amor-de-verano"
    ],
    "plataformas": [
     {
      "n": "Filmin",
      "p": "ES",
-     "u": "https://www.filmin.es/pelicula/un-amor-de-verano?origin=searcher&origin-type=primary"
+     "u": "https://www.filmin.es/pelicula/un-amor-de-verano"
     }
    ],
    "info": [
@@ -30144,13 +30144,13 @@
     "Kunihiko Ikuhara"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/-/es/detail/0JWI741FJRUHGX8G6J55RHURZT"
+    "https://www.primevideo.com/detail/0JWI741FJRUHGX8G6J55RHURZT"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/-/es/detail/0JWI741FJRUHGX8G6J55RHURZT"
+     "u": "https://www.primevideo.com/detail/0JWI741FJRUHGX8G6J55RHURZT"
     }
    ],
    "info": [],
@@ -30228,13 +30228,13 @@
    ],
    "directores": [],
    "donde_ver": [
-    "https://www.disneyplus.com/es-es/series/single-drunk-female/6rWP5Hio5Dy7?distributionPartner=google"
+    "https://tv.apple.com/us/show/single-drunk-female/umc.cmc.3zm9irb1nxdmpozd2zpgg0txe"
    ],
    "plataformas": [
     {
-     "n": "Disney+",
-     "p": "ES",
-     "u": "https://www.disneyplus.com/es-es/series/single-drunk-female/6rWP5Hio5Dy7?distributionPartner=google"
+     "n": "Apple TV",
+     "p": "US",
+     "u": "https://tv.apple.com/us/show/single-drunk-female/umc.cmc.3zm9irb1nxdmpozd2zpgg0txe"
     }
    ],
    "info": [
@@ -30804,13 +30804,13 @@
     "Cheryl Dunye"
    ],
    "donde_ver": [
-    "https://www.primevideo.com/-/es/detail/0K1GOGBY3F5R17B2O0DB4I8IG9"
+    "https://www.primevideo.com/detail/0K1GOGBY3F5R17B2O0DB4I8IG9"
    ],
    "plataformas": [
     {
      "n": "Prime Video",
      "p": "INT",
-     "u": "https://www.primevideo.com/-/es/detail/0K1GOGBY3F5R17B2O0DB4I8IG9"
+     "u": "https://www.primevideo.com/detail/0K1GOGBY3F5R17B2O0DB4I8IG9"
     }
    ],
    "info": [],
@@ -30902,19 +30902,19 @@
     "Corin Hardy"
    ],
    "donde_ver": [
-    "https://www.rakuten.tv/es?from=justwatch&content_type=movies&content_id=whistle-el-silbido-del-mal",
-    "https://orangetv.orange.es/vps/dyn/whistle-el-silbido-del-mal_PAGE_HD"
+    "https://orangetv.orange.es/vps/dyn/whistle-el-silbido-del-mal_PAGE_HD",
+    "https://www.rakuten.tv/es?content_type=movies&content_id=whistle-el-silbido-del-mal"
    ],
    "plataformas": [
-    {
-     "n": "Rakuten TV",
-     "p": "ES",
-     "u": "https://www.rakuten.tv/es?from=justwatch&content_type=movies&content_id=whistle-el-silbido-del-mal"
-    },
     {
      "n": "Otras",
      "p": "INT",
      "u": "https://orangetv.orange.es/vps/dyn/whistle-el-silbido-del-mal_PAGE_HD"
+    },
+    {
+     "n": "Rakuten TV",
+     "p": "ES",
+     "u": "https://www.rakuten.tv/es?content_type=movies&content_id=whistle-el-silbido-del-mal"
     }
    ],
    "info": [
@@ -31001,13 +31001,13 @@
     "Jeanette Nordahl"
    ],
    "donde_ver": [
-    "https://www.filmin.es/pelicula/wildland?utm_source=justwatch"
+    "https://www.filmin.es/pelicula/wildland"
    ],
    "plataformas": [
     {
      "n": "Filmin",
      "p": "ES",
-     "u": "https://www.filmin.es/pelicula/wildland?utm_source=justwatch"
+     "u": "https://www.filmin.es/pelicula/wildland"
     }
    ],
    "info": [
@@ -31356,7 +31356,7 @@
     }
    ],
    "info": [
-    "https://www.imdb.com/title/tt6776106/?ref_=nv_sr_srsg_0"
+    "https://www.imdb.com/title/tt6776106/"
    ],
    "letterboxd": "https://letterboxd.com/film/and-breathe-normally/",
    "publicada": "2026-10-11 22:17:42",
