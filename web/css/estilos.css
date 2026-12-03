@@ -791,3 +791,7 @@ textarea.prop-campo { resize: vertical; }
 .pt-vacio__lira { flex: none; width: 56px; height: 44px; background: url("../marca/lira.png") center / contain no-repeat; }
 .pt-progreso { height: 8px; border-radius: 999px; background: var(--suave); margin: .6rem 0 .3rem; overflow: hidden; }
 .pt-progreso span { display: block; height: 100%; background: var(--violeta); }
+/* Panel del perfil: tu foto y tu nombre llevan a «Mi cuenta» */
+.pf-cab__enlace { display: flex; align-items: center; gap: .8rem; min-width: 0; flex: 1; color: inherit; text-decoration: none; border-radius: 12px; }
+.pf-cab__enlace:hover .pf-cab__texto b, .pf-cab__enlace:focus-visible .pf-cab__texto b { text-decoration: underline; text-underline-offset: 3px; }
+.pf-cab__enlace:focus-visible { outline: 3px solid var(--violeta); outline-offset: 3px; }

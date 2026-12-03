@@ -59,7 +59,7 @@
     const entrar = sesion() ? "" : (X.CFG.cuentas ? `<div class="cajon__entrar"><p>Entra con tu cuenta de Google para tener tus favoritos y tus valoraciones en todos tus dispositivos.</p>
         <button class="boton" type="button" data-accion="cuenta-entrar">${X.esc(X.textoEntrar())}</button></div>` : "");
     c.innerHTML = `<div class="cajon__panel">
-      <div class="pf-cab">${cabecera(52)}<button class="cajon__cerrar" type="button" data-pf="cerrar" aria-label="Cerrar">${X.ICONO.cerrar}</button></div>
+      <div class="pf-cab"><a class="pf-cab__enlace" href="#/perfil" data-pf="cuenta" aria-label="Ir a Mi cuenta">${cabecera(52)}</a><button class="cajon__cerrar" type="button" data-pf="cerrar" aria-label="Cerrar">${X.ICONO.cerrar}</button></div>
       ${sesion() ? cifras() : entrar}
       <nav class="pf-enlaces" aria-label="Tu perfil">
         <button type="button" data-pf="evitar"><span>Avisos que evito</span>${ev ? `<small>${ev}</small>` : ""}</button>
