@@ -132,8 +132,9 @@
     }
     return `<h2 id="t-val">Tu valoración</h2>
       <div class="val-fila"><span class="liras liras--control" id="val-control" data-obra="${id}" role="slider" tabindex="${conCuenta ? 0 : -1}"
-        aria-label="Tu valoración" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${(p || 0) / 2}" aria-valuetext="${textoValor(p || 0)}" ${conCuenta && p !== undefined ? "" : 'aria-disabled="true"'}>${lirasHTML((p || 0) / 2)}</span>
-        ${conCuenta ? `<span class="val-texto" id="val-texto">${p === undefined ? "Cargando…" : textoValor(p)}</span>` : ""}</div>${pie}`;
+        aria-label="${p ? "Tu valoración. Pulsa Intro para cambiarla" : "Tu valoración"}" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${(p || 0) / 2}" aria-valuetext="${textoValor(p || 0)}" ${conCuenta && p !== undefined ? "" : 'aria-disabled="true"'}>${lirasHTML((p || 0) / 2)}</span>
+        ${conCuenta ? `<span class="val-texto" id="val-texto">${p === undefined ? "Cargando…" : textoValor(p)}</span>` : ""}
+        ${conCuenta && p ? '<button type="button" class="enlace-suave boton-texto val-cambiar" data-accion="cambiar-valor">Cambiar</button>' : ""}</div>${pie}`;
   }
   function repintarValorar() {
     const b = $("#bloque-valorar"); if (!b) return;
@@ -177,11 +178,13 @@
   document.addEventListener("click", (e) => {
     const c = e.target.closest("#val-control"); if (!c) return;
     const id = Number(c.dataset.obra), p = puntosEn(c, e.clientX);
-    valorar(id, E.misValores.get(id) === p ? 0 : p);
+    // Con una valoración ya dada, un toque no la cambia: abre la hoja para cambiarla (evita cambios sin querer).
+    if (E.misValores.get(id)) { abrirCambiarValor(id); return; }
+    valorar(id, p);
   });
   document.addEventListener("pointermove", (e) => {
     const c = e.target.closest && e.target.closest("#val-control");
-    if (!c || e.pointerType !== "mouse" || c.getAttribute("aria-disabled")) return;
+    if (!c || e.pointerType !== "mouse" || c.getAttribute("aria-disabled") || E.misValores.get(Number(c.dataset.obra))) return;
     const p = puntosEn(c, e.clientX); c.innerHTML = lirasHTML(p / 2);
     const t = $("#val-texto"); if (t) t.textContent = textoValor(p);
   });
@@ -191,9 +194,53 @@
   document.addEventListener("keydown", (e) => {
     if (!e.target.closest || !e.target.closest("#val-control")) return;
     const id = Number(e.target.dataset.obra), p = E.misValores.get(id); if (p === undefined) return;
+    if (p && ["ArrowRight", "ArrowUp", "ArrowLeft", "ArrowDown", "Home", "End", "Enter", " "].includes(e.key)) { e.preventDefault(); abrirCambiarValor(id); return; }
     const n = { ArrowRight: p + 1, ArrowUp: p + 1, ArrowLeft: p - 1, ArrowDown: p - 1, Home: 0, End: 10 }[e.key];
     if (n === undefined) return;
     e.preventDefault(); valorar(id, Math.max(0, Math.min(10, n)));
+  });
+  // Hoja «Cambiar tu valoración»: solo guarda al pulsar «Guardar»; «Quitar» pide un segundo toque.
+  const CV = { id: 0, nuevo: 0, quitar: false };
+  function abrirCambiarValor(id) {
+    const o = E.porId.get(id), p = E.misValores.get(id); if (!o || !p) return;
+    Object.assign(CV, { id, nuevo: p, quitar: false });
+    const h = hoja(); h.dataset.modo = "valor";
+    h.innerHTML = `<div class="hoja__cabecera"><h2 id="hoja-titulo">Cambiar tu valoración</h2></div>
+      <div class="hoja__cuerpo cv-cuerpo" id="cv-cuerpo"></div>
+      <div class="hoja__pie"><button class="boton" type="button" id="cv-guardar" disabled>Guardar</button><button class="boton boton--claro" type="button" data-accion="cerrar-hoja">Cancelar</button></div>`;
+    pintarCambiarValor();
+    if (!h.open) h.showModal();
+    const c = $("#cv-control"); if (c) c.focus();
+  }
+  function pintarCambiarValor(foco) {
+    const o = E.porId.get(CV.id), p = E.misValores.get(CV.id), cuerpo = $("#cv-cuerpo"); if (!o || !cuerpo) return;
+    cuerpo.innerHTML = `<div class="cv-obra">${poster(o)}<div><b>${esc(o.titulo)}</b><small>${esc([TIPO[o.tipo], anios(o)].filter(Boolean).join(" "))}</small></div></div>
+      <p class="cv-antes">Ahora: <b>${textoValor(p)}</b>. Toca las liras para elegir la nueva nota.</p>
+      <div class="val-fila cv-fila"><span class="liras liras--control" id="cv-control" role="slider" tabindex="0" aria-label="Nueva valoración"
+        aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="${CV.nuevo / 2}" aria-valuetext="${textoValor(CV.nuevo)}">${lirasHTML(CV.nuevo / 2)}</span>
+        <span class="val-texto">${textoValor(CV.nuevo)}</span></div>
+      <p><button type="button" class="enlace-suave boton-texto cv-quitar" id="cv-quitar">${CV.quitar ? "Toca otra vez para quitarla" : "Quitar mi valoración"}</button></p>`;
+    const g = $("#cv-guardar"); if (g) g.disabled = CV.nuevo === p;
+    if (foco) { const c = $(foco); if (c) c.focus(); }
+  }
+  function cerrarCambiarValor(puntos) {
+    const id = CV.id; hoja().close();
+    if (puntos !== undefined && E.misValores.has(id)) valorar(id, puntos);
+  }
+  document.addEventListener("click", (e) => {
+    const h = hoja(); if (!h.open || h.dataset.modo !== "valor") return;
+    const c = e.target.closest("#cv-control");
+    if (c) { CV.nuevo = puntosEn(c, e.clientX); CV.quitar = false; pintarCambiarValor("#cv-control"); return; }
+    if (e.target.closest("#cv-guardar")) { cerrarCambiarValor(CV.nuevo); return; }
+    if (e.target.closest("#cv-quitar")) {
+      if (!CV.quitar) { CV.quitar = true; pintarCambiarValor("#cv-quitar"); return; }
+      cerrarCambiarValor(0);
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!e.target.closest || !e.target.closest("#cv-control")) return;
+    const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!d) return;
+    e.preventDefault(); CV.nuevo = Math.max(1, Math.min(10, CV.nuevo + d)); pintarCambiarValor("#cv-control");
   });
   // La hoja de votar y la pantalla de revisión solo se descargan cuando alguien las abre.
   const cargarEtiquetas = () => (window.SafotecaEtiquetas ? Promise.resolve() : (cargarEtiquetas.p ||= new Promise((ok, mal) => {
@@ -1288,6 +1335,7 @@
             .catch(() => toast("No hemos podido conectar con Google. Comprueba tu conexión e inténtalo de nuevo."));
           break;
         case "compartir-obra": compartirObra(Number(acc.dataset.id)); break;
+        case "cambiar-valor": { const b = $("#bloque-valorar"); if (b) abrirCambiarValor(Number(b.dataset.obra)); break; }
         case "ir-valorar": {
           const b = $("#bloque-valorar"); if (!b) break;
           b.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });

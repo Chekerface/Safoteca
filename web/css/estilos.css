@@ -647,6 +647,17 @@ textarea.prop-campo { resize: vertical; }
 .liras--control[aria-disabled="true"] { cursor: default; }
 .liras--control:focus-visible { outline: 3px solid var(--violeta); outline-offset: 4px; border-radius: 8px; }
 .val-texto { font-weight: 700; min-width: 6.5rem; }
+/* Hoja «Cambiar tu valoración» */
+.val-texto:has(+ .val-cambiar) { min-width: 0; }
+.val-cambiar { color: var(--violeta); font-weight: 700; }
+.cv-cuerpo { gap: 1rem; }
+.cv-obra { display: flex; gap: .8rem; align-items: center; }
+.cv-obra .poster { width: 46px; height: 69px; object-fit: cover; border-radius: 6px; flex: none; font-size: .5rem; }
+.cv-obra small { display: block; color: var(--tinta-suave); font-size: .875rem; }
+.cv-antes { color: var(--tinta-suave); font-size: .9375rem; }
+.cv-fila { justify-content: center; }
+.cv-quitar { color: var(--violeta); }
+.hoja__pie .boton:disabled { opacity: .45; cursor: default; }
 .val-mini { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; color: var(--violeta); }
 .val-mini .lira { --w: 15px; }
 .val-mini[hidden] { display: none; }
