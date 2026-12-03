@@ -319,6 +319,10 @@
  ],
  "avisos": [
   {
+   "nombre": "Abuela lgbtfóbica",
+   "categoria": null
+  },
+  {
    "nombre": "Abuso",
    "categoria": null
   },
@@ -516,6 +520,10 @@
   },
   {
    "nombre": "Exotismo",
+   "categoria": null
+  },
+  {
+   "nombre": "Final abierto",
    "categoria": null
   },
   {
