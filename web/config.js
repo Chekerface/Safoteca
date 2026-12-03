@@ -71,6 +71,11 @@ window.SAFOTECA_CONFIG = {
   // «Mi cuenta» → #/perfil, «Cerrar sesión»); barra de abajo solo con iconos; sin el nombre de la pestaña arriba;
   // el filtro dentro del buscador; aviso de contenidos en una línea; la lupa flotante solo al bajar. false = como antes.
   perfil: true,
+  // Fase 4: «a quien le gustó esta, también le gustó…» mejora las obras relacionadas de la ficha (y, con ellas,
+  // «Para ti»). El recuento de cada noche publica las parejas de obras que han valorado bien (3,5 liras o más) las
+  // mismas personas, solo con 5 o más personas. peso: cuánto cuenta frente al parecido por contenido;
+  // confianza: con cuántas personas el par cuenta la mitad de «peso». null = solo por contenido.
+  relacionadasColectivas: { peso: 1, confianza: 10 },
   // Campaña con barra de progreso en el Inicio. Se muestra solo entre "desde" y "hasta" (AAAA-MM-DD).
   // La barra cuenta las obras publicadas desde la fecha "desde" (se calcula sola, no se edita a mano).
   // Para una campaña nueva, cambia "id" (así vuelve a salir a quien cerró la anterior), las fechas y el objetivo.

@@ -12,8 +12,13 @@ y escribe SOLO recuentos (nunca quién ha votado):
         "sa": {...},                           avisos que la gente echa en falta
         "q":  ["t:Época"]                      el equipo decidió que se quedan: ya no salen «en duda»
         "v":  [4.5, 23]                        valoración con liras: media (0,5 a 5, un decimal) y nº de valoraciones
+        "p":  [[92, 12], [36, 7]]              «a quien le gustó esta, también le gustó…»: obras que han valorado
+                                               bien (3,5 liras o más) las mismas personas, y cuántas son
     }}}
 También lee entornos/{pro|pre}/valoraciones/{obra}_{uid} (puntos de 1 a 10 = media lira a 5 liras).
+Los pares «p» solo se publican con al menos 5 personas en común (MIN_PERSONAS_PAR): así nadie puede deducir qué ha
+valorado una persona concreta. La web los mezcla con las obras relacionadas por contenido (config.js →
+relacionadasColectivas); con pocas valoraciones no sale ningún par y todo se ve como siempre.
 Una sugerencia que NO está en la lista de temáticas o avisos solo se publica si la han escrito al menos
 2 personas distintas (así nadie puede colar un texto suyo en la web); el equipo las ve todas en #/revision.
 Los umbrales de «confirmada» y «en duda» no se aplican aquí: están en config.js (votarEtiquetas).
@@ -125,6 +130,32 @@ def contar_valoraciones(valoraciones, obras):
     return {o: [round(s / n / 2, 1), n] for o, (s, n) in suma.items()}
 
 
+MIN_PERSONAS_PAR = 5     # privacidad: nunca menos de 5 personas detrás de un par publicado
+MAX_PARES = 30           # como mucho 30 obras por ficha (las que más personas comparten)
+GUSTA = 7                # «le gustó»: 3,5 liras o más (7 puntos de 10)
+
+
+def contar_pares(valoraciones, obras, minimo=MIN_PERSONAS_PAR):
+    """{obra_id: [[otra_obra, nº de personas a las que les gustaron las dos], ...]} con al menos «minimo» personas."""
+    ids = {o["id"] for o in obras}
+    gustos = {}
+    for d in valoraciones:
+        o, p, u = d.get("obra"), d.get("puntos"), d.get("uid")
+        if u and o in ids and isinstance(p, int) and p >= GUSTA:
+            gustos.setdefault(u, set()).add(o)
+    juntas = {}
+    for obras_u in gustos.values():
+        lista = sorted(obras_u)
+        for i, a in enumerate(lista):
+            for b in lista[i + 1:]:
+                juntas[(a, b)] = juntas.get((a, b), 0) + 1
+    res = {}
+    for (a, b), n in juntas.items():
+        if n >= max(minimo, MIN_PERSONAS_PAR):
+            res.setdefault(a, []).append([b, n]); res.setdefault(b, []).append([a, n])
+    return {o: sorted(l, key=lambda x: (-x[1], x[0]))[:MAX_PARES] for o, l in res.items()}
+
+
 def leer_firestore(entorno):
     import firebase_admin
     from firebase_admin import credentials, firestore
@@ -169,12 +200,15 @@ def main():
     res = contar(sug, rev, obras, catalogos)
     for oid, v in contar_valoraciones(val, obras).items():
         res.setdefault(str(oid), {})["v"] = v
+    pares = contar_pares(val, obras)
+    for oid, l in pares.items():
+        res.setdefault(str(oid), {})["p"] = l
     out = {"generado": datetime.now(timezone.utc).isoformat(timespec="seconds"), "obras": res}
     (web / "data" / "votos.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     personas = len({d.get("uid") for d in sug})
     print(f"Votos {a.entorno.upper()}: {len(sug)} fichas votadas por {personas} personas → {len(res)} obras en "
           f"{web / 'data' / 'votos.json'} ({(web / 'data' / 'votos.json').stat().st_size / 1024:.1f} KB) · "
-          f"{len(val)} valoraciones con liras")
+          f"{len(val)} valoraciones con liras · {sum(len(l) for l in pares.values()) // 2} pares con {MIN_PERSONAS_PAR}+ personas")
 
 
 if __name__ == "__main__":
