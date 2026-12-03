@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generado": "2026-12-03T13:26:07+00:00",
+  "generado": "2026-12-03T13:27:49+00:00",
   "total": 354
  },
  "obras": [
@@ -1541,8 +1541,8 @@
   {
    "id": 147,
    "tipo": "serie",
-   "titulo": "American Horror Stories (1x07)",
-   "titulo_original": "American Horror Stories (1x07)",
+   "titulo": "American Horror Stories",
+   "titulo_original": "American Horror Stories",
    "titulo_latam": null,
    "pais": "EE.UU.",
    "anio": 2021,
