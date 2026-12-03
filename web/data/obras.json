@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generado": "2026-12-03T10:43:48+00:00",
+  "generado": "2026-12-03T11:48:21+00:00",
   "total": 355
  },
  "obras": [
@@ -19963,13 +19963,13 @@
    ],
    "directores": [],
    "donde_ver": [
-    "https://www.primevideo.com/detail/0OFMNBD4ZNAP65AL7LEA774KJA/ref=atv_sr_fle_c_Tn74RA__1_1_1?pageTypeIdSource=ASIN&language=es_ES&sr=1-1&pageTypeId=B087M5RSWF&qid=1624575056"
+    "https://tv.apple.com/us/show/motherland-fort-salem/umc.cmc.4wx2ru1m75gw8183yfh8vi1ax"
    ],
    "plataformas": [
     {
-     "n": "Prime Video",
-     "p": "INT",
-     "u": "https://www.primevideo.com/detail/0OFMNBD4ZNAP65AL7LEA774KJA/ref=atv_sr_fle_c_Tn74RA__1_1_1?pageTypeIdSource=ASIN&language=es_ES&sr=1-1&pageTypeId=B087M5RSWF&qid=1624575056"
+     "n": "Apple TV",
+     "p": "US",
+     "u": "https://tv.apple.com/us/show/motherland-fort-salem/umc.cmc.4wx2ru1m75gw8183yfh8vi1ax"
     }
    ],
    "info": [],
