@@ -122,6 +122,10 @@
         <button class="boton" type="button" data-accion="cuenta-entrar">${X.esc(X.textoEntrar())}</button></div>` : "";
     }
     if (P.error) html += `<p class="nota">${X.esc(P.error)}</p>`;
+    // Listas
+    html += `<section class="pf-sec" aria-labelledby="pf-t-lis"><h2 id="pf-t-lis">Mis listas</h2><div class="pf-chips">
+      <a class="chip" href="#/favoritos">Favoritos <span class="chip__n">${E.favs.size}</span></a>
+      ${E.listas.map((l) => `<a class="chip" href="#/favoritos?lista=${encodeURIComponent(l.id)}">${X.esc(l.nombre)} <span class="chip__n">${l.obras.length}</span></a>`).join("")}</div></section>`;
     // Valoraciones
     if (X.VALORAR && conCuenta) {
       const lista = (P.vals || []).slice().sort((a, b) => P.orden === "nota"
@@ -143,10 +147,6 @@
       }
       html += "</section>";
     }
-    // Listas
-    html += `<section class="pf-sec" aria-labelledby="pf-t-lis"><h2 id="pf-t-lis">Mis listas</h2><div class="pf-chips">
-      <a class="chip" href="#/favoritos">Favoritos <span class="chip__n">${E.favs.size}</span></a>
-      ${E.listas.map((l) => `<a class="chip" href="#/favoritos?lista=${encodeURIComponent(l.id)}">${X.esc(l.nombre)} <span class="chip__n">${l.obras.length}</span></a>`).join("")}</div></section>`;
     // Sugerencias
     if (X.CFG.votarEtiquetas && conCuenta) {
       html += `<section class="pf-sec" aria-labelledby="pf-t-sug"><h2 id="pf-t-sug">Mis sugerencias <small>temáticas y avisos</small></h2>`;
