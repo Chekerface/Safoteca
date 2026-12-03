@@ -67,6 +67,10 @@ window.SAFOTECA_CONFIG = {
   // Valorar las obras con liras (necesita «cuentas»): de media lira a 5. La media sale en la ficha y en las tarjetas
   // solo cuando hay al menos «minimo» valoraciones. Se calcula cada noche (acción «Publicar web»). null = sin liras.
   valorar: { minimo: 3 },
+  // «Mi perfil» y navegación limpia: tu foto arriba a la derecha abre el perfil desde la derecha («Avisos que evito»,
+  // «Mi cuenta» → #/perfil, «Cerrar sesión»); barra de abajo solo con iconos; sin el nombre de la pestaña arriba;
+  // el filtro dentro del buscador; aviso de contenidos en una línea; la lupa flotante solo al bajar. false = como antes.
+  perfil: true,
   // Campaña con barra de progreso en el Inicio. Se muestra solo entre "desde" y "hasta" (AAAA-MM-DD).
   // La barra cuenta las obras publicadas desde la fecha "desde" (se calcula sola, no se edita a mano).
   // Para una campaña nueva, cambia "id" (así vuelve a salir a quien cerró la anterior), las fechas y el objetivo.

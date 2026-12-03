@@ -59,6 +59,8 @@
     inicio: svg('<path d="M4 11l8-7 8 7v8.500a1 1 0 0 1-1 1h-4V15H9v5.500H5a1 1 0 0 1-1-1z"/>'),
     claqueta: svg('<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 9l2.500-4.500h4L7 9M9.500 9L12 4.500h4L13.500 9M16 9l2.500-4.500H21"/>'),
     corazon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500s-8-4.900-8-11.200A4.600 4.600 0 0 1 12 6.800a4.600 4.600 0 0 1 8 2.500c0 6.300-8 11.200-8 11.200z"/></svg>',
+    ojoNo: svg('<path d="M3 3l18 18M10.600 6.100A9.900 9.900 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-2.600 3.300M6.600 6.600C4.300 8.100 3 12 3 12s4 6 9 6c1.600 0 3-.400 4.300-1"/>'),
+    persona: svg('<circle cx="12" cy="8.500" r="3.800"/><path d="M4.500 20c.800-3.900 3.800-6 7.500-6s6.700 2.100 7.500 6"/>'),
     lupa: svg('<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>'),
     cerrar: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
     bandera: svg('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', 'width="18" height="18"'),
@@ -98,6 +100,10 @@
   // Firestore: entornos/{env}/valoraciones/{obra}_{uid}. La media la calcula cada noche tools/contar_votos.py y llega
   // en data/votos.json → obras[id].v = [media, nº de valoraciones]. Solo se enseña con «minimo» valoraciones o más.
   const VALORAR = !!(CFG.valorar && CUENTA);
+  // «Mi perfil» y navegación limpia (PRE): tu foto en la cabecera abre el perfil desde la derecha; la barra de abajo
+  // solo con iconos; sin el nombre de la pestaña arriba; el filtro dentro del buscador; la lupa flotante solo al bajar.
+  const PERFIL = !!CFG.perfil;
+  if (PERFIL) document.documentElement.classList.add("nav-nueva");
   const mediaDe = (id) => {
     const v = E.votos && E.votos.obras && E.votos.obras[id] && E.votos.obras[id].v;
     return v && v[1] >= ((CFG.valorar && CFG.valorar.minimo) || 3) ? { m: v[0], n: v[1] } : null;
@@ -159,6 +165,7 @@
     if (!(conSesion() && cuenta.fb)) { toast("Entra con tu cuenta de Google para valorar."); return; }
     if (!E.misValores.has(id)) return;
     E.misValores.set(id, puntos); repintarValorar();
+    document.dispatchEvent(new CustomEvent("safoteca:valor", { detail: { id, puntos } }));
     clearTimeout(valorando.t);
     valorando.t = setTimeout(async () => {
       valorando.t = null;
@@ -251,6 +258,18 @@
     CFG, E, esc, norm, toast, hoja, guardar, conSesion, cargarCuenta, textoEntrar,
     cuenta: () => cuenta, repintarFicha: () => { if (rutaActual().ruta.startsWith("/obra/")) { const y = scrollY; pintar(false); scrollTo(0, y); } },
   });
+  const cargarPerfil = () => (window.SafotecaPerfil ? Promise.resolve() : (cargarPerfil.p ||= new Promise((ok, mal) => {
+    const s = document.createElement("script"); s.src = "js/perfil.js"; s.onload = ok;
+    s.onerror = () => { cargarPerfil.p = null; mal(); }; document.head.appendChild(s);
+  })));
+  const ctxPerfil = () => ({
+    CFG, E, esc, toast, poster, lirasHTML, decimal, textoValor, TIPO, anios, conSesion, textoEntrar, fotoCuenta, ICONO, VALORAR,
+    cuenta: () => cuenta, abrirEvitar: () => abrirHoja("evitar"), cambiarValor: (id) => abrirCambiarValor(id),
+  });
+  function abrirPerfil() {
+    cargarPerfil().then(() => window.SafotecaPerfil.abrirCajon(ctxPerfil()))
+      .catch(() => toast("No hemos podido cargarlo. Comprueba tu conexión."));
+  }
   function abrirVotar(id, tipo) {
     cargarEtiquetas().then(() => window.SafotecaEtiquetas.abrir(id, ctxEtiquetas(), tipo))
       .catch(() => toast("No hemos podido cargarlo. Comprueba tu conexión."));
@@ -447,7 +466,9 @@
           ${href ? `<a class="enlace-suave" href="${href}">Ver todo</a>` : ""}
         </div>${carrusel(lista, mas)}
       </section>` : "");
-    const intro = E.introVista ? "" : `
+    const intro = E.introVista ? "" : PERFIL ? `
+      <aside class="aviso-linea" aria-label="Cómo funcionan los avisos">${ICONO.ojoNo}<span><b>Avisos ocultos</b> · <button class="enlace-suave boton-texto" type="button" data-accion="abrir-evitar">Elegir qué evitar</button></span>
+        <button class="aviso-linea__cerrar" type="button" data-accion="cerrar-intro" aria-label="Entendido, no volver a mostrar">${ICONO.cerrar}</button></aside>` : `
       <aside class="nota" aria-label="Cómo funcionan los avisos">
         <p><strong>Los avisos de contenido están ocultos</strong> para no destripar nada. Puedes verlos en cada ficha, mostrarlos siempre o elegir qué prefieres evitar: esas obras no aparecerán en ninguna lista.</p>
         <div class="acciones">
@@ -465,6 +486,10 @@
 
   // Campo de búsqueda con lupa (Inicio) o con una x para borrar el texto (catálogo).
   function campoBuscar({ id, valor, formulario }) {
+    if (PERFIL) {
+      const borrar = formulario ? "" : `<button class="campo-buscar__boton" type="button" data-accion="borrar-busqueda" aria-label="Borrar la búsqueda" ${valor ? "" : "hidden"}>${ICONO.cerrar}</button>`;
+      return `<div class="campo-buscar campo-buscar--filtro"><input class="campo" id="${id}" type="search" placeholder="Buscar por título o actriz" value="${esc(valor)}" autocomplete="off" enterkeyhint="search">${borrar}${botonFiltro()}</div>`;
+    }
     const boton = formulario
       ? `<button class="campo-buscar__boton" type="submit" aria-label="Buscar">${ICONO.lupa}</button>`
       : `<button class="campo-buscar__boton" type="button" data-accion="borrar-busqueda" aria-label="Borrar la búsqueda" ${valor ? "" : "hidden"}>${ICONO.cerrar}</button>`;
@@ -954,6 +979,8 @@
       else h.close();   // ha cerrado sesión o borrado la cuenta
     }
     if (window.SafotecaEtiquetas) window.SafotecaEtiquetas.cuentaCambiada(ctxEtiquetas());
+    pintarAvatar();
+    if (window.SafotecaPerfil) window.SafotecaPerfil.cuentaCambiada(ctxPerfil());
     if (VALORAR) {
       const uid = conSesion() && cuenta.fb ? cuenta.fb.uid() : null;
       if (uid !== E.valorUid) { E.valorUid = uid; E.misValores.clear(); const b = $("#bloque-valorar"); if (b && uid) leerMiValor(Number(b.dataset.obra)); }
@@ -1135,6 +1162,26 @@
     return { ruta, p: new URLSearchParams(qs) };
   }
 
+  const numFiltros = () => (rutaActual().ruta === "/catalogo" && E.F ? activos(E.F) : 0) + (E.evitar.size ? 1 : 0);
+  function botonFiltro() {
+    const n = numFiltros();
+    return `<button class="campo-buscar__filtro" type="button" data-accion="abrir-filtros" aria-label="${n ? `Filtros y avisos a evitar, ${n} activos` : "Filtros y avisos a evitar"}">${ICONO.filtro}${n ? `<span class="insignia" aria-hidden="true">${n}</span>` : ""}</button>`;
+  }
+  // Tu foto (o tu inicial, o un icono de persona sin sesión) arriba a la derecha: abre el perfil desde la derecha.
+  function pintarAvatar() {
+    if (!PERFIL) return;
+    let b = $("#btn-perfil");
+    if (!b) {
+      b = document.createElement("button");
+      b.id = "btn-perfil"; b.type = "button"; b.className = "cabecera__boton cabecera__perfil"; b.dataset.accion = "abrir-perfil";
+      $("#cabecera").appendChild(b);
+    }
+    const st = cuenta && cuenta.estado, u = st && st.usuaria;
+    b.hidden = !["/", "/catalogo", "/favoritos"].includes(rutaActual().ruta);
+    b.setAttribute("aria-label", u ? "Mi perfil" : "Mi perfil (sin cuenta)");
+    const nueva = u ? fotoCuenta(u, 34) : `<span class="cabecera__perfil-vacio">${ICONO.persona}</span>`;
+    if (b.dataset.pintado !== nueva) { b.innerHTML = nueva; b.dataset.pintado = nueva; }
+  }
   function ajustarCabecera() {
     const { ruta } = rutaActual();
     const izq = $("#btn-izq");
@@ -1144,8 +1191,10 @@
     $("#cabecera").dataset.vista = ruta === "/" ? "inicio" : ruta.split("/")[1] || "inicio";   // para los temas (calabazas solo en el inicio)
     izq.innerHTML = raiz ? ICONO.menu : ICONO.atras;
     izq.setAttribute("aria-label", raiz ? "Ajustes" : "Volver");
-    const hayFiltros = ruta === "/" || ruta === "/catalogo";
+    const hayFiltros = !PERFIL && (ruta === "/" || ruta === "/catalogo");
     filtros.hidden = !hayFiltros;
+    pintarAvatar();
+    $$(".campo-buscar__filtro").forEach((b) => { b.outerHTML = botonFiltro(); });
     if (hayFiltros) {
       const n = (ruta === "/catalogo" && E.F ? activos(E.F) : 0) + (E.evitar.size ? 1 : 0);
       filtros.innerHTML = ICONO.filtro + (n ? `<span class="insignia" aria-hidden="true">${n}</span>` : "");
@@ -1154,7 +1203,7 @@
   }
 
   function pintarTabs(ruta) {
-    const t = (href, activa, icono, texto) => `<a class="tabs__enlace" href="${href}" ${activa ? 'aria-current="page"' : ""}><span class="tabs__icono">${icono}</span>${texto}</a>`;
+    const t = (href, activa, icono, texto) => `<a class="tabs__enlace" href="${href}" ${activa ? 'aria-current="page"' : ""}><span class="tabs__icono">${icono}</span><span class="tabs__texto">${texto}</span></a>`;
     $("#tabs").innerHTML = t("#/", ruta === "/", ICONO.inicio, "Inicio")
       + t("#/catalogo", ruta === "/catalogo", ICONO.claqueta, "Series y películas")
       + t("#/favoritos", ruta === "/favoritos", ICONO.corazon.replace("<svg ", '<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" '), "Favoritos");
@@ -1205,6 +1254,11 @@
       if (E.abrirAlCargar) { const m = E.abrirAlCargar; E.abrirAlCargar = null; abrirHoja(m); }
     } else if (ruta === "/favoritos") {
       vista.innerHTML = vistaFavoritos(p); titulo = "Favoritos"; doc = titulo + " · " + doc;
+    } else if (ruta === "/perfil" && PERFIL) {
+      titulo = "Mi cuenta"; doc = titulo + " · " + doc;
+      vista.innerHTML = '<p class="cargando">Cargando…</p>';
+      cargarPerfil().then(() => window.SafotecaPerfil.vista(vista, ctxPerfil()))
+        .catch(() => { vista.innerHTML = '<div class="vacio"><p>No hemos podido cargar tu cuenta. Comprueba tu conexión.</p></div>'; });
     } else if (ruta === "/ajustes") {
       vista.innerHTML = vistaAjustes(); titulo = "Ajustes"; doc = titulo + " · " + doc;
     } else if (ruta === "/proponer" && CFG.proponer) {
@@ -1244,7 +1298,7 @@
       tit.firstChild.addEventListener("click", (ev) => {
         if (rutaActual().ruta === "/") { ev.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }
       });
-      const sinNombre = ruta === "/" || ruta.startsWith("/obra/");   // en la ficha: flecha + logo, sin nombre de pestaña
+      const sinNombre = PERFIL || ruta === "/" || ruta.startsWith("/obra/");   // en la ficha: flecha + logo, sin nombre de pestaña
       pag.hidden = sinNombre;
       pag.textContent = sinNombre ? "" : titulo;
     } else {
@@ -1335,6 +1389,11 @@
             .catch(() => toast("No hemos podido conectar con Google. Comprueba tu conexión e inténtalo de nuevo."));
           break;
         case "compartir-obra": compartirObra(Number(acc.dataset.id)); break;
+        case "abrir-perfil": abrirPerfil(); break;
+        case "abrir-filtros":
+          if (rutaActual().ruta === "/catalogo") abrirHoja("filtros");
+          else { E.abrirAlCargar = "filtros"; location.hash = "#/catalogo"; }
+          break;
         case "cambiar-valor": { const b = $("#bloque-valorar"); if (b) abrirCambiarValor(Number(b.dataset.obra)); break; }
         case "ir-valorar": {
           const b = $("#bloque-valorar"); if (!b) break;
@@ -1449,7 +1508,11 @@
     if (E.evitarCambiado || E.listasCambiado) { E.evitarCambiado = false; E.listasCambiado = false; const y = scrollY; pintar(false); scrollTo(0, y); }
     else ajustarCabecera();
   });
-  window.addEventListener("hashchange", () => { if (!E.cargado) return; E.navegado = true; if (hoja().open) hoja().close(); pintar(true); });
+  window.addEventListener("hashchange", () => {
+    if (!E.cargado) return; E.navegado = true; if (hoja().open) hoja().close();
+    const c = $("#cajon"); if (c && c.open) c.close();
+    pintar(true);
+  });
 
 
   // ---------- Buscador flotante (ya está también en PRO) ----------
@@ -1469,6 +1532,7 @@
       document.body.appendChild(f);
     }
     f.hidden = false; f.classList.remove("flotante--oculto");
+    if (PERFIL) lupaSegunScroll();
     const campo = $("#buscar-flotante");
     campo.value = ruta === "/catalogo" ? (p.get("q") || "") : "";
   }
@@ -1496,8 +1560,18 @@
     if (rutaActual().ruta !== "/catalogo") { location.hash = "#/catalogo" + (q ? "?q=" + encodeURIComponent(q) : ""); }
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#form-flotante") && !$("#form-flotante").hidden) { abrirFlotante(false); $("#btn-flotante").focus(); } });
+  // Navegación limpia: la lupa flotante solo aparece cuando el buscador de arriba ya no se ve
+  // (en Favoritos, que no tiene buscador, al bajar un poco).
+  function lupaSegunScroll() {
+    const f = $("#flotante"); if (!f || f.hidden || !$("#form-flotante").hidden) return;
+    const campo = $("#buscar-inicio") || $("#buscar"), cab = $("#cabecera");
+    const tope = cab ? cab.getBoundingClientRect().bottom : 0;
+    const arriba = campo ? campo.getBoundingClientRect().bottom > tope : scrollY < 200;
+    f.classList.toggle("flotante--oculto", arriba);
+  }
   let yPrev = 0;
   window.addEventListener("scroll", () => {
+    if (PERFIL) { lupaSegunScroll(); return; }
     const f = $("#flotante"); if (!f || f.hidden || !$("#form-flotante").hidden) return;
     const y = scrollY;
     if (y > yPrev + 8 && y > 120) f.classList.add("flotante--oculto");

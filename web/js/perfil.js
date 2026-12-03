@@ -1,0 +1,225 @@
+// «Mi perfil» (PRE, config.js → perfil): se descarga solo cuando alguien toca su foto o abre #/perfil.
+//  - Panel que entra por la derecha desde tu foto: tus cifras, «Avisos que evito», «Mi cuenta» y «Cerrar sesión».
+//  - Página «Mi cuenta» (#/perfil): tus valoraciones (se cambian con la hoja de confirmación), tus listas,
+//    tus sugerencias de temáticas y avisos con su estado y tus datos (descargar, cerrar sesión, borrar).
+// Solo lee lo de la propia persona (las reglas de Firestore no dejan leer lo de nadie más).
+(function () {
+  "use strict";
+  let X = null;                       // contexto que pasa app.js
+  const P = { uid: null, vals: null, sugs: null, error: "", orden: "nota", todas: false, todasSug: false, cargando: null };
+  const $ = (s) => document.querySelector(s);
+
+  // ---------- Datos ----------
+  const fechaDe = (t) => (!t ? null : t.toDate ? t.toDate() : t.seconds ? new Date(t.seconds * 1000) : typeof t === "string" && !isNaN(Date.parse(t)) ? new Date(t) : null);
+  function hace(f) {
+    if (!f) return "";
+    const d = Math.floor((Date.now() - f.getTime()) / 864e5);
+    return d < 1 ? "hoy" : d === 1 ? "ayer" : d < 30 ? `hace ${d} días` : f.toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
+  }
+  const sesion = () => X.conSesion() && X.cuenta() && X.cuenta().fb;
+  function cargar() {
+    if (!sesion()) { P.uid = null; P.vals = []; P.sugs = []; return Promise.resolve(); }
+    const f = X.cuenta().fb, uid = f.uid();
+    if (P.uid !== uid) { P.uid = uid; P.vals = null; P.sugs = null; }
+    const col = (n) => f.F.getDocs(f.F.query(f.F.collection(f.db, "entornos", f.entorno, n), f.F.where("uid", "==", uid)));
+    P.cargando = Promise.all([
+      X.VALORAR ? col("valoraciones") : Promise.resolve({ docs: [] }),
+      X.CFG.votarEtiquetas ? col("sugerencias") : Promise.resolve({ docs: [] }),
+    ]).then(([v, s]) => {
+      if (P.uid !== uid) return;
+      P.error = "";
+      P.vals = v.docs.map((d) => d.data()).filter((d) => d.puntos > 0 && X.E.porId.has(d.obra))
+        .map((d) => ({ obra: d.obra, puntos: d.puntos | 0, fecha: fechaDe(d.actualizado) }));
+      P.vals.forEach((d) => X.E.misValores.set(d.obra, d.puntos));
+      P.sugs = s.docs.map((d) => d.data()).filter((d) => X.E.porId.has(d.obra));
+    }).catch((e) => { console.warn("[perfil]", e); P.error = "No hemos podido cargar tus datos. Comprueba tu conexión."; if (!P.vals) P.vals = []; if (!P.sugs) P.sugs = []; });
+    return P.cargando;
+  }
+  const media = () => (P.vals && P.vals.length ? P.vals.reduce((s, v) => s + v.puntos, 0) / P.vals.length / 2 : 0);
+
+  // ---------- Panel desde la derecha ----------
+  function cabecera(tam) {
+    const st = X.cuenta() && X.cuenta().estado, u = st && st.usuaria;
+    const estado = !u ? "Sin cuenta: todo se guarda en este dispositivo"
+      : st.sincronizando ? "Sincronizando…" : st.error ? "No se ha podido sincronizar" : "Guardado en tu cuenta";
+    const foto = u ? X.fotoCuenta(u, tam) : `<span class="pf-foto-vacia" style="width:${tam}px;height:${tam}px">${X.ICONO.persona}</span>`;
+    return `${foto}<div class="pf-cab__texto"><b>${X.esc(u ? u.nombre || "Tu cuenta" : "Tu perfil")}</b><span>${estado}</span></div>`;
+  }
+  function cifras() {
+    const n = P.vals ? String(P.vals.length) : "…";
+    const m = P.vals ? (P.vals.length ? X.decimal(Math.round(media() * 10) / 10) : "–") : "…";
+    return `<div class="pf-cifras">
+      ${X.VALORAR ? `<div class="pf-cifra"><b>${n}</b><span>${P.vals && P.vals.length === 1 ? "valoración" : "valoraciones"}</span></div>
+      <div class="pf-cifra"><b>${m}</b><span>tu media</span></div>` : ""}
+      <div class="pf-cifra"><b>${X.E.favs.size}</b><span>favoritos</span></div></div>`;
+  }
+  function pintarCajon() {
+    const c = $("#cajon"); if (!c) return;
+    const ev = X.E.evitar.size;
+    const entrar = sesion() ? "" : (X.CFG.cuentas ? `<div class="cajon__entrar"><p>Entra con tu cuenta de Google para tener tus favoritos y tus valoraciones en todos tus dispositivos.</p>
+        <button class="boton" type="button" data-accion="cuenta-entrar">${X.esc(X.textoEntrar())}</button></div>` : "");
+    c.innerHTML = `<div class="cajon__panel">
+      <div class="pf-cab">${cabecera(52)}<button class="cajon__cerrar" type="button" data-pf="cerrar" aria-label="Cerrar">${X.ICONO.cerrar}</button></div>
+      ${sesion() ? cifras() : entrar}
+      <nav class="pf-enlaces" aria-label="Tu perfil">
+        <button type="button" data-pf="evitar"><span>Avisos que evito</span>${ev ? `<small>${ev}</small>` : ""}</button>
+        <a href="#/perfil" data-pf="cuenta"><span>Mi cuenta</span></a>
+        ${sesion() ? '<button type="button" class="pf-enlaces__suave" data-accion="cuenta-salir"><span>Cerrar sesión</span></button>' : ""}
+      </nav></div>`;
+  }
+  function abrirCajon(ctx) {
+    X = ctx;
+    let c = $("#cajon");
+    if (!c) {
+      c = document.createElement("dialog");
+      c.id = "cajon"; c.className = "cajon"; c.setAttribute("aria-label", "Tu perfil");
+      document.body.appendChild(c);
+      c.addEventListener("click", (e) => {
+        if (e.target === c) return c.close();   // tocar fuera del panel
+        const a = e.target.closest("[data-pf]"); if (!a) return;
+        if (a.dataset.pf === "cerrar") c.close();
+        else if (a.dataset.pf === "evitar") { c.close(); X.abrirEvitar(); }
+        else if (a.dataset.pf === "cuenta" && location.hash.startsWith("#/perfil")) { e.preventDefault(); c.close(); }
+      });
+      // Deslizar hacia la derecha cierra el panel.
+      let x0 = null;
+      c.addEventListener("pointerdown", (e) => { x0 = e.clientX; });
+      c.addEventListener("pointerup", (e) => { if (x0 !== null && e.clientX - x0 > 70) c.close(); x0 = null; });
+      c.addEventListener("close", () => { const b = $("#btn-perfil"); if (b && document.activeElement === document.body) b.focus(); });
+    }
+    pintarCajon();
+    if (!c.open) c.showModal();
+    cargar().then(() => { if (c.open) pintarCajon(); });
+  }
+
+  // ---------- Página «Mi cuenta» (#/perfil) ----------
+  let vistaEl = null;
+  const norm = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  function sugerencias() {
+    const filas = []; let confirmadas = 0;
+    (P.sugs || []).slice().sort((a, b) => (fechaDe(b.actualizado) || 0) - (fechaDe(a.actualizado) || 0)).forEach((d) => {
+      const o = X.E.porId.get(d.obra); if (!o) return;
+      const en = { t: new Set(o.tematicas.map(norm)), a: new Set(o.avisos.map((a) => norm(a.nombre || a))) };
+      confirmadas += (d.encaja || []).length;
+      const fila = (k, sobra) => {
+        const tipo = k.slice(0, 1) === "a" ? "a" : "t", nombre = k.slice(2), esta = en[tipo].has(norm(nombre));
+        const hecho = sobra ? !esta : esta;
+        filas.push(`<li><span><a href="#/obra/${o.id}">${X.esc(o.titulo)}</a> · ${sobra ? `«${X.esc(nombre)}» sobra` : `${tipo === "a" ? "aviso" : "temática"} «${X.esc(nombre)}»`}</span>
+          <span class="pf-estado ${hecho ? "pf-estado--ok" : "pf-estado--pend"}">${hecho ? (sobra ? "Quitado" : "Ya en la ficha") : "En revisión"}</span></li>`);
+      };
+      (d.nuevas || []).forEach((k) => fila(k, false));
+      (d.sobra || []).forEach((k) => fila(k, true));
+    });
+    return { filas, confirmadas };
+  }
+  function pintarVista() {
+    if (!vistaEl || !vistaEl.isConnected) return;
+    const E = X.E, conCuenta = sesion();
+    let html = `<h1 class="solo-lectores">Mi cuenta</h1><div class="perfil">
+      <div class="pf-cab">${cabecera(56)}</div>${conCuenta ? cifras() : ""}`;
+    if (!conCuenta) {
+      html += X.CFG.cuentas ? `<div class="cuenta-aviso"><p>Entra con tu cuenta de Google para tener tus favoritos y tus listas en todos tus dispositivos${X.VALORAR ? ", y para valorar las obras" : ""}.</p>
+        <button class="boton" type="button" data-accion="cuenta-entrar">${X.esc(X.textoEntrar())}</button></div>` : "";
+    }
+    if (P.error) html += `<p class="nota">${X.esc(P.error)}</p>`;
+    // Valoraciones
+    if (X.VALORAR && conCuenta) {
+      const lista = (P.vals || []).slice().sort((a, b) => P.orden === "nota"
+        ? b.puntos - a.puntos || (b.fecha || 0) - (a.fecha || 0) : (b.fecha || 0) - (a.fecha || 0));
+      const vis = P.todas ? lista : lista.slice(0, 5);
+      html += `<section class="pf-sec" aria-labelledby="pf-t-val"><h2 id="pf-t-val">Mis valoraciones ${P.vals ? `<small>${P.vals.length}</small>` : ""}</h2>`;
+      if (!P.vals) html += '<p class="resumen">Cargando tus valoraciones…</p>';
+      else if (!lista.length) html += '<p class="resumen">Aún no has valorado ninguna obra. Puedes hacerlo desde la ficha de cada una.</p>';
+      else {
+        html += `<div class="pf-orden" role="group" aria-label="Ordenar"><button class="chip" type="button" data-pf-orden="nota" aria-pressed="${P.orden === "nota"}">Mejor valoradas</button><button class="chip" type="button" data-pf-orden="fecha" aria-pressed="${P.orden === "fecha"}">Más recientes</button></div>
+          <ul class="pf-lista">${vis.map((v) => {
+            const o = E.porId.get(v.obra);
+            return `<li class="pf-val"><a class="pf-val__poster" href="#/obra/${o.id}" tabindex="-1" aria-hidden="true">${X.poster(o)}</a>
+              <div><a href="#/obra/${o.id}">${X.esc(o.titulo)}</a><div class="pf-val__meta">${X.esc([X.TIPO[o.tipo], X.anios(o)].filter(Boolean).join(" "))}${v.fecha ? " · " + hace(v.fecha) : ""}</div></div>
+              <button class="pf-cambiar" type="button" data-pf-cambiar="${o.id}" aria-label="Tu valoración de ${X.esc(o.titulo)}: ${X.textoValor(v.puntos)}. Cambiar">
+                <span class="liras" aria-hidden="true">${X.lirasHTML(v.puntos / 2)}</span><span class="pf-n">${X.decimal(v.puntos / 2)}</span><u>Cambiar</u></button></li>`;
+          }).join("")}</ul>
+          ${lista.length > 5 ? `<p class="pf-mas"><button class="enlace-suave boton-texto" type="button" data-pf-todas>${P.todas ? "Ver menos" : "Ver las " + lista.length}</button></p>` : ""}`;
+      }
+      html += "</section>";
+    }
+    // Listas
+    html += `<section class="pf-sec" aria-labelledby="pf-t-lis"><h2 id="pf-t-lis">Mis listas</h2><div class="pf-chips">
+      <a class="chip" href="#/favoritos">Favoritos <span class="chip__n">${E.favs.size}</span></a>
+      ${E.listas.map((l) => `<a class="chip" href="#/favoritos?lista=${encodeURIComponent(l.id)}">${X.esc(l.nombre)} <span class="chip__n">${l.obras.length}</span></a>`).join("")}</div></section>`;
+    // Sugerencias
+    if (X.CFG.votarEtiquetas && conCuenta) {
+      html += `<section class="pf-sec" aria-labelledby="pf-t-sug"><h2 id="pf-t-sug">Mis sugerencias <small>temáticas y avisos</small></h2>`;
+      if (!P.sugs) html += '<p class="resumen">Cargando tus sugerencias…</p>';
+      else {
+        const { filas, confirmadas } = sugerencias();
+        if (!filas.length && !confirmadas) html += '<p class="resumen">Todavía no has votado temáticas ni avisos. Puedes hacerlo desde la ficha de cada obra.</p>';
+        else {
+          if (filas.length) html += `<ul class="pf-sug">${(P.todasSug ? filas : filas.slice(0, 6)).join("")}</ul>`;
+          if (filas.length > 6) html += `<p class="pf-mas"><button class="enlace-suave boton-texto" type="button" data-pf-todas-sug>${P.todasSug ? "Ver menos" : "Ver las " + filas.length}</button></p>`;
+          if (confirmadas) html += `<p class="resumen" style="margin-top:.5rem">Además, has confirmado ${confirmadas === 1 ? "1 temática o aviso" : confirmadas + " temáticas o avisos"} que ya estaban en la ficha.</p>`;
+          html += '<p class="resumen" style="margin-top:.35rem">«En revisión»: el equipo todavía no ha cambiado la ficha. Los votos se cuentan cada noche.</p>';
+        }
+      }
+      html += "</section>";
+    }
+    // Tus datos
+    html += `<section class="pf-sec" aria-labelledby="pf-t-dat"><h2 id="pf-t-dat">Tus datos</h2><div class="pf-datos">
+      <button class="enlace-suave boton-texto" type="button" data-pf-descargar>Descargar mis datos</button>
+      ${conCuenta ? `<button class="enlace-suave boton-texto" type="button" data-accion="cuenta-salir">Cerrar sesión</button>
+      <button class="enlace-suave boton-texto" type="button" data-accion="cuenta-borrar">Borrar mi cuenta y mis datos</button>` : ""}</div>
+      <p class="resumen" style="margin-top:.6rem">${conCuenta
+        ? "Solo guardamos un identificador anónimo, tus favoritos, tus listas, tus votos y tus valoraciones. Nunca tu correo."
+        : "Sin cuenta, tus favoritos y tus listas solo están en este dispositivo."}</p></section></div>`;
+    vistaEl.innerHTML = html;
+  }
+  function descargar() {
+    const E = X.E, t = (id) => (E.porId.get(id) || {}).titulo || "";
+    const datos = {
+      generado: new Date().toISOString(),
+      favoritos: [...E.favs].map((id) => ({ id, titulo: t(id) })),
+      listas: E.listas.map((l) => ({ nombre: l.nombre, obras: l.obras.map((id) => ({ id, titulo: t(id) })) })),
+      avisos_que_evito: [...E.evitar],
+      valoraciones: (P.vals || []).map((v) => ({ id: v.obra, titulo: t(v.obra), liras: v.puntos / 2, fecha: v.fecha ? v.fecha.toISOString() : null })),
+      sugerencias: (P.sugs || []).map((d) => ({ id: d.obra, titulo: t(d.obra), encaja: d.encaja || [], sobra: d.sobra || [], nuevas: d.nuevas || [] })),
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 2)], { type: "application/json" }));
+    const a = document.createElement("a"); a.href = url; a.download = "mis-datos-la-safoteca.json";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    X.toast("Descargando tus datos");
+  }
+  function vista(el, ctx) {
+    X = ctx; vistaEl = el; P.todas = false; P.todasSug = false;
+    pintarVista();
+    cargar().then(pintarVista);
+  }
+  document.addEventListener("click", (e) => {
+    if (!vistaEl || !vistaEl.isConnected || !vistaEl.contains(e.target)) return;
+    const o = e.target.closest("[data-pf-orden]"); if (o) { P.orden = o.dataset.pfOrden; return pintarVista(); }
+    if (e.target.closest("[data-pf-todas]")) { P.todas = !P.todas; return pintarVista(); }
+    if (e.target.closest("[data-pf-todas-sug]")) { P.todasSug = !P.todasSug; return pintarVista(); }
+    if (e.target.closest("[data-pf-descargar]")) return descargar();
+    const c = e.target.closest("[data-pf-cambiar]"); if (c) X.cambiarValor(Number(c.dataset.pfCambiar));
+  });
+  // Al cambiar o quitar una valoración (desde la hoja), se actualiza la lista y las cifras.
+  document.addEventListener("safoteca:valor", (e) => {
+    if (!P.vals) return;
+    const { id, puntos } = e.detail, v = P.vals.find((x) => x.obra === id);
+    if (!puntos) P.vals = P.vals.filter((x) => x.obra !== id);
+    else if (v) { v.puntos = puntos; v.fecha = new Date(); }
+    else P.vals.push({ obra: id, puntos, fecha: new Date() });
+    pintarVista();
+    const c = $("#cajon"); if (c && c.open) pintarCajon();
+  });
+  function cuentaCambiada(ctx) {
+    X = ctx;
+    const c = $("#cajon"), enVista = vistaEl && vistaEl.isConnected;
+    if (!(c && c.open) && !enVista) return;
+    const uid = sesion() ? X.cuenta().fb.uid() : null;
+    if (uid !== P.uid) { P.vals = null; P.sugs = null; cargar().then(() => { if (c && c.open) pintarCajon(); pintarVista(); }); }
+    if (c && c.open) pintarCajon();
+    pintarVista();
+  }
+
+  window.SafotecaPerfil = { abrirCajon, vista, cuentaCambiada };
+})();
