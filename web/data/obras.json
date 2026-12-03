@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generado": "2026-11-30T20:09:05+00:00",
+  "generado": "2026-12-03T10:43:48+00:00",
   "total": 355
  },
  "obras": [
@@ -192,7 +192,16 @@
    "tematicas": [
     "Mala con ganas"
    ],
-   "avisos": [],
+   "avisos": [
+    {
+     "nombre": "Síndrome de la lesbiana muerta",
+     "categoria": null
+    },
+    {
+     "nombre": "Violencia",
+     "categoria": null
+    }
+   ],
    "actrices": [
     "Apinya Sakuljaroensuk",
     "Isabella Lete"
@@ -753,7 +762,12 @@
     "Sobrenatural",
     "Vida adulta"
    ],
-   "avisos": [],
+   "avisos": [
+    {
+     "nombre": "Muerte de personaje importante",
+     "categoria": null
+    }
+   ],
    "actrices": [
     "Chris Trousdale",
     "Nia Fairweather",
@@ -1238,7 +1252,7 @@
    ],
    "letterboxd": "https://letterboxd.com/tmdb/916053/",
    "publicada": "2026-11-23 13:06:23",
-   "fecha": null,
+   "fecha": "2022-12-09",
    "rel": [
     495,
     493,
@@ -1279,6 +1293,10 @@
     "Mala con ganas"
    ],
    "avisos": [
+    {
+     "nombre": "Sangre",
+     "categoria": null
+    },
     {
      "nombre": "Violación",
      "categoria": null
@@ -1631,6 +1649,10 @@
     },
     {
      "nombre": "Síndrome de la lesbiana muerta",
+     "categoria": null
+    },
+    {
+     "nombre": "Violación",
      "categoria": null
     },
     {
@@ -2009,10 +2031,6 @@
    ],
    "avisos": [
     {
-     "nombre": "Conductas perjudiciales",
-     "categoria": null
-    },
-    {
      "nombre": "Consumo de alcohol",
      "categoria": null
     },
@@ -2063,7 +2081,7 @@
     501,
     396,
     487,
-    380,
+    54,
     109,
     112
    ]
@@ -2131,12 +2149,13 @@
    "publicada": "2026-11-16 21:37:15",
    "fecha": "2025-05-29",
    "rel": [
+    131,
     399,
     498,
     501,
     503,
     396,
-    131,
+    480,
     54,
     483,
     502,
@@ -2149,8 +2168,7 @@
     380,
     391,
     381,
-    395,
-    504
+    395
    ]
   },
   {
@@ -2759,6 +2777,10 @@
    "avisos": [
     {
      "nombre": "Angustia",
+     "categoria": null
+    },
+    {
+     "nombre": "Sexo",
      "categoria": null
     }
    ],
@@ -5610,7 +5632,7 @@
    ],
    "letterboxd": "https://letterboxd.com/tmdb/663300/",
    "publicada": "2026-11-23 13:06:23",
-   "fecha": null,
+   "fecha": "2019-12-23",
    "rel": [
     496,
     499,
@@ -7566,8 +7588,8 @@
     399,
     498,
     501,
-    396,
     480,
+    396,
     485,
     387,
     483,
@@ -7774,7 +7796,7 @@
    ],
    "letterboxd": "https://letterboxd.com/tmdb/1382166/",
    "publicada": "2026-11-23 13:06:23",
-   "fecha": null,
+   "fecha": "2024-11-19",
    "rel": [
     497,
     493,
@@ -8065,6 +8087,10 @@
      "categoria": null
     },
     {
+     "nombre": "Final abierto",
+     "categoria": null
+    },
+    {
      "nombre": "Obsesión",
      "categoria": null
     },
@@ -8074,6 +8100,10 @@
     },
     {
      "nombre": "Religión",
+     "categoria": null
+    },
+    {
+     "nombre": "Ritos extraños",
      "categoria": null
     },
     {
@@ -8202,13 +8232,13 @@
     490,
     384,
     387,
-    489,
     484,
-    483,
+    489,
     381,
     398,
     391,
     380,
+    483,
     517,
     378
    ]
@@ -9539,8 +9569,8 @@
     498,
     399,
     503,
-    501,
     480,
+    501,
     386,
     396,
     185,
@@ -10119,11 +10149,11 @@
    ],
    "avisos": [
     {
-     "nombre": "Celos",
+     "nombre": "Abuela lgbtfóbica",
      "categoria": null
     },
     {
-     "nombre": "Conductas perjudiciales",
+     "nombre": "Celos",
      "categoria": null
     },
     {
@@ -10132,14 +10162,6 @@
     },
     {
      "nombre": "Diferencia de edad",
-     "categoria": null
-    },
-    {
-     "nombre": "Discriminación",
-     "categoria": null
-    },
-    {
-     "nombre": "Madre lgbtfóbica",
      "categoria": null
     },
     {
@@ -13397,8 +13419,8 @@
    "rel": [
     397,
     502,
-    489,
     504,
+    489,
     484,
     508,
     505,
@@ -13407,13 +13429,13 @@
     501,
     503,
     396,
+    480,
     103,
-    487,
     131,
+    487,
     105,
     387,
     47,
-    485,
     367
    ]
   },
@@ -13555,10 +13577,10 @@
     503,
     485,
     396,
+    480,
     483,
     387,
     398,
-    380,
     42
    ]
   },
@@ -19235,6 +19257,7 @@
     "Relaciones",
     "Relaciones complicadas",
     "Relación de pareja",
+    "Thai GL",
     "Trastornos mentales"
    ],
    "avisos": [
@@ -19299,22 +19322,22 @@
     498,
     396,
     503,
+    501,
     103,
     131,
+    485,
     502,
     105,
     54,
     484,
     397,
+    490,
+    483,
+    387,
     380,
     381,
-    398,
-    391,
-    130,
     110,
-    497,
-    56,
-    496
+    497
    ]
   },
   {
@@ -19866,6 +19889,7 @@
     399,
     498,
     503,
+    480,
     485,
     502,
     387,
@@ -19876,12 +19900,11 @@
     398,
     391,
     380,
+    395,
     489,
     397,
-    395,
     110,
-    496,
-    109
+    496
    ]
   },
   {
@@ -21870,15 +21893,15 @@
    "publicada": "2026-10-21 08:48:57",
    "fecha": "2026-09-11",
    "rel": [
+    480,
     399,
     396,
     503,
-    480,
     498,
     501,
-    485,
     500,
     131,
+    485,
     185,
     387,
     502,
@@ -21887,9 +21910,9 @@
     397,
     490,
     400,
-    483,
     40,
-    110
+    110,
+    39
    ]
   },
   {
@@ -21974,8 +21997,8 @@
    "rel": [
     501,
     399,
-    498,
     480,
+    498,
     503,
     485,
     502,
@@ -21986,9 +22009,9 @@
     398,
     380,
     381,
+    395,
     489,
     397,
-    395,
     142,
     110,
     109
@@ -22713,8 +22736,8 @@
     480,
     498,
     503,
-    485,
     131,
+    485,
     103,
     387,
     483,
@@ -23158,10 +23181,10 @@
     501,
     485,
     396,
+    480,
     504,
     502,
     387,
-    484,
     398,
     391,
     381
@@ -26734,7 +26757,7 @@
    ],
    "letterboxd": "https://letterboxd.com/tmdb/1550233/",
    "publicada": "2026-11-23 13:06:23",
-   "fecha": null,
+   "fecha": "2025-11-16",
    "rel": [
     506,
     228,
@@ -28704,14 +28727,14 @@
    "fecha": "2026-09-12",
    "rel": [
     483,
-    399,
     480,
+    399,
     501,
     503,
     396,
     103,
-    485,
     131,
+    485,
     502,
     387,
     105,
@@ -29897,7 +29920,7 @@
    ],
    "letterboxd": "https://letterboxd.com/tmdb/874124/",
    "publicada": "2026-11-23 13:06:23",
-   "fecha": null,
+   "fecha": "2021-11-26",
    "rel": [
     494,
     493,
