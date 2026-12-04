@@ -844,7 +844,69 @@
       ${rels.length ? `<section class="relacionadas" aria-labelledby="rel-t"><h2 class="seccion__titulo" id="rel-t">Obras relacionadas</h2>${carrusel(rels)}</section>` : ""}`;
   }
 
+  // Navegación limpia (config.js → perfil): Ajustes en 4 bloques (5 para el equipo). Avisos de contenido (interruptor
+  // y qué evitar juntos) · Ayúdanos a crecer · Tu cuenta y tus datos (una sola explicación y los botones juntos) ·
+  // Equipo · Sobre La Safoteca con «Créditos y privacidad» en letra pequeña (GoatCounter, reCAPTCHA y TMDB).
+  function vistaAjustesLimpia() {
+    const n = E.evitar.size;
+    const fecha = E.meta.generado ? new Date(E.meta.generado).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }) : "";
+    const legal = [
+      CFG.estadisticas ? `<p>Contamos las visitas de forma anónima, sin cookies ni datos personales (con <a class="enlace-suave" href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>).</p>` : "",
+      CUENTA && CUENTA.recaptcha ? `<p>El inicio de sesión está protegido por reCAPTCHA de Google: se aplican su <a class="enlace-suave" href="https://policies.google.com/privacy?hl=es" target="_blank" rel="noopener">política de privacidad</a> y sus <a class="enlace-suave" href="https://policies.google.com/terms?hl=es" target="_blank" rel="noopener">condiciones</a>.</p>` : "",
+      CFG.proponer ? `<p>«Proponer una obra» rellena datos con la API de <a class="enlace-suave" href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>` : "",
+    ].join("");
+    return `
+      <h1 class="solo-lectores">Ajustes</h1>
+      <div class="ajustes">
+        <section class="bloque" aria-labelledby="a1"><h2 id="a1">Avisos de contenido</h2>
+          <label class="interruptor"><input type="checkbox" id="sw-avisos" role="switch" ${E.verAvisos ? "checked" : ""}>
+            <span class="interruptor__pista" aria-hidden="true"></span>
+            <span>Mostrar los avisos en las fichas<small>Si lo dejas apagado, cada ficha te pregunta antes de enseñarlos.</small></span></label>
+          <div class="ajustes__separa" role="presentation"></div>
+          <p style="margin-bottom:.5rem"><b>Qué prefiero evitar.</b> Las obras con esos avisos desaparecen de todas las listas, sin decirte cuáles son.</p>
+          <p class="resumen" style="margin-bottom:.75rem">${n ? (n === 1 ? "Estás evitando 1 aviso." : `Estás evitando ${n} avisos.`) : "Ahora mismo no evitas ningún aviso."}</p>
+          <button class="boton" type="button" data-accion="abrir-evitar">Elegir avisos a evitar</button>
+        </section>
+        ${hayAltas() ? `<section class="bloque" aria-labelledby="a5"><h2 id="a5">Ayúdanos a crecer</h2>
+          <p style="margin-bottom:.75rem">¿Falta alguna serie o película con representación lésbica o bisexual? Propónla y la revisaremos.</p>
+          ${enlaceAltas("Añadir una obra")}</section>` : ""}
+        ${bloqueCuentaDatos()}
+        ${VOTAR && guardar.leer("equipo", false) ? `<section class="bloque"><h2>Equipo</h2><a class="boton boton--claro" href="#/revision">Revisión: temáticas, avisos y valoraciones</a></section>` : ""}
+        <section class="bloque" aria-labelledby="a4"><h2 id="a4">Sobre ${esc(CFG.nombre || "La Safoteca")}</h2>
+          <p>${esc(CFG.lema || "")}</p>
+          ${E.meta.total ? `<p class="resumen" style="margin-top:.5rem">${E.meta.total} obras${fecha ? ", datos del " + fecha : ""}.</p>` : ""}
+          ${CFG.contacto ? `<p style="margin-top:.75rem"><a class="enlace-suave" href="${esc(CFG.contacto)}">Enviar una sugerencia</a></p>` : ""}
+          ${legal ? `<div class="ajustes__legal"><h3>Créditos y privacidad</h3>${legal}</div>` : ""}
+        </section>
+      </div>`;
+  }
+  function bloqueCuentaDatos() {
+    const st = cuenta && cuenta.estado, u = st && st.usuaria;
+    const borrarAqui = '<button class="boton boton--claro" type="button" data-accion="borrar-datos">Borrar los datos de este dispositivo</button>';
+    let cuerpo;
+    if (CUENTA && u) {
+      const hace = (iso) => { if (!iso) return ""; const m = Math.round((Date.now() - new Date(iso)) / 60000);
+        return m < 1 ? "ahora mismo" : m < 60 ? `hace ${m} min` : new Date(iso).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
+      cuerpo = `<p style="margin-bottom:.35rem">Has entrado${u.nombre ? " como <b>" + esc(u.nombre) + "</b>" : ""}. Tus favoritos, tus listas${VALORAR ? " y tus valoraciones" : ""} se guardan en tu cuenta y aparecen en cualquier dispositivo en el que entres. Solo usamos un identificador anónimo: nunca tu correo.</p>
+        <p class="resumen" id="cuenta-estado" style="margin-bottom:.85rem">${st.sincronizando ? "Sincronizando…" : st.error ? esc(st.error) : st.ultima ? "Sincronizado " + hace(st.ultima) + "." : ""}</p>
+        <div class="ajustes__botones">
+          <button class="boton boton--claro" type="button" data-accion="cuenta-salir">Cerrar sesión</button>
+          ${borrarAqui}
+          <button class="boton boton--claro boton--peligro" type="button" data-accion="cuenta-borrar">Borrar mi cuenta y mis datos</button></div>
+        <p style="margin-top:.85rem"><a class="enlace-suave ajustes__ir" href="#/perfil">Ver Mi cuenta ›</a></p>`;
+    } else if (CUENTA) {
+      cuerpo = `<p style="margin-bottom:.85rem">Tus favoritos y preferencias se guardan en este dispositivo. Si entras con Google, también se guardan en tu cuenta y los tendrás en todos tus dispositivos (solo con un identificador anónimo, nunca tu correo).</p>
+        <div class="ajustes__botones">
+          <button class="boton" type="button" data-accion="cuenta-entrar" ${cuenta === "cargando" ? "disabled" : ""}>${textoEntrar()}</button>
+          ${borrarAqui}</div>`;
+    } else {
+      cuerpo = `<p style="margin-bottom:.85rem">Tus favoritos y preferencias se guardan solo en este dispositivo. No tenemos cuentas ni servidores que los reciban.</p>
+        <div class="ajustes__botones">${borrarAqui}</div>`;
+    }
+    return `<section class="bloque" id="bloque-cuenta" aria-labelledby="a7"><h2 id="a7">Tu cuenta y tus datos</h2>${cuerpo}</section>`;
+  }
   function vistaAjustes() {
+    if (PERFIL) return vistaAjustesLimpia();
     const n = E.evitar.size;
     const fecha = E.meta.generado ? new Date(E.meta.generado).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }) : "";
     return `
@@ -987,7 +1049,7 @@
   }
   const repintarCuenta = () => {
     if (!CUENTA) return;
-    const b = $("#bloque-cuenta"); if (b) b.outerHTML = bloqueCuenta();
+    const b = $("#bloque-cuenta"); if (b) b.outerHTML = PERFIL ? bloqueCuentaDatos() : bloqueCuenta();
     const a = $("#aviso-cuenta"); if (a) a.outerHTML = avisoCuenta();
     const h = hoja();
     if (h && h.open && h.dataset.modo === "cuenta") {
@@ -1456,8 +1518,9 @@
             guardar.borrar(); E.favs.clear(); E.evitar.clear(); E.listas = []; E.verAvisos = false; E.introVista = false;
             pintar(false); toast("Datos borrados de este dispositivo");
           } else {
+            const antes = acc.textContent;
             acc.dataset.seguro = "1"; acc.textContent = "Pulsa otra vez para borrar";
-            setTimeout(() => { if (acc.isConnected) { delete acc.dataset.seguro; acc.textContent = "Borrar favoritos y preferencias"; } }, 4000);
+            setTimeout(() => { if (acc.isConnected) { delete acc.dataset.seguro; acc.textContent = antes; } }, 4000);
           }
           break;
       }

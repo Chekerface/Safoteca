@@ -791,3 +791,16 @@ textarea.prop-campo { resize: vertical; }
 .pt-vacio__lira { flex: none; width: 56px; height: 44px; background: url("../marca/lira.png") center / contain no-repeat; }
 .pt-progreso { height: 8px; border-radius: 999px; background: var(--suave); margin: .6rem 0 .3rem; overflow: hidden; }
 .pt-progreso span { display: block; height: 100%; background: var(--violeta); }
+/* Panel del perfil: tu foto y tu nombre llevan a «Mi cuenta» */
+.pf-cab__enlace { display: flex; align-items: center; gap: .8rem; min-width: 0; flex: 1; color: inherit; text-decoration: none; border-radius: 12px; }
+.pf-cab__enlace:hover .pf-cab__texto b, .pf-cab__enlace:focus-visible .pf-cab__texto b { text-decoration: underline; text-underline-offset: 3px; }
+.pf-cab__enlace:focus-visible { outline: 3px solid var(--violeta); outline-offset: 3px; }
+/* Ajustes ordenados (config.js → perfil) */
+.ajustes__separa { height: 1px; background: var(--linea); margin: 1rem 0; }
+.ajustes__botones { display: flex; flex-direction: column; gap: .5rem; align-items: stretch; max-width: 24rem; }
+.ajustes__botones .boton { justify-content: center; width: 100%; }
+.boton--peligro { color: #a3324a; border-color: #e7b9c3; }
+@media (prefers-color-scheme: dark) { .boton--peligro { color: #f2a7b8; border-color: #7a3a4a; } }
+.ajustes__ir { font-weight: 700; color: var(--violeta); }
+.ajustes__legal { margin-top: 1.1rem; padding-top: .9rem; border-top: 1px solid var(--linea); font-size: .8125rem; color: var(--tinta-suave); display: grid; gap: .45rem; }
+.ajustes__legal h3 { font: 700 .875rem var(--sans); color: var(--tinta); }
