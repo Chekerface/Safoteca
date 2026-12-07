@@ -32,6 +32,18 @@
 
   function fb() { const c = X.cuenta(); return c && c.fb && c.fb.uid() ? c.fb : null; }
   const refSug = (f, obra) => f.F.doc(f.db, "entornos", f.entorno, "sugerencias", `${obra}_${f.uid()}`);
+  // Límites contra abusos (las reglas de Firestore los imponen; aquí solo se avisa antes):
+  //  - MAX_DIA obras distintas al día por persona (limites/{uid} = {ts, obras}; el día es el del servidor, en UTC);
+  //  - temáticas o avisos que no están en las listas, solo con permiso (confianza/{uid}.nuevas, cada noche):
+  //    haber enviado una obra con «Proponer» y haber valorado VALORAR_PARA_NUEVAS obras.
+  const MAX_DIA = 30, VALORAR_PARA_NUEVAS = 5;
+  const refLim = (f) => f.F.doc(f.db, "entornos", f.entorno, "limites", f.uid());
+  const refConf = (f) => f.F.doc(f.db, "entornos", f.entorno, "confianza", f.uid());
+  const hoyUTC = () => new Date().toISOString().slice(0, 10);
+  const diaDe = (t) => { const d = t && (t.toDate ? t.toDate() : t.seconds ? new Date(t.seconds * 1000) : null); return d ? d.toISOString().slice(0, 10) : ""; };
+  function obrasDeHoy() { return S.lim && S.lim.dia === hoyUTC() ? S.lim.obras : new Set(); }
+  const puedeVotar = (obra) => { const h = obrasDeHoy(); return h.has(obra) || h.size < MAX_DIA; };
+  const puedeNuevas = () => !!(S.conf && S.conf.nuevas);
   const etiquetas = (o) => ({ t: o.tematicas, a: o.avisos.map((a) => a.nombre) });
   // Listas aceptadas (catalogos.json): las temáticas son textos y los avisos objetos {nombre, categoria}.
   const catalogo = (tipo) => ((tipo === "t" ? X.E.cat.tematicas : X.E.cat.avisos) || []).map((x) => (typeof x === "string" ? x : x && x.nombre)).filter(Boolean);
@@ -93,6 +105,8 @@
             <button class="boton" type="button" data-accion="cuenta-entrar">${esc(X.textoEntrar())}</button></div>`;
     } else if (!listo) {
       acceso = `<p class="resumen">${S.error ? esc(S.error) : "Cargando tus votos…"}</p>`;
+    } else if (!puedeVotar(o.id)) {
+      acceso = `<div class="cuenta-aviso ev-acceso"><p>Has votado ${MAX_DIA} obras hoy, el máximo diario. Mañana podrás seguir. Lo que ya has votado se queda guardado.</p></div>`;
     }
     const tags = etiquetas(o);
     const fecha = X.E.votos && X.E.votos.generado
@@ -114,8 +128,12 @@
     if (foco) { const b = cuerpo.querySelector(`[data-ev="${foco.ev}"][data-k="${CSS.escape(foco.k)}"]`); if (b) b.focus(); }
   }
 
+  function textoPermiso(tipo) {
+    const c = S.conf || {}, v = Math.min(c.valoraciones || 0, VALORAR_PARA_NUEVAS);
+    return `Puedes elegir ${tipo === "t" ? "temáticas" : "avisos"} de la lista. Para sugerir ${tipo === "t" ? "una que no esté" : "uno que no esté"}, propón una obra (${c.propuso ? "hecho ✓" : "todavía no"}) y valora ${VALORAR_PARA_NUEVAS} (llevas ${v}). Se actualiza cada noche.`;
+  }
   function bloque(tipo, nombres, V, listo) {
-    const dis = listo ? "" : "disabled";
+    const dis = listo && puedeVotar(S.obra) ? "" : "disabled";
     const cuenta = V[tipo] || {};
     const mio = S.mio;
     const filas = nombres.map((n) => {
@@ -157,6 +175,7 @@
           placeholder="${tipo === "t" ? "Escribe o elige una temática" : "Escribe o elige un aviso"}" ${dis}>
           <button class="boton boton--claro" type="submit" ${dis}>Sugerir</button></div>
         <datalist id="ev-dl-${tipo}">${opciones}</datalist>
+        ${listo && !puedeNuevas() ? `<p class="resumen ev-permiso">${textoPermiso(tipo)}</p>` : ""}
       </form>`;
   }
 
@@ -169,8 +188,14 @@
     S.error = "";
     const obra = S.obra;
     try {
-      const d = await f.F.getDoc(refSug(f, obra));
+      const [d, l, c] = await Promise.all([
+        f.F.getDoc(refSug(f, obra)),
+        f.F.getDoc(refLim(f)).catch(() => null),
+        S.conf && S.confUid === f.uid() ? null : f.F.getDoc(refConf(f)).catch(() => null),
+      ]);
       if (turno !== S.turno || S.obra !== obra) return;
+      if (l) { const x = l.exists() ? l.data() : {}; S.lim = { dia: diaDe(x.ts), obras: new Set(x.obras || []) }; }
+      if (c) { S.confUid = f.uid(); S.conf = c.exists() ? c.data() : { propuso: false, valoraciones: 0, nuevas: false }; }
       const x = d.exists() ? d.data() : {};
       S.mio = { encaja: new Set(x.encaja || []), sobra: new Set(x.sobra || []), nuevas: new Set(x.nuevas || []) };
     } catch (e) {
@@ -200,13 +225,34 @@
     S.sucio = false;
     try {
       if (!m.encaja.size && !m.sobra.size && !m.nuevas.size) await f.F.deleteDoc(refSug(f, obra));
-      else await f.F.setDoc(refSug(f, obra), {
-        obra, uid: f.uid(), encaja: [...m.encaja], sobra: [...m.sobra], nuevas: [...m.nuevas], actualizado: f.F.serverTimestamp(),
-      });
+      else {
+        const datos = { obra, uid: f.uid(), encaja: [...m.encaja], sobra: [...m.sobra], nuevas: [...m.nuevas], actualizado: f.F.serverTimestamp() };
+        const escribir = async () => {
+          const hoy = new Set(obrasDeHoy()); hoy.add(obra);
+          const b = f.F.writeBatch(f.db);
+          b.set(refSug(f, obra), datos);
+          b.set(refLim(f), { ts: f.F.serverTimestamp(), obras: [...hoy] });
+          await b.commit();
+          S.lim = { dia: hoyUTC(), obras: hoy };
+        };
+        try { await escribir(); }
+        catch (e) {
+          // Puede que el día del servidor no sea el de este dispositivo, o que se haya votado desde otro: se relee y
+          // se intenta una vez más.
+          const l = await f.F.getDoc(refLim(f)); const x = l.exists() ? l.data() : {};
+          S.lim = { dia: diaDe(x.ts), obras: new Set(x.obras || []) };
+          if (!puedeVotar(obra)) { S.limite = true; throw Object.assign(new Error("límite"), { limite: true }); }
+          await escribir();
+        }
+      }
       if (S.obra === obra) S.estado = "Guardado. ¡Gracias!";
     } catch (e) {
       console.warn("[etiquetas]", e);
-      if (S.obra === obra) { S.sucio = true; S.estado = "No se ha podido guardar. Comprueba tu conexión y vuelve a tocar."; }
+      if (S.obra === obra) {
+        S.sucio = !e.limite;
+        S.estado = e.limite ? `Has votado ${MAX_DIA} obras hoy, el máximo diario. Mañana podrás seguir.` : "No se ha podido guardar. Comprueba tu conexión y vuelve a tocar.";
+        if (e.limite) { pintarHoja(); return; }
+      }
       else X.toast("No se ha podido guardar tu último voto.");
     }
     const el = document.getElementById("ev-estado"); if (el) el.textContent = S.estado;
@@ -264,6 +310,8 @@
       const k = `${tipo}:${nombre}`;
       if ([...S.mio.nuevas].some((x) => nk(x) === nk(k))) { X.toast("Ya la habías sugerido."); return; }
       if (S.mio.nuevas.size >= MAX_NUEVAS) { X.toast(`Puedes sugerir hasta ${MAX_NUEVAS} etiquetas por obra.`); return; }
+      if (!enCatalogo(tipo, nombre) && !puedeNuevas()) { X.toast(`«${nombre}» no está en la lista. ${textoPermiso(tipo).split(". ").slice(1).join(". ")}`, 6000); campo.focus(); return; }
+      if (!puedeVotar(S.obra)) { X.toast(`Has votado ${MAX_DIA} obras hoy, el máximo diario.`); return; }
       S.mio.nuevas.add(k);
       X.toast(enCatalogo(tipo, nombre) ? `Sugerida: «${nombre}»` : `Sugerida: «${nombre}» (${NUEVA[tipo]}: la revisará el equipo)`, 3000);
       cambiado();
