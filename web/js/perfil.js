@@ -6,7 +6,8 @@
 (function () {
   "use strict";
   let X = null;                       // contexto que pasa app.js
-  const P = { uid: null, vals: null, sugs: null, error: "", orden: "nota", todas: false, todasSug: false, cargando: null };
+  const P = { uid: null, vals: null, sugs: null, error: "", orden: "nota", todas: false, todasSug: false, cargando: null, leido: 0 };
+  const RELEER = 10 * 60000;   // capacidad: abrir otra vez el panel o «Mi cuenta» en 10 minutos no vuelve a leer Firebase
   const $ = (s) => document.querySelector(s);
 
   // ---------- Datos ----------
@@ -20,7 +21,9 @@
   function cargar() {
     if (!sesion()) { P.uid = null; P.vals = []; P.sugs = []; return Promise.resolve(); }
     const f = X.cuenta().fb, uid = f.uid();
-    if (P.uid !== uid) { P.uid = uid; P.vals = null; P.sugs = null; }
+    if (P.uid !== uid) { P.uid = uid; P.vals = null; P.sugs = null; P.leido = 0; }
+    if (P.vals && P.sugs && Date.now() - P.leido < RELEER) return Promise.resolve();
+    if (P.cargando && P.cargando.uid === uid) return P.cargando;
     const col = (n) => f.F.getDocs(f.F.query(f.F.collection(f.db, "entornos", f.entorno, n), f.F.where("uid", "==", uid)));
     P.cargando = Promise.all([
       X.VALORAR ? col("valoraciones") : Promise.resolve({ docs: [] }),
@@ -31,8 +34,11 @@
       P.vals = v.docs.map((d) => d.data()).filter((d) => d.puntos > 0 && X.E.porId.has(d.obra))
         .map((d) => ({ obra: d.obra, puntos: d.puntos | 0, fecha: fechaDe(d.actualizado) }));
       P.vals.forEach((d) => X.E.misValores.set(d.obra, d.puntos));
+      if (X.VALORAR) X.E.valTodas = Date.now();
+      P.leido = Date.now();
       P.sugs = s.docs.map((d) => d.data()).filter((d) => X.E.porId.has(d.obra));
-    }).catch((e) => { console.warn("[perfil]", e); P.error = "No hemos podido cargar tus datos. Comprueba tu conexión."; if (!P.vals) P.vals = []; if (!P.sugs) P.sugs = []; });
+    }).finally(() => { P.cargando = null; }).catch((e) => { console.warn("[perfil]", e); P.error = "No hemos podido cargar tus datos. Comprueba tu conexión."; if (!P.vals) P.vals = []; if (!P.sugs) P.sugs = []; });
+    P.cargando.uid = uid;
     return P.cargando;
   }
   const media = () => (P.vals && P.vals.length ? P.vals.reduce((s, v) => s + v.puntos, 0) / P.vals.length / 2 : 0);
