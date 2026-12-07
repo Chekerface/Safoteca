@@ -142,6 +142,8 @@ export async function crear(cfg, g) {
       // y sus valoraciones con liras
       const val = await F.getDocs(F.query(F.collection(db, "entornos", entorno, "valoraciones"), F.where("uid", "==", u.uid)));
       await Promise.all(val.docs.map((d) => F.deleteDoc(d.ref)));
+      // y su contador de votos del día y su permiso para sugerir etiquetas nuevas (si existen)
+      await Promise.all(["limites", "confianza"].map((c) => F.deleteDoc(F.doc(db, "entornos", entorno, c, u.uid)).catch(() => {})));
       try { await A.deleteUser(u); }
       catch (e) {
         if (e && e.code === "auth/requires-recent-login") {
