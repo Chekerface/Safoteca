@@ -71,6 +71,8 @@ jobs:
       - name: Recuentos de votos de temáticas y avisos de PRE (uat/data/votos.json)
         env:
           FIREBASE_VOTOS: ${{ secrets.FIREBASE_VOTOS_PRE }}
+          # Clave para pedir al Apps Script de «Proponer» la lista de quién ha propuesto (permiso para etiquetas nuevas)
+          PROPONENTES_CLAVE: ${{ secrets.PROPONENTES_CLAVE }}
         run: |
           if [ -z "$FIREBASE_VOTOS" ] || [ ! -d web/uat ]; then echo "Sin el secreto FIREBASE_VOTOS_PRE (o sin PRE): no hay recuentos de votos"; exit 0; fi
           python3 -m pip install --quiet --break-system-packages firebase-admin || { echo "::warning::No se ha podido instalar firebase-admin: sin recuentos esta vez"; exit 0; }
