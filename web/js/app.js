@@ -128,6 +128,11 @@
       <span class="val-media__n">${x.n} valoraciones · <u>Valorar</u></span></button>`;
   }
   E.misValores = new Map();   // id de obra → puntos (1–10) de esta persona; 0 = sin valorar
+  // Capacidad: lo leído se reutiliza durante RELEER ms en lugar de leer Firebase en cada ficha. E.valLeido: id → hora
+  // de la última lectura de esa obra; E.valTodas: hora en que «Mi cuenta» leyó TODAS tus valoraciones (las que no
+  // estén, son 0).
+  const RELEER = 10 * 60000;
+  E.valLeido = new Map(); E.valTodas = 0;
   const textoValor = (p) => (p ? `${decimal(p / 2)} ${p === 2 ? "lira" : "liras"}` : "Sin valorar");
   function cuerpoValorar(id) {
     const conCuenta = conSesion() && cuenta.fb;
@@ -150,14 +155,21 @@
     b.innerHTML = cuerpoValorar(id);
     if (foco) { const c = $("#val-control"); if (c) c.focus({ preventScroll: true }); }
   }
-  // Se vuelve a leer cada vez que se abre la ficha (puede haber cambiado en otro dispositivo).
+  // Se vuelve a leer al abrir la ficha (puede haber cambiado en otro dispositivo), salvo que se haya leído hace menos
+  // de 10 minutos.
   async function leerMiValor(id) {
     if (!(conSesion() && cuenta.fb)) return;
+    const ahora = Date.now();
+    if (ahora - (E.valLeido.get(id) || 0) < RELEER || ahora - E.valTodas < RELEER) {
+      if (!E.misValores.has(id)) E.misValores.set(id, 0);
+      repintarValorar(); return;
+    }
     const f = cuenta.fb, turno = (leerMiValor.turno = (leerMiValor.turno || 0) + 1);
     try {
       const d = await f.F.getDoc(f.F.doc(f.db, "entornos", f.entorno, "valoraciones", `${id}_${f.uid()}`));
       if (turno !== leerMiValor.turno || valorando.t) return;
       E.misValores.set(id, d.exists() ? d.data().puntos | 0 : 0);
+      E.valLeido.set(id, Date.now());
     } catch (e) { console.warn("[valorar]", e); if (!E.misValores.has(id)) E.misValores.set(id, 0); }
     repintarValorar();
   }
@@ -165,7 +177,7 @@
   function valorar(id, puntos) {
     if (!(conSesion() && cuenta.fb)) { toast("Entra con tu cuenta de Google para valorar."); return; }
     if (!E.misValores.has(id)) return;
-    E.misValores.set(id, puntos); repintarValorar();
+    E.misValores.set(id, puntos); E.valLeido.set(id, Date.now()); repintarValorar();
     document.dispatchEvent(new CustomEvent("safoteca:valor", { detail: { id, puntos } }));
     clearTimeout(valorando.t);
     valorando.t = setTimeout(async () => {
@@ -1061,7 +1073,7 @@
     if (window.SafotecaPerfil) window.SafotecaPerfil.cuentaCambiada(ctxPerfil());
     if (VALORAR) {
       const uid = conSesion() && cuenta.fb ? cuenta.fb.uid() : null;
-      if (uid !== E.valorUid) { E.valorUid = uid; E.misValores.clear(); const b = $("#bloque-valorar"); if (b && uid) leerMiValor(Number(b.dataset.obra)); }
+      if (uid !== E.valorUid) { E.valorUid = uid; E.misValores.clear(); E.valLeido.clear(); E.valTodas = 0; const b = $("#bloque-valorar"); if (b && uid) leerMiValor(Number(b.dataset.obra)); }
       repintarValorar();
     }
   };

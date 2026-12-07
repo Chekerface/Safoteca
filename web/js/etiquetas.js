@@ -319,10 +319,48 @@
       pintarTodo();
     };
     R.errVal = ""; R.errEt = "";
-    R.unsub.push(f.F.onSnapshot(col("sugerencias"), (s) => { R.docs = s.docs.map((d) => d.data()); R.listo.sug = true; pintarTodo(); }, fallo("sugerencias")));
+    const completo = R.recargar; R.recargar = false;
+    const sigue = (nombre, cb) => seguir(f, nombre, cb, completo, fallo(nombre))
+      .then((u) => { if (R.uid === f.uid() && location.hash.startsWith("#/revision")) R.unsub.push(u); else u(); }).catch(fallo(nombre));
+    sigue("sugerencias", (docs) => { R.docs = docs; R.listo.sug = true; pintarTodo(); });
     R.unsub.push(f.F.onSnapshot(col("revision"), (s) => { R.rev = new Map(s.docs.map((d) => [Number(d.id), d.data()])); R.listo.rev = true; pintarTodo(); }, fallo("revision")));
-    R.unsub.push(f.F.onSnapshot(col("valoraciones"), (s) => { R.val = s.docs.map((d) => d.data()); R.listo.val = true; R.errVal = ""; pintarTodo(); }, fallo("valoraciones")));
+    sigue("valoraciones", (docs) => { R.val = docs; R.listo.val = true; R.errVal = ""; pintarTodo(); });
   }
+  // Lectura incremental (capacidad): antes, abrir la Revisión leía TODAS las sugerencias y valoraciones cada vez (una
+  // lectura de Firebase por documento). Ahora se guarda una copia en este dispositivo y solo se escucha lo que ha
+  // cambiado desde la última vez (where actualizado > …). Una vez por semana, o con «Volver a leer todo», se lee
+  // todo otra vez: así se recogen también los documentos borrados (quitar votos, borrar cuenta) que no se ven cambiar.
+  const SEMANA = 7 * 864e5;
+  const msDe = (t) => (!t ? 0 : t.toMillis ? t.toMillis() : t.seconds ? t.seconds * 1000 : typeof t === "string" && !isNaN(Date.parse(t)) ? Date.parse(t) : 0);
+  const limpio = (v) => { const o = { ...v, _t: msDe(v.actualizado) }; delete o.actualizado; return o; };
+  async function seguir(f, nombre, alCambiar, completo, alFallar) {
+    const clave = `revision.${f.entorno}.${f.uid()}.${nombre}`;
+    let c = completo ? null : X.guardar.leer(clave, null);
+    const col = f.F.collection(f.db, "entornos", f.entorno, nombre);
+    if (!c || !c.docs || Date.now() - (c.lleno || 0) > SEMANA) {
+      const s = await f.F.getDocs(col);
+      c = { lleno: Date.now(), docs: {} };
+      s.docs.forEach((d) => { c.docs[d.id] = limpio(d.data()); });
+    }
+    const guardarC = () => { try { X.guardar.escribir(clave, c); } catch { /* sin sitio: se leerá todo la próxima vez */ } };
+    guardarC();
+    alCambiar(Object.values(c.docs));
+    const ultimo = Object.values(c.docs).reduce((m, v) => Math.max(m, v._t || 0), 0);
+    const desde = f.F.Timestamp.fromMillis(Math.max(0, ultimo - 120000));   // 2 min de margen por los relojes
+    return f.F.onSnapshot(f.F.query(col, f.F.where("actualizado", ">", desde)), (s) => {
+      s.docChanges().forEach((ch) => {
+        if (ch.type === "removed") delete c.docs[ch.doc.id];
+        else c.docs[ch.doc.id] = limpio(ch.doc.data());
+      });
+      guardarC();
+      alCambiar(Object.values(c.docs));
+    }, alFallar);
+  }
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-rev-recargar]")) return;
+    const f = fb(); if (!f) return;
+    R.recargar = true; R.listo = {}; escuchar(f); pintarTodo();
+  });
   // Al salir de #/revision se deja de escuchar (no gasta lecturas de Firebase).
   window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#/revision")) parar(); });
 
@@ -338,6 +376,7 @@
     R.vista.innerHTML = `<div class="revision">
       <h1 class="revision__titulo">Revisión</h1>
       <div class="rev-pestanas chips" role="tablist" aria-label="Qué revisar">${tab("etiquetas", "Temáticas y avisos")}${tab("valoraciones", "Valoraciones")}</div>
+      <p class="resumen rev-recargar">Se actualiza solo con lo nuevo. <button class="enlace-suave boton-texto" type="button" data-rev-recargar>Volver a leer todo</button> (gasta más lecturas; hazlo si algo no cuadra).</p>
       <p class="resumen">Entorno ${esc(f ? f.entorno.toUpperCase() : "")} · se actualiza solo, al momento. En las fichas, los recuentos cambian cada noche.</p>
       <div id="rev-panel" role="tabpanel" aria-labelledby="rev-tab-${R.pestana}">${!listo ? '<p class="cargando">Cargando…</p>'
         : R.pestana === "valoraciones" ? cuerpoValoraciones() : cuerpoEtiquetas()}</div></div>`;
