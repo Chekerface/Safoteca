@@ -128,9 +128,9 @@
     if (foco) { const b = cuerpo.querySelector(`[data-ev="${foco.ev}"][data-k="${CSS.escape(foco.k)}"]`); if (b) b.focus(); }
   }
 
+  // Solo se enseña a quien todavía no tiene permiso (le falta proponer una obra, valorar 5 o las dos cosas).
   function textoPermiso(tipo) {
-    const c = S.conf || {}, v = Math.min(c.valoraciones || 0, VALORAR_PARA_NUEVAS);
-    return `Puedes elegir ${tipo === "t" ? "temáticas" : "avisos"} de la lista. Para sugerir ${tipo === "t" ? "una que no esté" : "uno que no esté"}, propón una obra (${c.propuso ? "hecho ✓" : "todavía no"}) y valora ${VALORAR_PARA_NUEVAS} (llevas ${v}). Se actualiza cada noche.`;
+    return `Para sugerir ${tipo === "t" ? "una temática que no esté" : "un aviso que no esté"} en la lista, propón una obra y valora ${VALORAR_PARA_NUEVAS}.`;
   }
   function bloque(tipo, nombres, V, listo) {
     const dis = listo && puedeVotar(S.obra) ? "" : "disabled";
@@ -310,7 +310,7 @@
       const k = `${tipo}:${nombre}`;
       if ([...S.mio.nuevas].some((x) => nk(x) === nk(k))) { X.toast("Ya la habías sugerido."); return; }
       if (S.mio.nuevas.size >= MAX_NUEVAS) { X.toast(`Puedes sugerir hasta ${MAX_NUEVAS} etiquetas por obra.`); return; }
-      if (!enCatalogo(tipo, nombre) && !puedeNuevas()) { X.toast(`«${nombre}» no está en la lista. ${textoPermiso(tipo).split(". ").slice(1).join(". ")}`, 6000); campo.focus(); return; }
+      if (!enCatalogo(tipo, nombre) && !puedeNuevas()) { X.toast(`«${nombre}» no está en la lista. ${textoPermiso(tipo)}`, 6000); campo.focus(); return; }
       if (!puedeVotar(S.obra)) { X.toast(`Has votado ${MAX_DIA} obras hoy, el máximo diario.`); return; }
       S.mio.nuevas.add(k);
       X.toast(enCatalogo(tipo, nombre) ? `Sugerida: «${nombre}»` : `Sugerida: «${nombre}» (${NUEVA[tipo]}: la revisará el equipo)`, 3000);
