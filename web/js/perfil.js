@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   let X = null;                       // contexto que pasa app.js
-  const P = { uid: null, vals: null, sugs: null, error: "", orden: "nota", todas: false, todasSug: false, cargando: null, leido: 0 };
+  const P = { conf: null, hoy: 0, uid: null, vals: null, sugs: null, error: "", orden: "nota", todas: false, todasSug: false, cargando: null, leido: 0 };
   const RELEER = 10 * 60000;   // capacidad: abrir otra vez el panel o «Mi cuenta» en 10 minutos no vuelve a leer Firebase
   const $ = (s) => document.querySelector(s);
 
@@ -25,11 +25,17 @@
     if (P.vals && P.sugs && Date.now() - P.leido < RELEER) return Promise.resolve();
     if (P.cargando && P.cargando.uid === uid) return P.cargando;
     const col = (n) => f.F.getDocs(f.F.query(f.F.collection(f.db, "entornos", f.entorno, n), f.F.where("uid", "==", uid)));
+    const doc = (n) => f.F.getDoc(f.F.doc(f.db, "entornos", f.entorno, n, uid)).catch(() => null);
     P.cargando = Promise.all([
       X.VALORAR ? col("valoraciones") : Promise.resolve({ docs: [] }),
       X.CFG.votarEtiquetas ? col("sugerencias") : Promise.resolve({ docs: [] }),
-    ]).then(([v, s]) => {
+      X.CFG.votarEtiquetas ? doc("confianza") : null,
+      X.CFG.votarEtiquetas ? doc("limites") : null,
+    ]).then(([v, s, c, l]) => {
       if (P.uid !== uid) return;
+      P.conf = c && c.exists() ? c.data() : { propuso: false, valoraciones: 0, nuevas: false };
+      const lim = l && l.exists() ? l.data() : null, dia = lim && fechaDe(lim.ts);
+      P.hoy = dia && dia.toISOString().slice(0, 10) === new Date().toISOString().slice(0, 10) ? (lim.obras || []).length : 0;
       P.error = "";
       P.vals = v.docs.map((d) => d.data()).filter((d) => d.puntos > 0 && X.E.porId.has(d.obra))
         .map((d) => ({ obra: d.obra, puntos: d.puntos | 0, fecha: fechaDe(d.actualizado) }));
@@ -153,6 +159,33 @@
     return `<section class="pf-sec" aria-labelledby="pf-t-pt"><h2 id="pf-t-pt">Para ti</h2>${cuerpo}</section>`;
   }
 
+  // ---------- «Tu participación»: qué falta para sugerir temáticas y avisos que no están en la lista ----------
+  // Permiso (confianza/{uid}.nuevas, cada noche): haber enviado una obra con «Proponer» y haber valorado 5. Con
+  // permiso solo queda la línea «Colaboradora»; sin él, los dos pasos con lo que falta y un enlace para hacerlo.
+  const PARA_NUEVAS = 5, MAX_DIA = 30;
+  function seccionParticipacion() {
+    if (!X.CFG.votarEtiquetas || !P.conf || !P.vals) return "";
+    const hoy = P.hoy ? `<p class="resumen pp-hoy">Hoy has votado temáticas o avisos en ${P.hoy} de ${MAX_DIA} obras.</p>` : "";
+    if (P.conf.nuevas) {
+      return `<section class="pf-sec pp" aria-labelledby="pf-t-pp"><h2 id="pf-t-pp" class="solo-lectores">Tu participación</h2>
+        <p class="pp-insignia"><span aria-hidden="true">✦</span> <b>Colaboradora</b> · ya puedes sugerir temáticas y avisos que no están en la lista</p>${hoy}</section>`;
+    }
+    const CHK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+    const nVal = Math.max(P.vals.length, P.conf.valoraciones || 0), valOk = nVal >= PARA_NUEVAS, propOk = !!P.conf.propuso;
+    const paso = (hecho, titulo, detalle, n, de, href, enlace) => `<li class="pp-item ${hecho ? "pp-item--hecho" : ""}">
+        <span class="pp-check">${hecho ? CHK : ""}<span class="solo-lectores">${hecho ? "Hecho" : "Pendiente"}</span></span>
+        <div class="pp-texto"><b>${titulo}</b><span>${detalle}</span>
+          ${de ? `<span class="pp-barra" aria-hidden="true"><span style="width:${Math.min(100, Math.round(n / de * 100))}%"></span></span>` : ""}</div>
+        ${!hecho && href ? `<a class="enlace-suave pp-ir" href="${href}">${enlace}</a>` : ""}</li>`;
+    return `<section class="pf-sec pp" aria-labelledby="pf-t-pp"><h2 id="pf-t-pp">Tu participación</h2>
+      <p class="resumen" style="margin-bottom:.6rem">Para sugerir temáticas y avisos que no están en la lista:</p>
+      <ul class="pp-lista">
+        ${paso(propOk, "Propón una obra", propOk ? "Hecho" : "Una serie o película que falte en La Safoteca", 0, 0, X.CFG.proponer ? "#/proponer" : "", "Proponer ›")}
+        ${paso(valOk, `Valora ${PARA_NUEVAS} obras`, valOk ? `${nVal} valoradas` : `Llevas ${nVal} de ${PARA_NUEVAS}`, Math.min(nVal, PARA_NUEVAS), PARA_NUEVAS, "#/catalogo", "Ir al catálogo ›")}
+      </ul>
+      <p class="resumen pp-hoy">${propOk && valOk ? "¡Listo! El permiso llega con el recuento de esta noche." : "Se actualiza cada noche."}${P.hoy ? ` Hoy has votado temáticas o avisos en ${P.hoy} de ${MAX_DIA} obras.` : ""}</p></section>`;
+  }
+
   // ---------- Página «Mi cuenta» (#/perfil) ----------
   let vistaEl = null;
   const norm = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
@@ -183,6 +216,7 @@
         <button class="boton" type="button" data-accion="cuenta-entrar">${X.esc(X.textoEntrar())}</button></div>` : "";
     }
     if (P.error) html += `<p class="nota">${X.esc(P.error)}</p>`;
+    if (conCuenta) html += seccionParticipacion();
     html += seccionParaTi();
     // Listas
     html += `<section class="pf-sec" aria-labelledby="pf-t-lis"><h2 id="pf-t-lis">Mis listas</h2><div class="pf-chips">
