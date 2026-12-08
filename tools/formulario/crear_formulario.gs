@@ -63,6 +63,7 @@ var DATOS = {
     "Afroamericanos",
     "Ajedrez",
     "Alcoholismo",
+    "Ambición",
     "Amigas de la infancia",
     "Amistad",
     "Amor",
@@ -137,7 +138,7 @@ var DATOS = {
   },
   {
    "titulo": "Temática (parte 2 de 4)",
-   "rango": "de «De época» a «Irlanda del Norte»",
+   "rango": "de «De época» a «Irlanda»",
    "opciones": [
     "De época",
     "Delincuencia",
@@ -150,6 +151,7 @@ var DATOS = {
     "Diferencia de edad",
     "Diferencias de clase social",
     "Dilema moral",
+    "Dinero",
     "Discriminación",
     "Distopía",
     "Divorcio",
@@ -198,6 +200,7 @@ var DATOS = {
     "Hacker",
     "Halloween",
     "Heartwarming",
+    "Hermanas",
     "Heterosexual",
     "Hombres lobo",
     "Homofobia",
@@ -217,17 +220,18 @@ var DATOS = {
     "Intercambio de parejas",
     "Internet",
     "IRA",
-    "Irlanda",
-    "Irlanda del Norte"
+    "Irlanda"
    ]
   },
   {
    "titulo": "Temática (parte 3 de 4)",
-   "rango": "de «Juvenil» a «Romance de instituto»",
+   "rango": "de «Irlanda del Norte» a «Road Movie»",
    "opciones": [
+    "Irlanda del Norte",
     "Juvenil",
     "Juventud",
     "League of Legends",
+    "Lealtad",
     "Lesbiana",
     "Lesbianismo",
     "Lesbofobia",
@@ -271,6 +275,7 @@ var DATOS = {
     "Pareja sana",
     "Parodia",
     "Piratas",
+    "Poder",
     "Poliamor",
     "Policía",
     "Política",
@@ -302,15 +307,15 @@ var DATOS = {
     "Represión",
     "Riqueza",
     "Rivalidad familiar",
-    "Road Movie",
-    "Robots",
-    "Romance de instituto"
+    "Road Movie"
    ]
   },
   {
    "titulo": "Temática (parte 4 de 4)",
-   "rango": "de «Romance en el trabajo» a «Épica»",
+   "rango": "de «Robots» a «Épica»",
    "opciones": [
+    "Robots",
+    "Romance de instituto",
     "Romance en el trabajo",
     "Romcom",
     "Roommates",
@@ -361,6 +366,7 @@ var DATOS = {
     "Thriller psicológico",
     "TLP",
     "Tragedia",
+    "Traición",
     "Trans",
     "Transfobia",
     "Trastornos mentales",
@@ -396,6 +402,7 @@ var DATOS = {
    "titulo": "Aviso",
    "rango": "",
    "opciones": [
+    "Abuela lgbtfóbica",
     "Abuso",
     "Abuso sexual",
     "Abuso sexual implícito",
@@ -447,6 +454,7 @@ var DATOS = {
     "Engaños y Mentiras",
     "Erotismo",
     "Exotismo",
+    "Final abierto",
     "Genocidio",
     "Gordofobia",
     "Gore",
@@ -487,10 +495,12 @@ var DATOS = {
     "Suicidio",
     "Síndrome de la lesbiana muerta",
     "TCA",
+    "Terapias de conversión",
     "Tiroteo",
     "Tiroteo escolar",
     "Tortura",
     "Transfobia",
+    "Trauma infantil",
     "Violación",
     "Violencia",
     "Violencia de género",
