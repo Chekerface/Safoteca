@@ -768,6 +768,23 @@
       return `<span class="enlace-item">${enlace}<a class="reportar" href="${esc(urlReporte(x))}" target="_blank" rel="noopener noreferrer" title="Avisar de que este enlace no funciona" aria-label="Avisar de que el enlace de ${esc(x.n)} no funciona">${ICONO.bandera}</a></span>`;
     }).join("");
     const hayFuera = (o.plataformas || []).some((x) => !delPais(x));
+    // «Dónde verla» arriba (bajo los datos), para que quien llega pensando que esto es una plataforma de streaming
+    // vea enseguida que La Safoteca no emite nada: lleva a la plataforma oficial. Sin enlace, se dice y se pide ayuda.
+    const nPlat = (o.plataformas || o.donde_ver || []).filter((x) => seguro(x.u || x)).length;
+    const nombre1 = nPlat === 1 ? ((o.plataformas && o.plataformas[0] && o.plataformas[0].n) || "la plataforma") : "";
+    const avisanos = rep && rep.url && rep.campos ? (() => {
+      const q = new URLSearchParams({ usp: "pp_url" }); q.set(rep.campos.id, String(o.id)); q.set(rep.campos.obra, o.titulo);
+      return `${rep.url}?${q}`;
+    })() : CFG.contacto || "";
+    const dondeVer = lugares
+      ? `<section class="dondever" aria-labelledby="dv-t"><h2 class="dondever__titulo" id="dv-t">Dónde verla</h2>
+          <div class="enlaces">${lugares}</div>
+          <p class="dondever__nota">${nPlat === 1 && nombre1 !== "Otras" ? `Se abre ${esc(nombre1)}.` : "Se abre la web de la plataforma."} La Safoteca no emite series ni películas: solo te dice dónde están.</p>
+          ${hayFuera ? '<p class="dondever__nota">Los enlaces marcados con otro país pueden no estar disponibles en España.</p>' : ""}
+          ${rep && rep.url ? '<p class="dondever__nota">¿Un enlace no funciona? Toca la bandera junto a él para avisarnos.</p>' : ""}</section>`
+      : `<section class="dondever dondever--vacio" aria-labelledby="dv-t"><h2 class="dondever__titulo" id="dv-t">Dónde verla</h2>
+          <p>Todavía no sabemos dónde verla legalmente en España.</p>
+          ${avisanos ? `<a class="enlace-suave dondever__avisa" href="${esc(avisanos)}" target="_blank" rel="noopener noreferrer">¿La has visto en alguna plataforma? Avísanos ›</a>` : ""}</section>`;
     const letterboxd = o.letterboxd && seguro(o.letterboxd)
       ? `<a class="boton boton--claro" href="${esc(o.letterboxd)}" target="_blank" rel="noopener noreferrer">Ver en Letterboxd ${ICONO.fuera}</a>` : "";
     const info = o.info.filter(seguro).map((u) => `<a class="chip" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(host(u))}</a>`).join("");
@@ -832,6 +849,7 @@
               <span>${TIPO[o.tipo] || ""}${o.anio ? " " + anios(o) : ""}</span>
               ${o.edad != null ? `<span class="edad" title="Edad recomendada">${esc(textoEdad(o))}</span>` : ""}
             </div>
+            ${dondeVer}
             ${VALORAR ? bloqueMedia(o.id) : ""}
             <p class="ficha__listas"><button class="boton boton--claro" type="button" data-la="abrir-obra" data-obra="${o.id}">${listasDe(o.id).length ? "En " + (listasDe(o.id).length === 1 ? "1 lista" : listasDe(o.id).length + " listas") + " · cambiar" : "Añadir a una lista"}</button></p>
             ${explica}
@@ -839,7 +857,6 @@
           ${avisos}
           ${o.sinopsis ? `<section class="bloque"><h2>Sinopsis</h2><p class="sinopsis plegada" id="sinopsis">${esc(o.sinopsis)}</p>
             <p class="mas-menos" hidden><button class="enlace-suave boton-texto" type="button" data-accion="sinopsis" aria-expanded="false" aria-controls="sinopsis">Leer más</button></p></section>` : ""}
-          ${lugares ? `<section class="bloque"><h2>Dónde ver</h2><div class="enlaces">${lugares}</div>${hayFuera ? '<p class="resumen" style="margin-top:.5rem">Los enlaces marcados con otro país pueden no estar disponibles en España.</p>' : ""}${rep && rep.url ? '<p class="resumen" style="margin-top:.5rem">¿Un enlace no funciona? Toca la bandera junto a él para avisarnos.</p>' : ""}</section>` : ""}
           ${VALORAR ? `<section class="bloque val-tuya" id="bloque-valorar" data-obra="${o.id}" aria-labelledby="t-val">${cuerpoValorar(o.id)}</section>` : ""}
           ${o.generos.length || o.tematicas.length || o.actrices.length || o.directores.length || VOTAR ? `<section class="bloque"><h2>Explorar</h2>
             ${o.generos.length ? `<h3>Géneros</h3><div class="chips">${chipLista("gen", o.generos)}</div>` : ""}
@@ -1116,6 +1133,28 @@
 
   // ---------- Hoja de filtros y avisos a evitar ----------
   const hoja = () => $("#hoja");
+  // Bienvenida (solo la primera visita en este dispositivo): qué es La Safoteca y qué no es (no emite series ni
+  // películas; lleva a las plataformas oficiales). Quien ya usaba la web (favoritos, listas o el aviso cerrado) no
+  // la ve.
+  function bienvenida() {
+    if (guardar.leer("bienvenida", false)) return;
+    if (E.introVista || E.favs.size || E.listas.length) { guardar.escribir("bienvenida", true); return; }
+    const h = hoja(); if (h.open) return;
+    const n = E.obras.length >= 20 ? `Más de ${Math.floor(E.obras.length / 10) * 10} obras` : "Series y películas";
+    h.dataset.modo = "bienvenida";
+    h.innerHTML = `<div class="hoja__cuerpo bienvenida">
+        <picture class="bienvenida__logo"><source srcset="marca/logo-vertical-oscuro.svg" media="(prefers-color-scheme: dark)"><img src="marca/logo-vertical.svg" alt="La Safoteca"></picture>
+        <h2 id="hoja-titulo">Te damos la bienvenida</h2>
+        <p class="bienvenida__lead">Somos un <b>archivo</b> de series y películas con representación lésbica y bisexual. <b>Aquí no se ven:</b> te decimos dónde verlas, siempre en plataformas oficiales.</p>
+        <ul class="bienvenida__pasos">
+          <li><span aria-hidden="true">🔎</span><div><b>Busca y descubre</b><small>${n}, con nivel de representación y avisos de contenido.</small></div></li>
+          <li><span aria-hidden="true">📺</span><div><b>Te llevamos a la plataforma</b><small>Netflix, Prime Video, Filmin… En cada ficha, «Dónde verla» abre su web.</small></div></li>
+          <li><span aria-hidden="true">💜</span><div><b>Guarda y valora</b><small>Favoritos, listas${VALORAR ? " y valoraciones con liras" : ""}.</small></div></li>
+        </ul></div>
+      <div class="hoja__pie"><button class="boton bienvenida__ir" type="button" data-accion="cerrar-hoja">Empezar a explorar</button></div>`;
+    h.addEventListener("close", () => guardar.escribir("bienvenida", true), { once: true });
+    h.showModal();
+  }
 
   function gruposAvisos() {
     const g = new Map(); // clave -> { etiquetas: Map(nombre -> nº de obras), obras: Set(id) }
@@ -1688,6 +1727,7 @@
       E.nAct = contar("actrices"); E.nDir = contar("directores");
       E.cargado = true;
       pintar(false);
+      bienvenida();
       if (VALORAR) cargarVotos();   // medias de las tarjetas
       // quien ya entró con su cuenta en este dispositivo: se recupera la sesión sin frenar la primera pintura
       if (CUENTA && guardar.leer("cuenta", false)) setTimeout(() => cargarCuenta().catch(() => {}), 1200);
