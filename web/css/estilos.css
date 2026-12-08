@@ -821,3 +821,21 @@ textarea.prop-campo { resize: vertical; }
 .pp-hoy { margin-top: .8rem; font-size: .82rem; }
 .pp:has(> .pp-insignia) { padding: .7rem 1rem; }
 .pp:has(> .pp-insignia) .pp-hoy { margin-top: .3rem; }
+/* «Dónde verla» arriba en la ficha (no somos una plataforma de streaming) */
+.dondever { margin: .9rem 0 .2rem; padding: .85rem .9rem; border: 1.5px solid var(--lila); border-radius: 14px; background: var(--superficie); display: grid; gap: .5rem; }
+.dondever__titulo { font: 700 .8rem var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--violeta); margin: 0; }
+.dondever .enlaces .boton:first-child, .dondever .enlaces .enlace-item:first-child .boton { background: var(--violeta); color: #fff; border-color: var(--violeta); }
+.dondever__nota { font-size: .8125rem; color: var(--tinta-suave); line-height: 1.35; }
+.dondever--vacio p { font-size: .9375rem; }
+.dondever__avisa { color: var(--violeta); font-weight: 700; }
+/* Bienvenida (primera visita) */
+.bienvenida { gap: .9rem; }
+.bienvenida__logo img { display: block; height: 76px; width: auto; margin: 0 auto .2rem; }
+.bienvenida h2 { text-align: center; font: 700 1.4rem/1.2 var(--serif); }
+.bienvenida__lead { font-size: 1rem; line-height: 1.45; }
+.bienvenida__pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.bienvenida__pasos li { display: flex; gap: .75rem; align-items: flex-start; }
+.bienvenida__pasos li > span { font-size: 1.35rem; line-height: 1; }
+.bienvenida__pasos b { display: block; }
+.bienvenida__pasos small { color: var(--tinta-suave); font-size: .875rem; }
+.bienvenida__ir { width: 100%; justify-content: center; }
