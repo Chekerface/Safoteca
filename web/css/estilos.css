@@ -830,7 +830,7 @@ textarea.prop-campo { resize: vertical; }
 .dondever__avisa { color: var(--violeta); font-weight: 700; }
 /* Bienvenida (primera visita) */
 .bienvenida { gap: .9rem; }
-.bienvenida__logo img { display: block; height: 76px; width: auto; margin: 0 auto .2rem; }
+.bienvenida__logo img { display: block; height: 4.5rem; width: auto; max-width: 100%; margin: 0 auto .2rem; } /* cabecera: 2,5rem; tope: el doble */
 .bienvenida h2 { text-align: center; font: 700 1.4rem/1.2 var(--serif); }
 .bienvenida__lead { font-size: 1rem; line-height: 1.45; }
 .bienvenida__pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
