@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generado": "2026-12-08T14:39:03+00:00",
+  "generado": "2026-12-08T16:29:05+00:00",
   "total": 362
  },
  "obras": [
@@ -23154,8 +23154,16 @@
    "directores": [
     "Evan Romansky"
    ],
-   "donde_ver": [],
-   "plataformas": [],
+   "donde_ver": [
+    "https://www.netflix.com/es/title/80213445"
+   ],
+   "plataformas": [
+    {
+     "n": "Netflix",
+     "p": "ES",
+     "u": "https://www.netflix.com/es/title/80213445"
+    }
+   ],
    "info": [
     "https://www.imdb.com/title/tt7423538/"
    ],
@@ -29485,7 +29493,7 @@
    "temporadas": null,
    "disponible_espana": true,
    "final_feliz": true,
-   "poster": null,
+   "poster": "529",
    "generos": [
     "Comedia"
    ],
@@ -29518,17 +29526,16 @@
     "Anthony Hemingway",
     "Crystle Roberson",
     "Ryan Murphy",
-    "Uta Briesewitz",
-    "director principal)"
+    "Uta Briesewitz"
    ],
    "donde_ver": [
-    "https://www.disneyplus.com/es-pe/browse/entity-65e808bd-2703-452d-bf62-d941d9d799fd"
+    "https://www.disneyplus.com/es-es/browse/entity-65e808bd-2703-452d-bf62-d941d9d799fd"
    ],
    "plataformas": [
     {
      "n": "Disney+",
-     "p": "PE",
-     "u": "https://www.disneyplus.com/es-pe/browse/entity-65e808bd-2703-452d-bf62-d941d9d799fd"
+     "p": "ES",
+     "u": "https://www.disneyplus.com/es-es/browse/entity-65e808bd-2703-452d-bf62-d941d9d799fd"
     }
    ],
    "info": [
