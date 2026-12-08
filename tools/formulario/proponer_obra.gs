@@ -9,7 +9,12 @@
  *
  * Instalación (una sola vez):
  *   - Se pega en la hoja de RESPUESTAS del formulario: Extensiones → Apps Script.
- *   - Propiedades del script (Configuración del proyecto): TMDB_TOKEN y CLIENT_ID.
+ *   - Propiedades del script (Configuración del proyecto): TMDB_TOKEN, CLIENT_ID y PROPONENTES_CLAVE.
+ *
+ * Quién ha propuesto (para dejar proponer temáticas y avisos nuevos en la web): al recibir una propuesta se apunta en
+ * la pestaña «Proponentes» una huella (SHA-256) del identificador de la cuenta de Google, nunca el correo. El recuento
+ * de cada noche (tools/contar_votos.py) pide esa lista con ?accion=proponentes&clave=PROPONENTES_CLAVE (la misma clave
+ * está en el secreto PROPONENTES_CLAVE de GitHub) y da permiso a quien además ha valorado 5 obras.
  *   - Implementar → Nueva implementación → Aplicación web · Ejecutar como: Yo · Acceso: Cualquier usuario.
  */
 const MAX_POR_DIA = 15;            // propuestas por cuenta y día (protección contra abusos)
@@ -22,6 +27,7 @@ function doGet(e) {
     if (p.accion === "buscar") return json(buscar(p.q || ""));
     if (p.accion === "enlace") return json(porEnlace(p.url || ""));
     if (p.accion === "detalle") return json(detalle(p.tipo, p.id));
+    if (p.accion === "proponentes") return json(proponentes(p.clave || ""));
     return json({ ok: true, servicio: "La Safoteca · proponer obra" });
   } catch (err) {
     return json({ error: String((err && err.message) || err) });
@@ -180,7 +186,8 @@ function doPost(e) {
   try {
     const cuerpo = JSON.parse((e && e.postData && e.postData.contents) || "{}");
     if (cuerpo.web) return json({ ok: true });                   // casilla trampa rellena: es un robot
-    const email = cuentaGoogle(cuerpo.credencial);
+    const cuenta = cuentaGoogle(cuerpo.credencial);
+    const email = cuenta && cuenta.email;
     if (!email) return json({ error: "No se ha podido comprobar tu cuenta de Google. Vuelve a entrar." });
     const d = cuerpo.datos || {};
     if (!limpio(d["Título original"]) || !limpio(d["Tipo"])) return json({ error: "Faltan el tipo o el título original." });
@@ -218,6 +225,7 @@ function doPost(e) {
     });
     hoja.appendRow(fila);
     props.setProperty(kCuenta, String(n + 1));
+    try { apuntarProponente(cuenta.sub); } catch (_) { /* no impide guardar la propuesta */ }
     return json({ ok: true });
   } catch (err) {
     return json({ error: "No se ha podido guardar: " + String((err && err.message) || err) });
@@ -236,7 +244,33 @@ function cuentaGoogle(credencial) {
   const emisor = t.iss === "accounts.google.com" || t.iss === "https://accounts.google.com";
   if (!emisor || t.aud !== cliente || String(t.email_verified) !== "true") return null;
   if (parseInt(t.exp, 10) * 1000 < Date.now()) return null;
-  return t.email;
+  return { email: t.email, sub: String(t.sub || "") };
+}
+
+/* ===================== Proponentes (huellas, sin correos) ===================== */
+function huella(texto) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, texto, Utilities.Charset.UTF_8)
+    .map(b => ("0" + ((b + 256) % 256).toString(16)).slice(-2)).join("");
+}
+function hojaProponentes() {
+  const libro = SpreadsheetApp.getActiveSpreadsheet();
+  let h = libro.getSheetByName("Proponentes");
+  if (!h) { h = libro.insertSheet("Proponentes"); h.appendRow(["huella"]); h.hideSheet(); }
+  return h;
+}
+function apuntarProponente(sub) {
+  if (!sub) return;
+  const h = hojaProponentes(), x = huella(sub);
+  const ya = h.getRange(1, 1, Math.max(1, h.getLastRow()), 1).getValues().some(f => f[0] === x);
+  if (!ya) h.appendRow([x]);
+}
+/* Lista de huellas para el recuento nocturno; solo con la clave. */
+function proponentes(clave) {
+  const buena = PropertiesService.getScriptProperties().getProperty("PROPONENTES_CLAVE");
+  if (!buena || clave !== buena) return { error: "No autorizado" };
+  const h = hojaProponentes();
+  const filas = h.getLastRow() > 1 ? h.getRange(2, 1, h.getLastRow() - 1, 1).getValues() : [];
+  return { huellas: filas.map(f => String(f[0])).filter(x => /^[0-9a-f]{64}$/.test(x)) };
 }
 
 /* La pestaña de respuestas: la que tiene las columnas «Tipo» y «Título original». */

@@ -3,7 +3,7 @@
 # PRE (/uat/) toma de la rama uat el diseño y las funciones, y de main los datos y los pósters.
 # Requiere activar una vez: Settings → Pages → Build and deployment → Source: GitHub Actions.
 # Además se publica sola cada noche para poner al día los recuentos de votos de temáticas y avisos
-# (de momento solo PRE: uat/data/votos.json, tools/contar_votos.py). Sin el secreto FIREBASE_VOTOS_PRE no hace nada.
+# (PRE: uat/data/votos.json con FIREBASE_VOTOS_PRE; PRO: data/votos.json con FIREBASE_VOTOS; tools/contar_votos.py).
 name: Publicar web
 
 on:
@@ -66,8 +66,7 @@ jobs:
           else
             echo "No hay rama uat: se publica solo la web normal"
           fi
-      # Solo PRE por ahora, con su propio proyecto de Firebase (lasafoteca-pre) y su clave FIREBASE_VOTOS_PRE.
-      # PRO no tiene votos todavía: este paso no toca su Firebase. Cuando los votos lleguen a PRO se añadirá aquí.
+      # PRE, con su propio proyecto de Firebase (lasafoteca-pre) y su clave FIREBASE_VOTOS_PRE.
       - name: Recuentos de votos de temáticas y avisos de PRE (uat/data/votos.json)
         env:
           FIREBASE_VOTOS: ${{ secrets.FIREBASE_VOTOS_PRE }}
@@ -78,6 +77,17 @@ jobs:
           python3 -m pip install --quiet --break-system-packages firebase-admin || { echo "::warning::No se ha podido instalar firebase-admin: sin recuentos esta vez"; exit 0; }
           # PRE cuenta con su propia versión del script (rama uat), para poder probar cambios antes de PRO
           python3 /tmp/uat/tools/contar_votos.py --entorno pre --web web/uat || echo "::warning::No se han podido contar los votos de PRE"
+      # PRO (desde diciembre de 2026): valoraciones con liras, votos de temáticas y avisos, límites y permisos.
+      # Proyecto de Firebase lasafoteca-e3680, clave FIREBASE_VOTOS. Escribe web/data/votos.json y, en Firestore,
+      # publico/obras, publico/catalogo y confianza/{uid}.
+      - name: Recuentos de votos y valoraciones de PRO (data/votos.json)
+        env:
+          FIREBASE_VOTOS: ${{ secrets.FIREBASE_VOTOS }}
+          PROPONENTES_CLAVE: ${{ secrets.PROPONENTES_CLAVE }}
+        run: |
+          if [ -z "$FIREBASE_VOTOS" ]; then echo "Sin el secreto FIREBASE_VOTOS: PRO sin recuentos"; exit 0; fi
+          python3 -m pip install --quiet --break-system-packages firebase-admin || { echo "::warning::No se ha podido instalar firebase-admin: sin recuentos de PRO esta vez"; exit 0; }
+          python3 tools/contar_votos.py --entorno pro --web web || echo "::warning::No se han podido contar los votos de PRO"
       - name: robots.txt, sitemap.xml y páginas por obra para buscadores (PRE no se indexa)
         run: |
           { echo "User-agent: *"; [ -d web/uat ] && echo "Disallow: /uat/"; echo ""; echo "Sitemap: https://www.lasafoteca.com/sitemap.xml"; } > web/robots.txt
