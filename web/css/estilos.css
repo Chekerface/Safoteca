@@ -824,8 +824,6 @@ textarea.prop-campo { resize: vertical; }
 /* «Dónde verla» arriba en la ficha (no somos una plataforma de streaming) */
 .dondever { margin: .9rem 0 .2rem; padding: .85rem .9rem; border: 1.5px solid var(--lila); border-radius: 14px; background: var(--superficie); display: grid; gap: .5rem; }
 .dondever__titulo { font: 700 .8rem var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--violeta); margin: 0; }
-.dondever .enlaces .boton:first-child, .dondever .enlaces .enlace-item:first-child .boton { background: var(--violeta); color: #fff; border-color: var(--violeta); }
-.dondever__nota { font-size: .8125rem; color: var(--tinta-suave); line-height: 1.35; }
 .dondever--vacio p { font-size: .9375rem; }
 .dondever__avisa { color: var(--violeta); font-weight: 700; }
 /* Bienvenida (primera visita) */
