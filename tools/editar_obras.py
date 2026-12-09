@@ -13,6 +13,11 @@ El Excel (ver ediciones/plantilla_editar_obras.xlsx en Safoteca-datos) tiene una
 «Añadir temática nueva» y «Añadir aviso nuevo» son el okay del equipo para una etiqueta que todavía no está en las
 listas aceptadas (data/mapeos/): se añade a la lista y a la obra (solo la primera letra en mayúscula).
 
+Columnas opcionales (las añade tools/enlaces_formulario.py):
+  - ¿Aplicar?: si existe, SOLO se aplican las filas con «Sí»; las demás se saltan (se dice cuántas).
+  - Enlace anterior: para «Sustituir enlace (dónde ver)»: se quita ese enlace y se pone el de «Valor nuevo».
+    Si la obra ya no tiene el anterior, solo se añade el nuevo.
+
 Todo o nada: si alguna fila tiene un error, no se cambia NADA y se explica qué arreglar. Con --simular solo informa.
 Antes de guardar se hace una copia de la base de datos en Safoteca-datos/copias/.
 
@@ -27,6 +32,7 @@ import openpyxl
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rutas import DB_DEFECTO, COPIAS, RAIZ  # noqa: E402
 from limpiar_enlaces import limpiar  # noqa: E402
+from comprobar_enlaces import PIRATAS  # noqa: E402
 from importar_plantilla import leer_aceptadas, guardar_aceptadas  # noqa: E402
 
 
@@ -53,6 +59,7 @@ QUE = {
     "Añadir enlace (dónde ver)": ("enlace+", "donde_ver"),
     "Quitar enlace (dónde ver)": ("enlace-", "donde_ver"),
     "Cambiar enlace (dónde ver)": ("enlace=", "donde_ver"),
+    "Sustituir enlace (dónde ver)": ("enlace~", "donde_ver"),   # el de «Enlace anterior» por el de «Valor nuevo»
     "Añadir enlace (más información)": ("enlace+", "info"),
     "Quitar enlace (más información)": ("enlace-", "info"),
     "Añadir género": ("etiqueta+", "genero"),
@@ -130,8 +137,13 @@ def url(v):
     v = str(v or "").strip()
     if not re.match(r"https?://\S+$", v):
         raise Error(f"«{v}» no es un enlace (tiene que empezar por https://)")
+    if any(p in (re.sub(r"^https?://", "", v).split("/")[0].lower()) for p in PIRATAS):
+        raise Error(f"«{v}» es una web pirata: en La Safoteca solo enlazamos plataformas legales")
     v = re.sub(r"^http://", "https://", limpiar(v))
     return re.sub(r"^https://(filmin\.es|netflix\.com|movistarplus\.es|primevideo\.com|atresplayer\.com|rtve\.es)/", r"https://www.\1/", v)
+
+
+SALTADAS, LEIDAS = [], []   # filas sin «Sí» en «¿Aplicar?» (si la columna existe) y filas leídas
 
 
 def leer(ruta):
@@ -151,12 +163,17 @@ def leer(ruta):
     def g(r, nombre):
         i = col.get(nombre)
         return r[i] if i is not None and i < len(r) else None
+    con_aplicar = "aplicar" in col
     for n, r in enumerate(filas[cab + 1:], start=cab + 2):
         if not r or not any(c not in (None, "") for c in r):
             continue
         if str(g(r, "id") or "").strip().startswith("#"):     # fila de ejemplo
             continue
-        yield n, g(r, "id"), g(r, "obra"), g(r, "que cambiar"), g(r, "valor nuevo")
+        if con_aplicar and sin(g(r, "aplicar")) not in ("si", "s"):
+            SALTADAS.append(n)
+            continue
+        LEIDAS.append(n)
+        yield n, g(r, "id"), g(r, "obra"), g(r, "que cambiar"), g(r, "valor nuevo"), g(r, "enlace anterior")
 
 
 def main():
@@ -183,7 +200,7 @@ def main():
 
     hechos, errores, borrar_img = [], [], set()
     nuevas_aceptadas = {"genero": set(), "tematica": set(), "aviso": set()}
-    for n, id_, obra, que, valor in leer(a.excel):
+    for n, id_, obra, que, valor, anterior in leer(a.excel):
         etiqueta = f"Fila {n}"
         try:
             # 1) qué obra
@@ -249,6 +266,20 @@ def main():
                 db.execute("DELETE FROM obra_enlace WHERE obra_id = ? AND tipo = ?", (oid, det))
                 db.execute("INSERT INTO obra_enlace (obra_id, tipo, url) VALUES (?, ?, ?)", (oid, det, u))
                 hechos.append(f"{etiqueta}: dónde ver «{', '.join(viejos) or '—'}» → «{u}»")
+            elif tipo == "enlace~":
+                u = url(v)
+                if not anterior:
+                    raise Error("falta el enlace que se sustituye (columna «Enlace anterior»)")
+                va = str(anterior).strip()
+                k = db.execute("DELETE FROM obra_enlace WHERE obra_id = ? AND tipo = ? AND (url = ? OR url = ?)",
+                               (oid, det, url(va), va)).rowcount
+                if db.execute("SELECT 1 FROM obra_enlace WHERE obra_id = ? AND tipo = ? AND url = ?", (oid, det, u)).fetchone():
+                    if not k:
+                        raise Error("ese enlace ya lo tiene")
+                else:
+                    db.execute("INSERT INTO obra_enlace (obra_id, tipo, url) VALUES (?, ?, ?)", (oid, det, u))
+                hechos.append(f"{etiqueta}: dónde ver «{va}» → «{u}»" if k else
+                              f"{etiqueta}: ya no tenía «{va}»; añadido {u}")
             elif tipo in ("etiqueta+", "etiqueta-", "etiqueta+nueva"):
                 if tipo == "etiqueta+nueva":           # okay del equipo: entra en la lista aceptada
                     limpio = re.sub(r"\s+", " ", v).strip().rstrip(".;,")
@@ -318,8 +349,10 @@ def main():
     if hechos:
         print(f"\n{'Estas filas están bien' if errores else 'Se cambiaría' if a.simular else 'Cambiado'} ({len(hechos)}):")
         print("\n".join("- " + h for h in hechos))
+    if SALTADAS:
+        print(f"\n{len(SALTADAS)} fila(s) sin «Sí» en «¿Aplicar?»: no se tocan (filas {', '.join(map(str, SALTADAS))}).")
     if not hechos and not errores:
-        print("\nEl Excel no tiene ningún cambio.")
+        print("\nEl Excel no tiene ningún cambio." + (" Escribe «Sí» en «¿Aplicar?» en las filas que quieras aplicar." if SALTADAS else ""))
     if a.simular or errores or not hechos:
         db.rollback()
         if copia:
