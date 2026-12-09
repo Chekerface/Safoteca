@@ -768,20 +768,16 @@
       return `<span class="enlace-item">${enlace}<a class="reportar" href="${esc(urlReporte(x))}" target="_blank" rel="noopener noreferrer" title="Avisar de que este enlace no funciona" aria-label="Avisar de que el enlace de ${esc(x.n)} no funciona">${ICONO.bandera}</a></span>`;
     }).join("");
     const hayFuera = (o.plataformas || []).some((x) => !delPais(x));
-    // «Dónde verla» arriba (bajo los datos), para que quien llega pensando que esto es una plataforma de streaming
-    // vea enseguida que La Safoteca no emite nada: lleva a la plataforma oficial. Sin enlace, se dice y se pide ayuda.
-    const nPlat = (o.plataformas || o.donde_ver || []).filter((x) => seguro(x.u || x)).length;
-    const nombre1 = nPlat === 1 ? ((o.plataformas && o.plataformas[0] && o.plataformas[0].n) || "la plataforma") : "";
     const avisanos = rep && rep.url && rep.campos ? (() => {
       const q = new URLSearchParams({ usp: "pp_url" }); q.set(rep.campos.id, String(o.id)); q.set(rep.campos.obra, o.titulo);
       return `${rep.url}?${q}`;
     })() : CFG.contacto || "";
+    // Con enlaces: «Dónde ver» como siempre, bajo la sinopsis. Sin enlaces: recuadro arriba (bajo los datos) que lo
+    // dice y pide ayuda, para que nadie piense que La Safoteca emite las obras.
     const dondeVer = lugares
-      ? `<section class="dondever" aria-labelledby="dv-t"><h2 class="dondever__titulo" id="dv-t">Dónde verla</h2>
-          <div class="enlaces">${lugares}</div>
-          <p class="dondever__nota">${nPlat === 1 && nombre1 !== "Otras" ? `Se abre ${esc(nombre1)}.` : "Se abre la web de la plataforma."} La Safoteca no emite series ni películas: solo te dice dónde están.</p>
-          ${hayFuera ? '<p class="dondever__nota">Los enlaces marcados con otro país pueden no estar disponibles en España.</p>' : ""}
-          ${rep && rep.url ? '<p class="dondever__nota">¿Un enlace no funciona? Toca la bandera junto a él para avisarnos.</p>' : ""}</section>`
+      ? `<section class="bloque"><h2>Dónde ver</h2><div class="enlaces">${lugares}</div>${hayFuera ? '<p class="resumen" style="margin-top:.5rem">Los enlaces marcados con otro país pueden no estar disponibles en España.</p>' : ""}${rep && rep.url ? '<p class="resumen" style="margin-top:.5rem">¿Un enlace no funciona? Toca la bandera junto a él para avisarnos.</p>' : ""}</section>`
+      : "";
+    const sinDonde = lugares ? ""
       : `<section class="dondever dondever--vacio" aria-labelledby="dv-t"><h2 class="dondever__titulo" id="dv-t">Dónde verla</h2>
           <p>Todavía no sabemos dónde verla legalmente en España.</p>
           ${avisanos ? `<a class="enlace-suave dondever__avisa" href="${esc(avisanos)}" target="_blank" rel="noopener noreferrer">¿La has visto en alguna plataforma? Avísanos ›</a>` : ""}</section>`;
@@ -849,7 +845,7 @@
               <span>${TIPO[o.tipo] || ""}${o.anio ? " " + anios(o) : ""}</span>
               ${o.edad != null ? `<span class="edad" title="Edad recomendada">${esc(textoEdad(o))}</span>` : ""}
             </div>
-            ${dondeVer}
+            ${sinDonde}
             ${VALORAR ? bloqueMedia(o.id) : ""}
             <p class="ficha__listas"><button class="boton boton--claro" type="button" data-la="abrir-obra" data-obra="${o.id}">${listasDe(o.id).length ? "En " + (listasDe(o.id).length === 1 ? "1 lista" : listasDe(o.id).length + " listas") + " · cambiar" : "Añadir a una lista"}</button></p>
             ${explica}
@@ -857,6 +853,7 @@
           ${avisos}
           ${o.sinopsis ? `<section class="bloque"><h2>Sinopsis</h2><p class="sinopsis plegada" id="sinopsis">${esc(o.sinopsis)}</p>
             <p class="mas-menos" hidden><button class="enlace-suave boton-texto" type="button" data-accion="sinopsis" aria-expanded="false" aria-controls="sinopsis">Leer más</button></p></section>` : ""}
+          ${dondeVer}
           ${VALORAR ? `<section class="bloque val-tuya" id="bloque-valorar" data-obra="${o.id}" aria-labelledby="t-val">${cuerpoValorar(o.id)}</section>` : ""}
           ${o.generos.length || o.tematicas.length || o.actrices.length || o.directores.length || VOTAR ? `<section class="bloque"><h2>Explorar</h2>
             ${o.generos.length ? `<h3>Géneros</h3><div class="chips">${chipLista("gen", o.generos)}</div>` : ""}
