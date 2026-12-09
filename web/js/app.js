@@ -1141,14 +1141,16 @@
     if (E.introVista || E.favs.size || E.listas.length) { guardar.escribir("bienvenida", true); return; }
     const h = hoja(); if (h.open) return;
     const n = E.obras.length >= 20 ? `Más de ${Math.floor(E.obras.length / 10) * 10} obras` : "Series y películas";
+    // El mismo logotipo horizontal de la cabecera (con gorro en Navidad), como mucho al doble de alto.
+    const nav = document.documentElement.getAttribute("data-tema") === "navidad";
     h.dataset.modo = "bienvenida";
     h.innerHTML = `<div class="hoja__cuerpo bienvenida">
-        <picture class="bienvenida__logo"><source srcset="marca/logo-vertical-oscuro.svg" media="(prefers-color-scheme: dark)"><img src="marca/logo-vertical.svg" alt="La Safoteca"></picture>
-        <h2 id="hoja-titulo">Te damos la bienvenida</h2>
-        <p class="bienvenida__lead">Somos un <b>archivo</b> de series y películas con representación lésbica y bisexual. <b>Aquí no se ven:</b> te decimos dónde verlas, siempre en plataformas oficiales.</p>
+        <picture class="bienvenida__logo"><source srcset="${nav ? "img/tema/logo-navidad-oscuro.webp" : "marca/logo-horizontal-oscuro.svg"}" media="(prefers-color-scheme: dark)"><img src="${nav ? "img/tema/logo-navidad.webp" : "marca/logo-horizontal.svg"}" alt="La Safoteca"></picture>
+        <h2 id="hoja-titulo" class="solo-lectores">Te damos la bienvenida a La Safoteca</h2>
+        <p class="bienvenida__lead">Somos un <b>archivo</b> de series y películas con representación lésbica y bisexual.</p>
         <ul class="bienvenida__pasos">
           <li><span aria-hidden="true">🔎</span><div><b>Busca y descubre</b><small>${n}, con nivel de representación y avisos de contenido.</small></div></li>
-          <li><span aria-hidden="true">📺</span><div><b>Te llevamos a la plataforma</b><small>Netflix, Prime Video, Filmin… En cada ficha, «Dónde verla» abre su web.</small></div></li>
+          <li><span aria-hidden="true">📺</span><div><b>Te llevamos a la plataforma</b><small>Netflix, Filmin, Prime Video… te decimos dónde verlas, siempre en plataformas legales.</small></div></li>
           <li><span aria-hidden="true">💜</span><div><b>Guarda y valora</b><small>Favoritos, listas${VALORAR ? " y valoraciones con liras" : ""}.</small></div></li>
         </ul></div>
       <div class="hoja__pie"><button class="boton bienvenida__ir" type="button" data-accion="cerrar-hoja">Empezar a explorar</button></div>`;
