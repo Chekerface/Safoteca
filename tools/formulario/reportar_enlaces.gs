@@ -117,13 +117,11 @@ function actualizarFormularioDondeVer() {
     enlace.setTitle("Enlace que no funciona");
 
     motivo.setChoices([motivo.createChoice(VISTO, secVisto), motivo.createChoice(ROTO, secRoto)]);
-
-    // Orden final: primera pantalla (motivo, obra, id) · La he visto (…) · Un enlace no funciona (…)
-    var orden = [motivo, obra, id, secVisto, nuevo];
-    var resto = f.getItems().filter(function (i) { return i.getTitle() === "¿En qué plataforma?" || i.getTitle() === "¿En qué país la has visto?" || i.getTitle() === "¿Algo más? (opcional)"; });
-    orden = orden.concat(resto, [secRoto, plat, enlace, pasa, correcto, coment]);
-    orden.forEach(function (item, i) { f.moveItem(item, i); });
   }
+
+  // Orden final (se hace siempre, así se puede repetir si algo falló a medias):
+  // primera pantalla (motivo, obra, id) · La he visto (…) · Un enlace no funciona (…)
+  ordenar(f, por);
 
   // Códigos de las preguntas que rellena la web (se leen de un enlace rellenado de ejemplo).
   var r = f.createResponse();
@@ -140,4 +138,17 @@ function actualizarFormularioDondeVer() {
     '  reporteEnlaces: { url: "' + f.getPublishedUrl() + '", campos: { id: "' + q["ID"] + '", obra: "' + q["OBRA"] +
     '", plataforma: "' + q["PLATAFORMA"] + '", enlace: "' + q["ENLACE"] + '", motivo: "' + q[ROTO] +
     '" }, motivos: { visto: "' + VISTO + '", roto: "' + ROTO + '" } },');
+}
+
+
+function ordenar(f, por) {
+  var titulos = [MOTIVO, "Obra", "Id de la obra",
+                 VISTO, "Enlace a la obra en la plataforma", "¿En qué plataforma?", "¿En qué país la has visto?", "¿Algo más? (opcional)",
+                 ROTO, "Plataforma", "Enlace que no funciona", "¿Qué pasa con el enlace?", "¿Conoces el enlace correcto? (opcional)",
+                 "Comentario (opcional)"];
+  titulos.forEach(function (t, i) {
+    var item = por(t);
+    if (!item) throw new Error("Falta la pregunta «" + t + "» en el formulario.");
+    if (item.getIndex() !== i) f.moveItem(item.getIndex(), i);   // moveItem(desde, hasta) con números
+  });
 }
