@@ -759,6 +759,7 @@
     const urlReporte = (x) => {
       const q = new URLSearchParams({ usp: "pp_url" });
       q.set(rep.campos.id, String(o.id)); q.set(rep.campos.obra, o.titulo); q.set(rep.campos.plataforma, x.n); q.set(rep.campos.enlace, x.u);
+      if (rep.campos.motivo && rep.motivos) q.set(rep.campos.motivo, rep.motivos.roto);   // formulario con dos caminos
       return `${rep.url}?${q}`;
     };
     const lugares = (o.plataformas || o.donde_ver.map((u) => ({ n: nombreSitio(u), p: "INT", u }))).filter((x) => seguro(x.u)).map((x) => {
@@ -770,6 +771,7 @@
     const hayFuera = (o.plataformas || []).some((x) => !delPais(x));
     const avisanos = rep && rep.url && rep.campos ? (() => {
       const q = new URLSearchParams({ usp: "pp_url" }); q.set(rep.campos.id, String(o.id)); q.set(rep.campos.obra, o.titulo);
+      if (rep.campos.motivo && rep.motivos) q.set(rep.campos.motivo, rep.motivos.visto);  // «La he visto en una plataforma»
       return `${rep.url}?${q}`;
     })() : CFG.contacto || "";
     // Con enlaces: «Dónde ver» como siempre, bajo la sinopsis. Sin enlaces: recuadro arriba (bajo los datos) que lo
