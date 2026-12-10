@@ -12,11 +12,25 @@ y escribe SOLO recuentos (nunca quién ha votado):
         "sa": {...},                           avisos que la gente echa en falta
         "q":  ["t:Época"]                      el equipo decidió que se quedan: ya no salen «en duda»
         "v":  [4.5, 23]                        valoración con liras: media (0,5 a 5, un decimal) y nº de valoraciones
+        "p":  [[92, 12], [36, 7]]              «a quien le gustó esta, también le gustó…»: obras que han valorado
+                                               bien (3,5 liras o más) las mismas personas, y cuántas son
     }}}
 También lee entornos/{pro|pre}/valoraciones/{obra}_{uid} (puntos de 1 a 10 = media lira a 5 liras).
+Los pares «p» solo se publican con al menos 5 personas en común (MIN_PERSONAS_PAR): así nadie puede deducir qué ha
+valorado una persona concreta. La web los mezcla con las obras relacionadas por contenido (config.js →
+relacionadasColectivas); con pocas valoraciones no sale ningún par y todo se ve como siempre.
 Una sugerencia que NO está en la lista de temáticas o avisos solo se publica si la han escrito al menos
 2 personas distintas (así nadie puede colar un texto suyo en la web); el equipo las ve todas en #/revision.
 Los umbrales de «confirmada» y «en duda» no se aplican aquí: están en config.js (votarEtiquetas).
+
+Límites contra abusos (reglas de Firestore + web, config.js → votarEtiquetas):
+  - publico/catalogo {claves: ["t:Nombre", "a:Nombre", ...]}: temáticas y avisos de las listas aceptadas. Cualquiera
+    puede sugerir uno de estos para una obra.
+  - confianza/{uid} {propuso, valoraciones, nuevas}: quién puede sugerir temáticas o avisos que NO están en las listas
+    (texto propio): haber enviado al menos una obra con «Proponer» y haber valorado al menos 5 obras. Lo de proponer
+    sale del Apps Script de «Proponer» (?accion=proponentes, con el secreto PROPONENTES_CLAVE): huellas SHA-256 del
+    identificador de la cuenta de Google, que se cruzan con las cuentas de Firebase Auth. Sin ese secreto, nadie
+    tiene permiso (se puede seguir eligiendo de las listas).
 
 Credenciales: variable de entorno FIREBASE_VOTOS con el JSON de una cuenta de servicio de Firebase
 (secreto del repositorio). Sin ella, el programa no hace nada y la web se ve como siempre.
@@ -125,10 +139,42 @@ def contar_valoraciones(valoraciones, obras):
     return {o: [round(s / n / 2, 1), n] for o, (s, n) in suma.items()}
 
 
+MIN_PERSONAS_PAR = 5     # privacidad: nunca menos de 5 personas detrás de un par publicado
+MAX_PARES = 30           # como mucho 30 obras por ficha (las que más personas comparten)
+GUSTA = 7                # «le gustó»: 3,5 liras o más (7 puntos de 10)
+
+
+def contar_pares(valoraciones, obras, minimo=MIN_PERSONAS_PAR):
+    """{obra_id: [[otra_obra, nº de personas a las que les gustaron las dos], ...]} con al menos «minimo» personas."""
+    ids = {o["id"] for o in obras}
+    gustos = {}
+    for d in valoraciones:
+        o, p, u = d.get("obra"), d.get("puntos"), d.get("uid")
+        if u and o in ids and isinstance(p, int) and p >= GUSTA:
+            gustos.setdefault(u, set()).add(o)
+    juntas = {}
+    for obras_u in gustos.values():
+        lista = sorted(obras_u)
+        for i, a in enumerate(lista):
+            for b in lista[i + 1:]:
+                juntas[(a, b)] = juntas.get((a, b), 0) + 1
+    res = {}
+    for (a, b), n in juntas.items():
+        if n >= max(minimo, MIN_PERSONAS_PAR):
+            res.setdefault(a, []).append([b, n]); res.setdefault(b, []).append([a, n])
+    return {o: sorted(l, key=lambda x: (-x[1], x[0]))[:MAX_PARES] for o, l in res.items()}
+
+
 def leer_firestore(entorno):
     import firebase_admin
     from firebase_admin import credentials, firestore
-    cred = credentials.Certificate(json.loads(os.environ["FIREBASE_VOTOS"]))
+    datos = json.loads(os.environ["FIREBASE_VOTOS"])
+    # Seguro: la clave de PRE no puede escribir en PRO ni al revés (cada entorno tiene su proyecto de Firebase).
+    proyecto = datos.get("project_id", "")
+    if (entorno == "pre") != proyecto.endswith("-pre"):
+        raise SystemExit(f"La clave es del proyecto «{proyecto}», que no es el de {entorno.upper()}: no se cuenta nada.")
+    print(f"Firebase: proyecto {proyecto} (entorno {entorno})")
+    cred = credentials.Certificate(datos)
     app = firebase_admin.initialize_app(cred, name=f"votos-{entorno}")
     db = firestore.client(app)
     base = db.collection("entornos").document(entorno)
@@ -138,12 +184,85 @@ def leer_firestore(entorno):
         if d.id.isdigit():
             rev[int(d.id)] = d.to_dict()
     val = [d.to_dict() for d in base.collection("valoraciones").stream()]
-    return sug, rev, base, val
+    return sug, rev, base, val, app
 
 
 def publicar_ids(base, obras):
     """Lista de obras que existen: las reglas de Firestore solo dejan votar obras de esta lista."""
     base.collection("publico").document("obras").set({"ids": sorted(o["id"] for o in obras)})
+
+
+def claves_catalogo(catalogos):
+    """«t:Nombre» y «a:Nombre» de las listas aceptadas, tal como las escribe la web."""
+    nombre = lambda x: x if isinstance(x, str) else (x or {}).get("nombre", "")
+    return sorted({f"t:{nombre(n)}" for n in catalogos.get("tematicas", [])} | {f"a:{nombre(n)}" for n in catalogos.get("avisos", [])})
+
+
+VALORACIONES_PARA_NUEVAS = 5
+
+
+def calcular_confianza(val, propusieron):
+    """{uid: {propuso, valoraciones, nuevas}} para quien ha valorado algo o ha propuesto una obra."""
+    n = {}
+    for d in val:
+        u = d.get("uid")
+        if u and isinstance(d.get("puntos"), int) and d["puntos"] >= 1:
+            n[u] = n.get(u, 0) + 1
+    res = {}
+    for u in set(n) | set(propusieron):
+        p, v = u in propusieron, n.get(u, 0)
+        res[u] = {"propuso": p, "valoraciones": v, "nuevas": p and v >= VALORACIONES_PARA_NUEVAS}
+    return res
+
+
+def leer_proponentes(web):
+    """Huellas de quien ha enviado obras con «Proponer» (Apps Script). None si no hay clave o falla."""
+    clave = os.environ.get("PROPONENTES_CLAVE")
+    if not clave:
+        return None
+    m = re.search(r'proponer:\s*\{[^}]*servicio:\s*"([^"]+)"', (web / "config.js").read_text(encoding="utf-8"))
+    if not m:
+        return None
+    import urllib.parse, urllib.request
+    url = m.group(1) + "?" + urllib.parse.urlencode({"accion": "proponentes", "clave": clave})
+    try:
+        with urllib.request.urlopen(url, timeout=30) as r:
+            d = json.loads(r.read().decode("utf-8"))
+    except Exception as e:  # noqa: BLE001 — si falla, se deja la confianza como estaba
+        print(f"::warning::No se ha podido leer la lista de proponentes: {e}")
+        return None
+    return set(d.get("huellas") or []) if "huellas" in d else None
+
+
+def uids_que_propusieron(app, huellas):
+    """Cuentas de Firebase cuya cuenta de Google (google.com) tiene una huella de la lista."""
+    import hashlib
+    from firebase_admin import auth
+    res = set()
+    for u in auth.list_users(app=app).iterate_all():
+        for p in u.provider_data or []:
+            if p.provider_id == "google.com" and hashlib.sha256(p.uid.encode("utf-8")).hexdigest() in huellas:
+                res.add(u.uid)
+    return res
+
+
+def publicar_limites(base, app, catalogos, val, web):
+    base.collection("publico").document("catalogo").set({"claves": claves_catalogo(catalogos)})
+    huellas = leer_proponentes(web)
+    if huellas is None:
+        print("Confianza: sin la lista de proponentes (falta PROPONENTES_CLAVE o no responde); no se cambia.")
+        return
+    conf = calcular_confianza(val, uids_que_propusieron(app, huellas))
+    col = base.collection("confianza")
+    antes = {d.id: d.to_dict() for d in col.stream()}
+    escritas = 0
+    for uid, c in conf.items():
+        viejo = antes.get(uid) or {}
+        if any(viejo.get(k) != c[k] for k in c):
+            col.document(uid).set(c); escritas += 1
+    for uid in set(antes) - set(conf):   # ya no tiene valoraciones ni propuestas (p. ej. borró su cuenta)
+        col.document(uid).delete(); escritas += 1
+    print(f"Confianza: {sum(1 for c in conf.values() if c['nuevas'])} personas pueden sugerir etiquetas nuevas · {escritas} cambios")
 
 
 def main():
@@ -161,20 +280,28 @@ def main():
         print("Sin la clave FIREBASE_VOTOS: no se cuentan votos (las fichas se ven como siempre).")
         return
     else:
-        sug, rev, base, val = leer_firestore(a.entorno)
+        sug, rev, base, val, app = leer_firestore(a.entorno)
     obras = json.load(open(web / "data" / "obras.json", encoding="utf-8"))["obras"]
     if not a.prueba:
         publicar_ids(base, obras)
     catalogos = json.load(open(web / "data" / "catalogos.json", encoding="utf-8"))
+    if not a.prueba:
+        try:
+            publicar_limites(base, app, catalogos, val, web)
+        except Exception as e:  # noqa: BLE001 — los límites no deben impedir el recuento
+            print(f"::warning::No se han podido publicar los límites: {e}")
     res = contar(sug, rev, obras, catalogos)
     for oid, v in contar_valoraciones(val, obras).items():
         res.setdefault(str(oid), {})["v"] = v
+    pares = contar_pares(val, obras)
+    for oid, l in pares.items():
+        res.setdefault(str(oid), {})["p"] = l
     out = {"generado": datetime.now(timezone.utc).isoformat(timespec="seconds"), "obras": res}
     (web / "data" / "votos.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     personas = len({d.get("uid") for d in sug})
     print(f"Votos {a.entorno.upper()}: {len(sug)} fichas votadas por {personas} personas → {len(res)} obras en "
           f"{web / 'data' / 'votos.json'} ({(web / 'data' / 'votos.json').stat().st_size / 1024:.1f} KB) · "
-          f"{len(val)} valoraciones con liras")
+          f"{len(val)} valoraciones con liras · {sum(len(l) for l in pares.values()) // 2} pares con {MIN_PERSONAS_PAR}+ personas")
 
 
 if __name__ == "__main__":

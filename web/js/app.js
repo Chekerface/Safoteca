@@ -5,6 +5,7 @@
   "use strict";
 
   const CFG = window.SAFOTECA_CONFIG || {};
+  const ALMACEN = CFG.almacen || "safoteca.";   // PRE usa «safoteca-pre.» (config.js) para no mezclarse con PRO
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -15,18 +16,18 @@
   const memoria = {};
   const guardar = {
     leer(k, def) {
-      try { const v = localStorage.getItem("safoteca." + k); return v === null ? def : JSON.parse(v); }
+      try { const v = localStorage.getItem(ALMACEN + k); return v === null ? def : JSON.parse(v); }
       catch { return k in memoria ? memoria[k] : def; }
     },
     escribir(k, v) {
       memoria[k] = v;
-      try { localStorage.setItem("safoteca." + k, JSON.stringify(v)); } catch { /* sin almacenamiento */ }
+      try { localStorage.setItem(ALMACEN + k, JSON.stringify(v)); } catch { /* sin almacenamiento */ }
       // con la sesión iniciada, cada cambio de favoritos o listas se sube también a la cuenta (agrupado)
       if ((k === "favs" || k === "listas") && cuenta && cuenta.cambiado && !aplicandoCuenta) cuenta.cambiado();
     },
     borrar() {
       Object.keys(memoria).forEach((k) => delete memoria[k]);
-      try { Object.keys(localStorage).filter((k) => k.startsWith("safoteca.")).forEach((k) => localStorage.removeItem(k)); } catch { /* nada */ }
+      try { Object.keys(localStorage).filter((k) => k.startsWith(ALMACEN)).forEach((k) => localStorage.removeItem(k)); } catch { /* nada */ }
     },
   };
 
@@ -58,12 +59,235 @@
     inicio: svg('<path d="M4 11l8-7 8 7v8.500a1 1 0 0 1-1 1h-4V15H9v5.500H5a1 1 0 0 1-1-1z"/>'),
     claqueta: svg('<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 9l2.500-4.500h4L7 9M9.500 9L12 4.500h4L13.500 9M16 9l2.500-4.500H21"/>'),
     corazon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500s-8-4.900-8-11.200A4.600 4.600 0 0 1 12 6.800a4.600 4.600 0 0 1 8 2.500c0 6.300-8 11.200-8 11.200z"/></svg>',
+    ojoNo: svg('<path d="M3 3l18 18M10.600 6.100A9.900 9.900 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-2.600 3.300M6.600 6.600C4.300 8.100 3 12 3 12s4 6 9 6c1.600 0 3-.400 4.300-1"/>'),
+    persona: svg('<circle cx="12" cy="8.500" r="3.800"/><path d="M4.500 20c.800-3.900 3.800-6 7.500-6s6.700 2.100 7.500 6"/>'),
     lupa: svg('<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>'),
     cerrar: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
     bandera: svg('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', 'width="18" height="18"'),
     compartir: svg('<circle cx="18" cy="5" r="2.600"/><circle cx="6" cy="12" r="2.600"/><circle cx="18" cy="19" r="2.600"/><path d="M8.300 10.700l7.400-4.200M8.300 13.300l7.400 4.200"/>', 'width="22" height="22"'),
+    personas: svg('<circle cx="9" cy="8" r="3.200"/><path d="M3.500 19.500c.600-3.300 2.800-5 5.500-5s4.900 1.700 5.500 5"/><circle cx="16.500" cy="9" r="2.600"/><path d="M15.500 14.600c2.600-.300 4.500 1.200 5 4.400"/>', 'width="15" height="15"'),
     fuera: svg('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>', 'width="18" height="18"'),
   };
+
+  // ---------- Votos de temáticas y avisos (B3) ----------
+  // config.js → votarEtiquetas: { minimo, confirmada }. La hoja para votar y la revisión del equipo están en
+  // js/etiquetas.js (se descarga al abrirlas). Aquí solo se leen los recuentos de anoche (data/votos.json, los
+  // escribe la acción «Publicar web» cada noche con tools/contar_votos.py) para poner la señal en la ficha.
+  const VOTAR = !!(CFG.votarEtiquetas && CUENTA);
+  function senal(o, tipo, nombre) {
+    const V = E.votos && E.votos.obras && E.votos.obras[o.id];
+    const c = V && V[tipo] && V[tipo][nombre];
+    if (!c) return null;
+    const [si, no] = c, n = si + no, cfg = CFG.votarEtiquetas;
+    if (n < (cfg.minimo || 5)) return null;
+    const mantenida = (V.q || []).includes(tipo + ":" + nombre);   // el equipo ya decidió que se queda
+    if (no > si && !mantenida) return { duda: true };
+    if (si / n >= (cfg.confirmada || 0.75)) return { n: si };
+    return null;
+  }
+  function cargarVotos() {
+    if (!(VOTAR || VALORAR) || cargarVotos.p) return;
+    cargarVotos.p = fetch("data/votos.json").then((r) => (r.ok ? r.json() : null)).then((v) => {
+      if (!v || !v.obras) return;
+      E.votos = v;
+      rellenarMinis();
+      if (rutaActual().ruta.startsWith("/obra/") && !hoja().open) { const y = scrollY; pintar(false); scrollTo(0, y); }
+      document.dispatchEvent(new CustomEvent("safoteca:votos"));
+    }).catch(() => { /* sin recuentos: la ficha se ve como siempre */ });
+  }
+
+  // ---------- Valoraciones con liras ----------
+  // config.js → valorar: { minimo }. Cada persona valora de 0,5 a 5 liras (se guarda como 1 a 10 «puntos») en
+  // Firestore: entornos/{env}/valoraciones/{obra}_{uid}. La media la calcula cada noche tools/contar_votos.py y llega
+  // en data/votos.json → obras[id].v = [media, nº de valoraciones]. Solo se enseña con «minimo» valoraciones o más.
+  const VALORAR = !!(CFG.valorar && CUENTA);
+  // «Mi perfil» y navegación limpia (PRE): tu foto en la cabecera abre el perfil desde la derecha; la barra de abajo
+  // solo con iconos; sin el nombre de la pestaña arriba; el filtro dentro del buscador; la lupa flotante solo al bajar.
+  const PERFIL = !!CFG.perfil;
+  if (PERFIL) document.documentElement.classList.add("nav-nueva");
+  const mediaDe = (id) => {
+    const v = E.votos && E.votos.obras && E.votos.obras[id] && E.votos.obras[id].v;
+    return v && v[1] >= ((CFG.valorar && CFG.valorar.minimo) || 3) ? { m: v[0], n: v[1] } : null;
+  };
+  const decimal = (x) => x.toLocaleString("es-ES", { maximumFractionDigits: 1 });
+  const lirasHTML = (x) => [1, 2, 3, 4, 5].map((i) => `<span class="lira" style="--p:${x >= i ? 100 : x >= i - 0.5 ? 50 : 0}%"><i></i><b></b></span>`).join("");
+  const miniValor = (id) => { const x = mediaDe(id); return x ? `<span class="lira lira--mini" style="--p:100%"><i></i><b></b></span>${decimal(x.m)}` : ""; };
+  function rellenarMinis() { $$("[data-val]").forEach((e) => { e.innerHTML = miniValor(Number(e.dataset.val)); e.hidden = !e.innerHTML; }); }
+  function bloqueMedia(id) {
+    const x = mediaDe(id);
+    if (!x) {
+      // Sin media todavía: liras grises y el mismo enlace a valorar. Con 1 o 2 valoraciones no se dice cuántas.
+      const v = E.votos && E.votos.obras && E.votos.obras[id] && E.votos.obras[id].v;
+      const texto = !E.votos ? "" : v && v[1] ? "Sin valoraciones suficientes · " : "Sin valoraciones · ";
+      return `<button type="button" class="val-media val-media--vacia" data-accion="ir-valorar" aria-label="${esc(texto.replace(" · ", ""))}${texto ? ". " : ""}Ir a valorar">
+        <span class="val-media__fila"><span class="liras" aria-hidden="true">${lirasHTML(0)}</span></span>
+        <span class="val-media__n">${texto}<u>Valorar</u></span></button>`;
+    }
+    return `<button type="button" class="val-media" data-accion="ir-valorar" aria-label="Media: ${decimal(x.m)} liras de 5, con ${x.n} valoraciones. Ir a valorar">
+      <span class="val-media__fila"><span class="liras" aria-hidden="true">${lirasHTML(Math.round(x.m * 2) / 2)}</span><b>${decimal(x.m)}</b></span>
+      <span class="val-media__n">${x.n} valoraciones · <u>Valorar</u></span></button>`;
+  }
+  E.misValores = new Map();   // id de obra → puntos (1–10) de esta persona; 0 = sin valorar
+  // Capacidad: lo leído se reutiliza durante RELEER ms en lugar de leer Firebase en cada ficha. E.valLeido: id → hora
+  // de la última lectura de esa obra; E.valTodas: hora en que «Mi cuenta» leyó TODAS tus valoraciones (las que no
+  // estén, son 0).
+  const RELEER = 10 * 60000;
+  E.valLeido = new Map(); E.valTodas = 0;
+  const textoValor = (p) => (p ? `${decimal(p / 2)} ${p === 2 ? "lira" : "liras"}` : "Sin valorar");
+  function cuerpoValorar(id) {
+    const conCuenta = conSesion() && cuenta.fb;
+    const p = E.misValores.get(id);
+    let pie = "";
+    if (!conSesion()) {
+      pie = guardar.leer("cuenta", false) ? '<p class="resumen">Cargando tu cuenta…</p>'
+        : `<p class="resumen" style="margin-bottom:.75rem">Entra con tu cuenta de Google para valorar.</p><button class="boton" type="button" data-accion="cuenta-entrar">${textoEntrar()}</button>`;
+    }
+    return `<h2 id="t-val">Tu valoración</h2>
+      <div class="val-fila"><span class="liras liras--control" id="val-control" data-obra="${id}" role="slider" tabindex="${conCuenta ? 0 : -1}"
+        aria-label="${p ? "Tu valoración. Pulsa Intro para cambiarla" : "Tu valoración"}" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${(p || 0) / 2}" aria-valuetext="${textoValor(p || 0)}" ${conCuenta && p !== undefined ? "" : 'aria-disabled="true"'}>${lirasHTML((p || 0) / 2)}</span>
+        ${conCuenta ? `<span class="val-texto" id="val-texto">${p === undefined ? "Cargando…" : textoValor(p)}</span>` : ""}
+        ${conCuenta && p ? '<button type="button" class="enlace-suave boton-texto val-cambiar" data-accion="cambiar-valor">Cambiar</button>' : ""}</div>${pie}`;
+  }
+  function repintarValorar() {
+    const b = $("#bloque-valorar"); if (!b) return;
+    const id = Number(b.dataset.obra);
+    const foco = document.activeElement && document.activeElement.id === "val-control";
+    b.innerHTML = cuerpoValorar(id);
+    if (foco) { const c = $("#val-control"); if (c) c.focus({ preventScroll: true }); }
+  }
+  // Se vuelve a leer al abrir la ficha (puede haber cambiado en otro dispositivo), salvo que se haya leído hace menos
+  // de 10 minutos.
+  async function leerMiValor(id) {
+    if (!(conSesion() && cuenta.fb)) return;
+    const ahora = Date.now();
+    if (ahora - (E.valLeido.get(id) || 0) < RELEER || ahora - E.valTodas < RELEER) {
+      if (!E.misValores.has(id)) E.misValores.set(id, 0);
+      repintarValorar(); return;
+    }
+    const f = cuenta.fb, turno = (leerMiValor.turno = (leerMiValor.turno || 0) + 1);
+    try {
+      const d = await f.F.getDoc(f.F.doc(f.db, "entornos", f.entorno, "valoraciones", `${id}_${f.uid()}`));
+      if (turno !== leerMiValor.turno || valorando.t) return;
+      E.misValores.set(id, d.exists() ? d.data().puntos | 0 : 0);
+      E.valLeido.set(id, Date.now());
+    } catch (e) { console.warn("[valorar]", e); if (!E.misValores.has(id)) E.misValores.set(id, 0); }
+    repintarValorar();
+  }
+  const valorando = { t: null };
+  function valorar(id, puntos) {
+    if (!(conSesion() && cuenta.fb)) { toast("Entra con tu cuenta de Google para valorar."); return; }
+    if (!E.misValores.has(id)) return;
+    E.misValores.set(id, puntos); E.valLeido.set(id, Date.now()); repintarValorar();
+    document.dispatchEvent(new CustomEvent("safoteca:valor", { detail: { id, puntos } }));
+    clearTimeout(valorando.t);
+    valorando.t = setTimeout(async () => {
+      valorando.t = null;
+      const f = cuenta.fb, ref = f.F.doc(f.db, "entornos", f.entorno, "valoraciones", `${id}_${f.uid()}`);
+      try {
+        if (!puntos) await f.F.deleteDoc(ref);
+        else await f.F.setDoc(ref, { obra: id, uid: f.uid(), puntos, actualizado: f.F.serverTimestamp() });
+        toast(puntos ? "Valoración guardada" : "Valoración quitada");
+      } catch (e) { console.warn("[valorar]", e); toast("No se ha podido guardar tu valoración. Inténtalo de nuevo."); }
+    }, 700);
+  }
+  // Punto de las liras bajo el dedo o el ratón: mitad izquierda = media lira.
+  function puntosEn(c, x) {
+    const r = c.getBoundingClientRect(), w = r.width / 5, d = Math.max(0, Math.min(r.width - 1, x - r.left)), i = Math.floor(d / w);
+    return i * 2 + (d - i * w < w / 2 ? 1 : 2);
+  }
+  document.addEventListener("click", (e) => {
+    const c = e.target.closest("#val-control"); if (!c) return;
+    const id = Number(c.dataset.obra), p = puntosEn(c, e.clientX);
+    // Con una valoración ya dada, un toque no la cambia: abre la hoja para cambiarla (evita cambios sin querer).
+    if (E.misValores.get(id)) { abrirCambiarValor(id); return; }
+    valorar(id, p);
+  });
+  document.addEventListener("pointermove", (e) => {
+    const c = e.target.closest && e.target.closest("#val-control");
+    if (!c || e.pointerType !== "mouse" || c.getAttribute("aria-disabled") || E.misValores.get(Number(c.dataset.obra))) return;
+    const p = puntosEn(c, e.clientX); c.innerHTML = lirasHTML(p / 2);
+    const t = $("#val-texto"); if (t) t.textContent = textoValor(p);
+  });
+  document.addEventListener("pointerout", (e) => {
+    if (e.target.closest && e.target.closest("#val-control") && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest("#val-control"))) repintarValorar();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!e.target.closest || !e.target.closest("#val-control")) return;
+    const id = Number(e.target.dataset.obra), p = E.misValores.get(id); if (p === undefined) return;
+    if (p && ["ArrowRight", "ArrowUp", "ArrowLeft", "ArrowDown", "Home", "End", "Enter", " "].includes(e.key)) { e.preventDefault(); abrirCambiarValor(id); return; }
+    const n = { ArrowRight: p + 1, ArrowUp: p + 1, ArrowLeft: p - 1, ArrowDown: p - 1, Home: 0, End: 10 }[e.key];
+    if (n === undefined) return;
+    e.preventDefault(); valorar(id, Math.max(0, Math.min(10, n)));
+  });
+  // Hoja «Cambiar tu valoración»: solo guarda al pulsar «Guardar»; «Quitar» pide un segundo toque.
+  const CV = { id: 0, nuevo: 0, quitar: false };
+  function abrirCambiarValor(id) {
+    const o = E.porId.get(id), p = E.misValores.get(id); if (!o || !p) return;
+    Object.assign(CV, { id, nuevo: p, quitar: false });
+    const h = hoja(); h.dataset.modo = "valor";
+    h.innerHTML = `<div class="hoja__cabecera"><h2 id="hoja-titulo">Cambiar tu valoración</h2></div>
+      <div class="hoja__cuerpo cv-cuerpo" id="cv-cuerpo"></div>
+      <div class="hoja__pie"><button class="boton" type="button" id="cv-guardar" disabled>Guardar</button><button class="boton boton--claro" type="button" data-accion="cerrar-hoja">Cancelar</button></div>`;
+    pintarCambiarValor();
+    if (!h.open) h.showModal();
+    const c = $("#cv-control"); if (c) c.focus();
+  }
+  function pintarCambiarValor(foco) {
+    const o = E.porId.get(CV.id), p = E.misValores.get(CV.id), cuerpo = $("#cv-cuerpo"); if (!o || !cuerpo) return;
+    cuerpo.innerHTML = `<div class="cv-obra">${poster(o)}<div><b>${esc(o.titulo)}</b><small>${esc([TIPO[o.tipo], anios(o)].filter(Boolean).join(" "))}</small></div></div>
+      <p class="cv-antes">Ahora: <b>${textoValor(p)}</b>. Toca las liras para elegir la nueva nota.</p>
+      <div class="val-fila cv-fila"><span class="liras liras--control" id="cv-control" role="slider" tabindex="0" aria-label="Nueva valoración"
+        aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="${CV.nuevo / 2}" aria-valuetext="${textoValor(CV.nuevo)}">${lirasHTML(CV.nuevo / 2)}</span>
+        <span class="val-texto">${textoValor(CV.nuevo)}</span></div>
+      <p><button type="button" class="enlace-suave boton-texto cv-quitar" id="cv-quitar">${CV.quitar ? "Toca otra vez para quitarla" : "Quitar mi valoración"}</button></p>`;
+    const g = $("#cv-guardar"); if (g) g.disabled = CV.nuevo === p;
+    if (foco) { const c = $(foco); if (c) c.focus(); }
+  }
+  function cerrarCambiarValor(puntos) {
+    const id = CV.id; hoja().close();
+    if (puntos !== undefined && E.misValores.has(id)) valorar(id, puntos);
+  }
+  document.addEventListener("click", (e) => {
+    const h = hoja(); if (!h.open || h.dataset.modo !== "valor") return;
+    const c = e.target.closest("#cv-control");
+    if (c) { CV.nuevo = puntosEn(c, e.clientX); CV.quitar = false; pintarCambiarValor("#cv-control"); return; }
+    if (e.target.closest("#cv-guardar")) { cerrarCambiarValor(CV.nuevo); return; }
+    if (e.target.closest("#cv-quitar")) {
+      if (!CV.quitar) { CV.quitar = true; pintarCambiarValor("#cv-quitar"); return; }
+      cerrarCambiarValor(0);
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!e.target.closest || !e.target.closest("#cv-control")) return;
+    const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!d) return;
+    e.preventDefault(); CV.nuevo = Math.max(1, Math.min(10, CV.nuevo + d)); pintarCambiarValor("#cv-control");
+  });
+  // La hoja de votar y la pantalla de revisión solo se descargan cuando alguien las abre.
+  const cargarEtiquetas = () => (window.SafotecaEtiquetas ? Promise.resolve() : (cargarEtiquetas.p ||= new Promise((ok, mal) => {
+    const s = document.createElement("script"); s.src = "js/etiquetas.js"; s.onload = ok;
+    s.onerror = () => { cargarEtiquetas.p = null; mal(); }; document.head.appendChild(s);
+  })));
+  const ctxEtiquetas = () => ({
+    CFG, E, esc, norm, toast, hoja, guardar, conSesion, cargarCuenta, textoEntrar,
+    cuenta: () => cuenta, repintarFicha: () => { if (rutaActual().ruta.startsWith("/obra/")) { const y = scrollY; pintar(false); scrollTo(0, y); } },
+  });
+  const cargarPerfil = () => (window.SafotecaPerfil ? Promise.resolve() : (cargarPerfil.p ||= new Promise((ok, mal) => {
+    const s = document.createElement("script"); s.src = "js/perfil.js"; s.onload = ok;
+    s.onerror = () => { cargarPerfil.p = null; mal(); }; document.head.appendChild(s);
+  })));
+  const ctxPerfil = () => ({
+    CFG, E, esc, toast, poster, lirasHTML, decimal, textoValor, TIPO, anios, conSesion, textoEntrar, fotoCuenta, ICONO, VALORAR,
+    tarjeta, tieneEvitado, relIds,
+    cuenta: () => cuenta, abrirEvitar: () => abrirHoja("evitar"), cambiarValor: (id) => abrirCambiarValor(id),
+  });
+  function abrirPerfil() {
+    cargarPerfil().then(() => window.SafotecaPerfil.abrirCajon(ctxPerfil()))
+      .catch(() => toast("No hemos podido cargarlo. Comprueba tu conexión."));
+  }
+  function abrirVotar(id, tipo) {
+    cargarEtiquetas().then(() => window.SafotecaEtiquetas.abrir(id, ctxEtiquetas(), tipo))
+      .catch(() => toast("No hemos podido cargarlo. Comprueba tu conexión."));
+  }
 
   // ---------- Utilidades de datos ----------
   const TIPO = { serie: "Serie", pelicula: "Película", libro: "Libro", comic: "Cómic" };
@@ -161,7 +385,7 @@
     const on = E.favs.has(o.id);
     return `<button class="corazon" type="button" data-fav="${o.id}" aria-pressed="${on}" aria-label="Guardar ${esc(o.titulo)} en favoritos">${ICONO.corazon}</button>`;
   };
-  const meta = (o) => `<p class="meta"><span>${TIPO[o.tipo] || ""}</span>${o.anio ? `<span>${o.anio}</span>` : ""}</p>`;
+  const meta = (o) => `<p class="meta"><span>${TIPO[o.tipo] || ""}</span>${o.anio ? `<span>${o.anio}</span>` : ""}${VALORAR ? `<span class="val-mini" data-val="${o.id}" ${miniValor(o.id) ? "" : "hidden"}>${miniValor(o.id)}</span>` : ""}</p>`;
   const tarjeta = (o) => `
     <article class="tarjeta">
       <a class="tarjeta__imagen" href="#/obra/${o.id}" tabindex="-1" aria-hidden="true">${poster(o)}</a>
@@ -178,8 +402,22 @@
   // ---- Obras relacionadas ----
   // La lista viene calculada en obras.json («rel», de más a menos parecida) con la misma fórmula que las páginas
   // para buscadores (tools/relacionadas.py). Aquí solo se quitan las que la persona evita y se enseñan 10.
+  // Fase 4 (config.js → relacionadasColectivas): a la lista por contenido se suma lo que han valorado bien las
+  // mismas personas (data/votos.json → obras[id].p = [[otra, nº de personas]], solo pares con 5 o más personas).
+  // Puntos: por contenido, 1 − posición/tamaño de la lista; colectivo, peso × n / (n + confianza): con 5 personas
+  // suma un tercio, con 10 la mitad y con 30 tres cuartos. Sin pares, la lista es la de siempre.
+  function relIds(o) {
+    const base = o.rel || [];
+    const C = CFG.relacionadasColectivas, v = C && VALORAR && E.votos && E.votos.obras && E.votos.obras[o.id];
+    const pares = v && v.p;
+    if (!pares || !pares.length) return base;
+    const peso = C.peso ?? 1, confianza = C.confianza ?? 10, punt = new Map();
+    base.forEach((id, k) => punt.set(id, 1 - k / base.length));
+    pares.forEach(([id, n]) => { if (id !== o.id && E.porId.has(id)) punt.set(id, (punt.get(id) || 0) + peso * n / (n + confianza)); });
+    return [...punt].sort((a, b) => b[1] - a[1]).map(([id]) => id).slice(0, Math.max(base.length, 20));
+  }
   function relacionadas(o) {
-    return (o.rel || []).map((id) => E.porId.get(id)).filter((c) => c && !tieneEvitado(c)).slice(0, 10);
+    return relIds(o).map((id) => E.porId.get(id)).filter((c) => c && !tieneEvitado(c)).slice(0, 10);
   }
 
   function textoNota() {
@@ -191,12 +429,12 @@
   // Pone al día el aviso «Estás evitando…» de la página sin repintarla (también con la hoja de filtros abierta).
   const refrescarNota = () => $$(".nota-ocultas").forEach((d) => { d.innerHTML = textoNota(); });
 
-  function toast(texto) {
+  function toast(texto, ms = 2200) {
     const t = $("#toast");
     t.textContent = texto;
     t.classList.add("visible");
     clearTimeout(toast.id);
-    toast.id = setTimeout(() => t.classList.remove("visible"), 2200);
+    toast.id = setTimeout(() => t.classList.remove("visible"), ms);
   }
 
   // ---------- Campaña para ampliar la base de datos ----------
@@ -256,7 +494,9 @@
           ${href ? `<a class="enlace-suave" href="${href}">Ver todo</a>` : ""}
         </div>${carrusel(lista, mas)}
       </section>` : "");
-    const intro = E.introVista ? "" : `
+    const intro = E.introVista ? "" : PERFIL ? `
+      <aside class="aviso-linea" aria-label="Cómo funcionan los avisos">${ICONO.ojoNo}<span><b>Avisos ocultos</b> · <button class="enlace-suave boton-texto" type="button" data-accion="abrir-evitar">Elegir qué evitar</button></span>
+        <button class="aviso-linea__cerrar" type="button" data-accion="cerrar-intro" aria-label="Entendido, no volver a mostrar">${ICONO.cerrar}</button></aside>` : `
       <aside class="nota" aria-label="Cómo funcionan los avisos">
         <p><strong>Los avisos de contenido están ocultos</strong> para no destripar nada. Puedes verlos en cada ficha, mostrarlos siempre o elegir qué prefieres evitar: esas obras no aparecerán en ninguna lista.</p>
         <div class="acciones">
@@ -274,6 +514,10 @@
 
   // Campo de búsqueda con lupa (Inicio) o con una x para borrar el texto (catálogo).
   function campoBuscar({ id, valor, formulario }) {
+    if (PERFIL) {
+      const borrar = formulario ? "" : `<button class="campo-buscar__boton" type="button" data-accion="borrar-busqueda" aria-label="Borrar la búsqueda" ${valor ? "" : "hidden"}>${ICONO.cerrar}</button>`;
+      return `<div class="campo-buscar campo-buscar--filtro"><input class="campo" id="${id}" type="search" placeholder="Buscar por título o actriz" value="${esc(valor)}" autocomplete="off" enterkeyhint="search">${borrar}${botonFiltro()}</div>`;
+    }
     const boton = formulario
       ? `<button class="campo-buscar__boton" type="submit" aria-label="Buscar">${ICONO.lupa}</button>`
       : `<button class="campo-buscar__boton" type="button" data-accion="borrar-busqueda" aria-label="Borrar la búsqueda" ${valor ? "" : "hidden"}>${ICONO.cerrar}</button>`;
@@ -507,35 +751,7 @@
     });
   }
 
-  // ---------- Compartir una ficha ----------
-  // Enlace /c/ID/ (vista previa con póster en los chats; lleva a la ficha de la app, #/obra/ID). En el móvil se abre el menú de compartir del propio teléfono
-  // (WhatsApp, Instagram, Telegram, Copiar…); en el ordenador, nuestra hoja con WhatsApp, Telegram, Correo y Copiar enlace.
-  function compartirObra(id) {
-    const o = E.porId.get(id); if (!o) return;
-    // /c/<id>/: página mínima con título y póster para la vista previa de WhatsApp, que lleva al momento a la ficha
-    // ?ref=compartir: para saber (en las estadísticas) cuánta gente llega por enlaces compartidos
-    const url = location.origin + location.pathname.replace(/[^/]*$/, "") + "c/" + id + "/?ref=compartir";
-    const que = o.tipo === "serie" ? "esta serie" : o.tipo === "pelicula" ? "esta película" : "esta obra";
-    const texto = `¡Ey! Descubre ${que} en La Safoteca: ${o.titulo}`;
-    const movil = window.matchMedia && matchMedia("(pointer: coarse)").matches;
-    if (navigator.share && movil) { navigator.share({ title: o.titulo + " · La Safoteca", text: texto, url }).catch(() => {}); return; }
-    const enc = encodeURIComponent;
-    const opcion = (href, icono, nombre) => `<a class="compartir__opcion" href="${esc(href)}" target="_blank" rel="noopener">${icono}<span>${nombre}</span></a>`;
-    const h = hoja();
-    h.innerHTML = `<div class="hoja__cabecera"><h2 id="hoja-titulo">Compartir</h2><button class="boton boton--claro" type="button" data-accion="cerrar-hoja">Cerrar</button></div>
-      <div class="hoja__cuerpo">
-        <p class="compartir__mensaje">${esc(texto)}<br><span>${esc(url)}</span></p>
-        <div class="compartir">
-          ${opcion("https://wa.me/?text=" + enc(texto + " " + url), svg('<path d="M4 20l1.300-3.900A8 8 0 1 1 8 19z"/>'), "WhatsApp")}
-          ${opcion("https://t.me/share/url?url=" + enc(url) + "&text=" + enc(texto), svg('<path d="M21 4L3 11l6 2.500L11.500 20 15 15l5 4z"/>'), "Telegram")}
-          ${opcion("mailto:?subject=" + enc(o.titulo + " · La Safoteca") + "&body=" + enc(texto + "\n" + url), svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'), "Correo")}
-          <button class="compartir__opcion" type="button" data-accion="copiar-enlace" data-url="${esc(url)}">${svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>')}<span>Copiar enlace</span></button>
-        </div>
-      </div>`;
-    h.dataset.modo = "compartir";
-    if (!h.open) h.showModal();
-  }
-
+  const MAX_TEM = 8;   // temáticas visibles en la ficha antes de «Ver las N»
   function vistaObra(id) {
     const o = E.porId.get(id);
     if (!o) return `<h1 class="solo-lectores">Ficha no encontrada</h1><div class="vacio"><p>No hemos encontrado esta ficha.</p><a class="boton" href="#/catalogo">Ver el catálogo</a></div>`;
@@ -543,6 +759,7 @@
     const urlReporte = (x) => {
       const q = new URLSearchParams({ usp: "pp_url" });
       q.set(rep.campos.id, String(o.id)); q.set(rep.campos.obra, o.titulo); q.set(rep.campos.plataforma, x.n); q.set(rep.campos.enlace, x.u);
+      if (rep.campos.motivo && rep.motivos) q.set(rep.campos.motivo, rep.motivos.roto);   // formulario con dos caminos
       return `${rep.url}?${q}`;
     };
     const lugares = (o.plataformas || o.donde_ver.map((u) => ({ n: nombreSitio(u), p: "INT", u }))).filter((x) => seguro(x.u)).map((x) => {
@@ -552,22 +769,51 @@
       return `<span class="enlace-item">${enlace}<a class="reportar" href="${esc(urlReporte(x))}" target="_blank" rel="noopener noreferrer" title="Avisar de que este enlace no funciona" aria-label="Avisar de que el enlace de ${esc(x.n)} no funciona">${ICONO.bandera}</a></span>`;
     }).join("");
     const hayFuera = (o.plataformas || []).some((x) => !delPais(x));
+    const avisanos = rep && rep.url && rep.campos ? (() => {
+      const q = new URLSearchParams({ usp: "pp_url" }); q.set(rep.campos.id, String(o.id)); q.set(rep.campos.obra, o.titulo);
+      if (rep.campos.motivo && rep.motivos) q.set(rep.campos.motivo, rep.motivos.visto);  // «La he visto en una plataforma»
+      return `${rep.url}?${q}`;
+    })() : CFG.contacto || "";
+    // Con enlaces: «Dónde ver» como siempre, bajo la sinopsis. Sin enlaces: recuadro arriba (bajo los datos) que lo
+    // dice y pide ayuda, para que nadie piense que La Safoteca emite las obras.
+    const dondeVer = lugares
+      ? `<section class="bloque"><h2>Dónde ver</h2><div class="enlaces">${lugares}</div>${hayFuera ? '<p class="resumen" style="margin-top:.5rem">Los enlaces marcados con otro país pueden no estar disponibles en España.</p>' : ""}${rep && rep.url ? '<p class="resumen" style="margin-top:.5rem">¿Un enlace no funciona? Toca la bandera junto a él para avisarnos.</p>' : ""}</section>`
+      : "";
+    const sinDonde = lugares ? ""
+      : `<section class="dondever dondever--vacio" aria-labelledby="dv-t"><h2 class="dondever__titulo" id="dv-t">Dónde verla</h2>
+          <p>Todavía no sabemos dónde verla legalmente en España.</p>
+          ${avisanos ? `<a class="enlace-suave dondever__avisa" href="${esc(avisanos)}" target="_blank" rel="noopener noreferrer">¿La has visto en alguna plataforma? Avísanos ›</a>` : ""}</section>`;
     const letterboxd = o.letterboxd && seguro(o.letterboxd)
       ? `<a class="boton boton--claro" href="${esc(o.letterboxd)}" target="_blank" rel="noopener noreferrer">Ver en Letterboxd ${ICONO.fuera}</a>` : "";
     const info = o.info.filter(seguro).map((u) => `<a class="chip" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(host(u))}</a>`).join("");
     const nombres = o.avisos.map((a) => a.nombre);
     const evitados = nombres.filter((n) => E.evitar.has(claveAviso(n)));
     const chipLista = (clave, valores) => valores.map((v) => `<a class="chip" href="#/catalogo?${clave}=${encodeURIComponent(v)}">${esc(v)}</a>`).join("");
+    // Temáticas con la señal de los votos (B3): «confirmada» o «en duda»; si no hay bastantes votos, como siempre.
+    const chipTematica = (v) => {
+      const x = senal(o, "t", v), a = `href="#/catalogo?tem=${encodeURIComponent(v)}"`;
+      if (!x) return `<a class="chip" ${a}>${esc(v)}</a>`;
+      if (x.duda) return `<span class="chip-par"><a class="chip chip--duda" ${a}>${esc(v)}</a><button class="chip-par__duda" type="button" data-accion="etiqueta-duda" data-nombre="${esc(v)}" aria-label="«${esc(v)}» está en duda: ver por qué">?</button></span>`;
+      return `<a class="chip chip--confirmada" ${a} aria-label="${esc(v)}, confirmada por ${x.n} personas">${esc(v)} <span class="chip__votos" aria-hidden="true">${ICONO.personas}${x.n}</span></a>`;
+    };
+    const itemAviso = (n) => {
+      const x = senal(o, "a", n);
+      if (!x) return `<li>${esc(n)}</li>`;
+      if (x.duda) return `<li class="aviso--duda">${esc(n)} <button class="aviso__duda" type="button" data-accion="etiqueta-duda" data-nombre="${esc(n)}" aria-label="«${esc(n)}» está en duda: ver por qué">?</button></li>`;
+      return `<li class="aviso--confirmado" aria-label="${esc(n)}, confirmado por ${x.n} personas">${esc(n)} <span class="chip__votos" aria-hidden="true">${ICONO.personas}${x.n}</span></li>`;
+    };
 
+    // Enlaces para votar (justo debajo de las temáticas y de los avisos). data-tipo no: ese atributo ya lo usa el catálogo.
+    const votar = (tipo, texto) => (VOTAR ? `<p class="votar-etiquetas"><button class="enlace-suave boton-texto" type="button" data-accion="etiquetas-votar" data-id="${o.id}" data-ev-tipo="${tipo}">${texto}</button></p>` : "");
     const final = o.final_feliz === true ? "Final feliz" : o.final_feliz === false ? "Final no feliz" : "";
     const totalAvisos = nombres.length + (final ? 1 : 0);
     let avisos = `<section class="bloque bloque--avisos" aria-labelledby="t-avisos"><h2 id="t-avisos">Avisos de contenido</h2>`;
     if (!totalAvisos) {
-      avisos += `<p>No hay avisos registrados para esta obra.</p>`;
+      avisos += `<p>No hay avisos registrados para esta obra.</p>${votar("a", "¿Falta algún aviso?")}`;
     } else {
       if (evitados.length) avisos += `<p class="nota nota--alerta">Incluye ${evitados.length > 1 ? "avisos que has elegido evitar" : "un aviso que has elegido evitar"}: ${evitados.map(esc).join(", ")}.</p>`;
       avisos += `<p id="avisos-resumen" ${E.verAvisos ? "hidden" : ""}>Esta ficha tiene ${totalAvisos === 1 ? "1 aviso" : totalAvisos + " avisos"}. Están ocultos para no destripar la historia.</p>
-        <div id="avisos-contenido" ${E.verAvisos ? "" : "hidden"}><ul class="lista-avisos">${final ? `<li class="aviso-final">${final}</li>` : ""}${nombres.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>
+        <div id="avisos-contenido" ${E.verAvisos ? "" : "hidden"}><ul class="lista-avisos">${final ? `<li class="aviso-final">${final}</li>` : ""}${nombres.map(itemAviso).join("")}</ul>${votar("a", "¿Sobra o falta algún aviso?")}</div>
         <p style="margin-top:.75rem"><button class="boton boton--claro" type="button" data-accion="alternar-avisos" aria-expanded="${E.verAvisos}" aria-controls="avisos-contenido">${E.verAvisos ? "Ocultar los avisos" : "Ver los avisos"}</button></p>`;
     }
     avisos += `</section>`;
@@ -601,15 +847,21 @@
               <span>${TIPO[o.tipo] || ""}${o.anio ? " " + anios(o) : ""}</span>
               ${o.edad != null ? `<span class="edad" title="Edad recomendada">${esc(textoEdad(o))}</span>` : ""}
             </div>
+            ${sinDonde}
+            ${VALORAR ? bloqueMedia(o.id) : ""}
             <p class="ficha__listas"><button class="boton boton--claro" type="button" data-la="abrir-obra" data-obra="${o.id}">${listasDe(o.id).length ? "En " + (listasDe(o.id).length === 1 ? "1 lista" : listasDe(o.id).length + " listas") + " · cambiar" : "Añadir a una lista"}</button></p>
             ${explica}
           </header>
           ${avisos}
-          ${o.sinopsis ? `<section class="bloque"><h2>Sinopsis</h2><p>${esc(o.sinopsis)}</p></section>` : ""}
-          ${lugares ? `<section class="bloque"><h2>Dónde ver</h2><div class="enlaces">${lugares}</div>${hayFuera ? '<p class="resumen" style="margin-top:.5rem">Los enlaces marcados con otro país pueden no estar disponibles en España.</p>' : ""}${rep && rep.url ? '<p class="resumen" style="margin-top:.5rem">¿Un enlace no funciona? Toca la bandera junto a él para avisarnos.</p>' : ""}</section>` : ""}
-          ${o.generos.length || o.tematicas.length || o.actrices.length || o.directores.length ? `<section class="bloque"><h2>Explorar</h2>
+          ${o.sinopsis ? `<section class="bloque"><h2>Sinopsis</h2><p class="sinopsis plegada" id="sinopsis">${esc(o.sinopsis)}</p>
+            <p class="mas-menos" hidden><button class="enlace-suave boton-texto" type="button" data-accion="sinopsis" aria-expanded="false" aria-controls="sinopsis">Leer más</button></p></section>` : ""}
+          ${dondeVer}
+          ${VALORAR ? `<section class="bloque val-tuya" id="bloque-valorar" data-obra="${o.id}" aria-labelledby="t-val">${cuerpoValorar(o.id)}</section>` : ""}
+          ${o.generos.length || o.tematicas.length || o.actrices.length || o.directores.length || VOTAR ? `<section class="bloque"><h2>Explorar</h2>
             ${o.generos.length ? `<h3>Géneros</h3><div class="chips">${chipLista("gen", o.generos)}</div>` : ""}
-            ${o.tematicas.length ? `<h3>Temáticas</h3><div class="chips">${chipLista("tem", o.tematicas)}</div>` : ""}
+            ${o.tematicas.length ? `<h3>Temáticas</h3><div class="chips ${o.tematicas.length > MAX_TEM ? "plegada" : ""}" id="tematicas">${o.tematicas.map(chipTematica).join("")}</div>${o.tematicas.length > MAX_TEM
+              ? `<p class="mas-menos"><button class="enlace-suave boton-texto" type="button" data-accion="tematicas" data-n="${o.tematicas.length}" aria-expanded="false" aria-controls="tematicas">Ver las ${o.tematicas.length}</button></p>` : ""}${votar("t", "¿Sobra o falta alguna temática?")}`
+              : VOTAR ? `<h3>Temáticas</h3>${votar("t", "¿Falta alguna temática?")}` : ""}
             ${personas("Reparto", "act", o.actrices, E.nAct)}${personas("Dirección", "dir", o.directores, E.nDir)}</section>` : ""}
           ${o.pais || o.temporadas || disp ? `<section class="bloque"><h2>Datos</h2><dl class="dato">
             ${dato("País", o.pais)}${dato("Temporadas", o.temporadas)}${dato("En España", disp)}
@@ -620,7 +872,69 @@
       ${rels.length ? `<section class="relacionadas" aria-labelledby="rel-t"><h2 class="seccion__titulo" id="rel-t">Obras relacionadas</h2>${carrusel(rels)}</section>` : ""}`;
   }
 
+  // Navegación limpia (config.js → perfil): Ajustes en 4 bloques (5 para el equipo). Avisos de contenido (interruptor
+  // y qué evitar juntos) · Ayúdanos a crecer · Tu cuenta y tus datos (una sola explicación y los botones juntos) ·
+  // Equipo · Sobre La Safoteca con «Créditos y privacidad» en letra pequeña (GoatCounter, reCAPTCHA y TMDB).
+  function vistaAjustesLimpia() {
+    const n = E.evitar.size;
+    const fecha = E.meta.generado ? new Date(E.meta.generado).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }) : "";
+    const legal = [
+      CFG.estadisticas ? `<p>Contamos las visitas de forma anónima, sin cookies ni datos personales (con <a class="enlace-suave" href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>).</p>` : "",
+      CUENTA && CUENTA.recaptcha ? `<p>El inicio de sesión está protegido por reCAPTCHA de Google: se aplican su <a class="enlace-suave" href="https://policies.google.com/privacy?hl=es" target="_blank" rel="noopener">política de privacidad</a> y sus <a class="enlace-suave" href="https://policies.google.com/terms?hl=es" target="_blank" rel="noopener">condiciones</a>.</p>` : "",
+      CFG.proponer ? `<p>«Proponer una obra» rellena datos con la API de <a class="enlace-suave" href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>` : "",
+    ].join("");
+    return `
+      <h1 class="solo-lectores">Ajustes</h1>
+      <div class="ajustes">
+        <section class="bloque" aria-labelledby="a1"><h2 id="a1">Avisos de contenido</h2>
+          <label class="interruptor"><input type="checkbox" id="sw-avisos" role="switch" ${E.verAvisos ? "checked" : ""}>
+            <span class="interruptor__pista" aria-hidden="true"></span>
+            <span>Mostrar los avisos en las fichas<small>Si lo dejas apagado, cada ficha te pregunta antes de enseñarlos.</small></span></label>
+          <div class="ajustes__separa" role="presentation"></div>
+          <p style="margin-bottom:.5rem"><b>Qué prefiero evitar.</b> Las obras con esos avisos desaparecen de todas las listas, sin decirte cuáles son.</p>
+          <p class="resumen" style="margin-bottom:.75rem">${n ? (n === 1 ? "Estás evitando 1 aviso." : `Estás evitando ${n} avisos.`) : "Ahora mismo no evitas ningún aviso."}</p>
+          <button class="boton" type="button" data-accion="abrir-evitar">Elegir avisos a evitar</button>
+        </section>
+        ${hayAltas() ? `<section class="bloque" aria-labelledby="a5"><h2 id="a5">Ayúdanos a crecer</h2>
+          <p style="margin-bottom:.75rem">¿Falta alguna serie o película con representación lésbica o bisexual? Propónla y la revisaremos.</p>
+          ${enlaceAltas("Añadir una obra")}</section>` : ""}
+        ${bloqueCuentaDatos()}
+        ${VOTAR && guardar.leer("equipo", false) ? `<section class="bloque"><h2>Equipo</h2><a class="boton boton--claro" href="#/revision">Revisión: temáticas, avisos y valoraciones</a></section>` : ""}
+        <section class="bloque" aria-labelledby="a4"><h2 id="a4">Sobre ${esc(CFG.nombre || "La Safoteca")}</h2>
+          <p>${esc(CFG.lema || "")}</p>
+          ${E.meta.total ? `<p class="resumen" style="margin-top:.5rem">${E.meta.total} obras${fecha ? ", datos del " + fecha : ""}.</p>` : ""}
+          ${CFG.contacto ? `<p style="margin-top:.75rem"><a class="enlace-suave" href="${esc(CFG.contacto)}">Enviar una sugerencia</a></p>` : ""}
+          ${legal ? `<div class="ajustes__legal"><h3>Créditos y privacidad</h3>${legal}</div>` : ""}
+        </section>
+      </div>`;
+  }
+  function bloqueCuentaDatos() {
+    const st = cuenta && cuenta.estado, u = st && st.usuaria;
+    const borrarAqui = '<button class="boton boton--claro" type="button" data-accion="borrar-datos">Borrar los datos de este dispositivo</button>';
+    let cuerpo;
+    if (CUENTA && u) {
+      const hace = (iso) => { if (!iso) return ""; const m = Math.round((Date.now() - new Date(iso)) / 60000);
+        return m < 1 ? "ahora mismo" : m < 60 ? `hace ${m} min` : new Date(iso).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
+      cuerpo = `<p style="margin-bottom:.35rem">Has entrado${u.nombre ? " como <b>" + esc(u.nombre) + "</b>" : ""}. Tus favoritos, tus listas${VALORAR ? " y tus valoraciones" : ""} se guardan en tu cuenta y aparecen en cualquier dispositivo en el que entres. Solo usamos un identificador anónimo: nunca tu correo.</p>
+        <p class="resumen" id="cuenta-estado" style="margin-bottom:.85rem">${st.sincronizando ? "Sincronizando…" : st.error ? esc(st.error) : st.ultima ? "Sincronizado " + hace(st.ultima) + "." : ""}</p>
+        <div class="ajustes__botones">
+          <button class="boton boton--claro" type="button" data-accion="cuenta-salir">Cerrar sesión</button>
+          ${borrarAqui}
+          <button class="boton boton--claro boton--peligro" type="button" data-accion="cuenta-borrar">Borrar mi cuenta y mis datos</button></div>
+        <p style="margin-top:.85rem"><a class="enlace-suave ajustes__ir" href="#/perfil">Ver Mi cuenta ›</a></p>`;
+    } else if (CUENTA) {
+      cuerpo = `<p style="margin-bottom:.85rem">Tus favoritos y preferencias se guardan en este dispositivo. Si entras con Google, también se guardan en tu cuenta y los tendrás en todos tus dispositivos (solo con un identificador anónimo, nunca tu correo).</p>
+        <div class="ajustes__botones">
+          <button class="boton" type="button" data-accion="cuenta-entrar" ${cuenta === "cargando" ? "disabled" : ""}>${textoEntrar()}</button>
+          ${borrarAqui}</div>`;
+    } else {
+      cuerpo = `<p style="margin-bottom:.85rem">Tus favoritos y preferencias se guardan solo en este dispositivo. No tenemos cuentas ni servidores que los reciban.</p>
+        <div class="ajustes__botones">${borrarAqui}</div>`;
+    }
+    return `<section class="bloque" id="bloque-cuenta" aria-labelledby="a7"><h2 id="a7">Tu cuenta y tus datos</h2>${cuerpo}</section>`;
+  }
   function vistaAjustes() {
+    if (PERFIL) return vistaAjustesLimpia();
     const n = E.evitar.size;
     const fecha = E.meta.generado ? new Date(E.meta.generado).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }) : "";
     return `
@@ -642,6 +956,7 @@
         ${CFG.proponer ? `<section class="bloque" aria-labelledby="a6"><h2 id="a6">Créditos</h2>
           <p>La pantalla «Proponer una obra» rellena datos con la API de <a class="enlace-suave" href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p></section>` : ""}
         ${CUENTA ? bloqueCuenta() : ""}
+        ${VOTAR && guardar.leer("equipo", false) ? `<section class="bloque"><h2>Equipo</h2><a class="boton boton--claro" href="#/revision">Revisión: temáticas, avisos y valoraciones</a></section>` : ""}
         <section class="bloque" aria-labelledby="a3"><h2 id="a3">Tus datos</h2>
           <p style="margin-bottom:.75rem">${CUENTA
             ? "Favoritos y preferencias se guardan en este dispositivo. Si entras con Google, tus favoritos y listas se guardan también en tu cuenta; este botón solo los borra de aquí."
@@ -655,6 +970,35 @@
           ${CFG.estadisticas ? `<p class="resumen" style="margin-top:.75rem">Contamos las visitas de forma anónima, sin cookies ni datos personales, para saber qué se consulta más (con <a class="enlace-suave" href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>).</p>` : ""}
         </section>
       </div>`;
+  }
+
+  // ---------- Compartir una ficha ----------
+  // Enlace /c/ID/ (vista previa con póster en los chats; lleva a la ficha de la app, #/obra/ID). En el móvil se abre el menú de compartir del propio teléfono
+  // (WhatsApp, Instagram, Telegram, Copiar…); en el ordenador, nuestra hoja con WhatsApp, Telegram, Correo y Copiar enlace.
+  function compartirObra(id) {
+    const o = E.porId.get(id); if (!o) return;
+    // /c/<id>/: página mínima con título y póster para la vista previa de WhatsApp, que lleva al momento a la ficha
+    // ?ref=compartir: para saber (en las estadísticas) cuánta gente llega por enlaces compartidos
+    const url = location.origin + location.pathname.replace(/[^/]*$/, "") + "c/" + id + "/?ref=compartir";
+    const que = o.tipo === "serie" ? "esta serie" : o.tipo === "pelicula" ? "esta película" : "esta obra";
+    const texto = `¡Ey! Descubre ${que} en La Safoteca: ${o.titulo}`;
+    const movil = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+    if (navigator.share && movil) { navigator.share({ title: o.titulo + " · La Safoteca", text: texto, url }).catch(() => {}); return; }
+    const enc = encodeURIComponent;
+    const opcion = (href, icono, nombre) => `<a class="compartir__opcion" href="${esc(href)}" target="_blank" rel="noopener">${icono}<span>${nombre}</span></a>`;
+    const h = hoja();
+    h.innerHTML = `<div class="hoja__cabecera"><h2 id="hoja-titulo">Compartir</h2><button class="boton boton--claro" type="button" data-accion="cerrar-hoja">Cerrar</button></div>
+      <div class="hoja__cuerpo">
+        <p class="compartir__mensaje">${esc(texto)}<br><span>${esc(url)}</span></p>
+        <div class="compartir">
+          ${opcion("https://wa.me/?text=" + enc(texto + " " + url), svg('<path d="M4 20l1.300-3.900A8 8 0 1 1 8 19z"/>'), "WhatsApp")}
+          ${opcion("https://t.me/share/url?url=" + enc(url) + "&text=" + enc(texto), svg('<path d="M21 4L3 11l6 2.500L11.500 20 15 15l5 4z"/>'), "Telegram")}
+          ${opcion("mailto:?subject=" + enc(o.titulo + " · La Safoteca") + "&body=" + enc(texto + "\n" + url), svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'), "Correo")}
+          <button class="compartir__opcion" type="button" data-accion="copiar-enlace" data-url="${esc(url)}">${svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>')}<span>Copiar enlace</span></button>
+        </div>
+      </div>`;
+    h.dataset.modo = "compartir";
+    if (!h.open) h.showModal();
   }
 
   // ---------- Cuenta: bloque de Ajustes ----------
@@ -733,12 +1077,20 @@
   }
   const repintarCuenta = () => {
     if (!CUENTA) return;
-    const b = $("#bloque-cuenta"); if (b) b.outerHTML = bloqueCuenta();
+    const b = $("#bloque-cuenta"); if (b) b.outerHTML = PERFIL ? bloqueCuentaDatos() : bloqueCuenta();
     const a = $("#aviso-cuenta"); if (a) a.outerHTML = avisoCuenta();
     const h = hoja();
     if (h && h.open && h.dataset.modo === "cuenta") {
       if (conSesion()) { const c = $("#hoja-cuenta"); if (c && !c.querySelector("[data-seguro]")) c.innerHTML = cuerpoHojaCuenta(); }
       else h.close();   // ha cerrado sesión o borrado la cuenta
+    }
+    if (window.SafotecaEtiquetas) window.SafotecaEtiquetas.cuentaCambiada(ctxEtiquetas());
+    pintarAvatar();
+    if (window.SafotecaPerfil) window.SafotecaPerfil.cuentaCambiada(ctxPerfil());
+    if (VALORAR) {
+      const uid = conSesion() && cuenta.fb ? cuenta.fb.uid() : null;
+      if (uid !== E.valorUid) { E.valorUid = uid; E.misValores.clear(); E.valLeido.clear(); E.valTodas = 0; const b = $("#bloque-valorar"); if (b && uid) leerMiValor(Number(b.dataset.obra)); }
+      repintarValorar();
     }
   };
 
@@ -780,6 +1132,30 @@
 
   // ---------- Hoja de filtros y avisos a evitar ----------
   const hoja = () => $("#hoja");
+  // Bienvenida (solo la primera visita en este dispositivo): qué es La Safoteca y qué no es (no emite series ni
+  // películas; lleva a las plataformas oficiales). Quien ya usaba la web (favoritos, listas o el aviso cerrado) no
+  // la ve.
+  function bienvenida() {
+    if (guardar.leer("bienvenida", false)) return;
+    if (E.introVista || E.favs.size || E.listas.length) { guardar.escribir("bienvenida", true); return; }
+    const h = hoja(); if (h.open) return;
+    const n = E.obras.length >= 20 ? `Más de ${Math.floor(E.obras.length / 10) * 10} obras` : "Series y películas";
+    // El mismo logotipo horizontal de la cabecera (con gorro en Navidad), como mucho al doble de alto.
+    const nav = document.documentElement.getAttribute("data-tema") === "navidad";
+    h.dataset.modo = "bienvenida";
+    h.innerHTML = `<div class="hoja__cuerpo bienvenida">
+        <picture class="bienvenida__logo"><source srcset="${nav ? "img/tema/logo-navidad-oscuro.webp" : "marca/logo-horizontal-oscuro.svg"}" media="(prefers-color-scheme: dark)"><img src="${nav ? "img/tema/logo-navidad.webp" : "marca/logo-horizontal.svg"}" alt="La Safoteca"></picture>
+        <h2 id="hoja-titulo" class="solo-lectores">Te damos la bienvenida a La Safoteca</h2>
+        <p class="bienvenida__lead">Somos un <b>archivo</b> de series y películas con representación lésbica y bisexual.</p>
+        <ul class="bienvenida__pasos">
+          <li><span aria-hidden="true">🔎</span><div><b>Busca y descubre</b><small>${n}, con nivel de representación y avisos de contenido.</small></div></li>
+          <li><span aria-hidden="true">📺</span><div><b>Te llevamos a la plataforma</b><small>Netflix, Filmin, Prime Video… te decimos dónde verlas, siempre en plataformas legales.</small></div></li>
+          <li><span aria-hidden="true">💜</span><div><b>Guarda y valora</b><small>Favoritos, listas${VALORAR ? " y valoraciones con liras" : ""}.</small></div></li>
+        </ul></div>
+      <div class="hoja__pie"><button class="boton bienvenida__ir" type="button" data-accion="cerrar-hoja">Empezar a explorar</button></div>`;
+    h.addEventListener("close", () => guardar.escribir("bienvenida", true), { once: true });
+    h.showModal();
+  }
 
   function gruposAvisos() {
     const g = new Map(); // clave -> { etiquetas: Map(nombre -> nº de obras), obras: Set(id) }
@@ -916,16 +1292,39 @@
     return { ruta, p: new URLSearchParams(qs) };
   }
 
+  const numFiltros = () => (rutaActual().ruta === "/catalogo" && E.F ? activos(E.F) : 0) + (E.evitar.size ? 1 : 0);
+  function botonFiltro() {
+    const n = numFiltros();
+    return `<button class="campo-buscar__filtro" type="button" data-accion="abrir-filtros" aria-label="${n ? `Filtros y avisos a evitar, ${n} activos` : "Filtros y avisos a evitar"}">${ICONO.filtro}${n ? `<span class="insignia" aria-hidden="true">${n}</span>` : ""}</button>`;
+  }
+  // Tu foto (o tu inicial, o un icono de persona sin sesión) arriba a la derecha: abre el perfil desde la derecha.
+  function pintarAvatar() {
+    if (!PERFIL) return;
+    let b = $("#btn-perfil");
+    if (!b) {
+      b = document.createElement("button");
+      b.id = "btn-perfil"; b.type = "button"; b.className = "cabecera__boton cabecera__perfil"; b.dataset.accion = "abrir-perfil";
+      $("#cabecera").appendChild(b);
+    }
+    const st = cuenta && cuenta.estado, u = st && st.usuaria;
+    b.hidden = !["/", "/catalogo", "/favoritos"].includes(rutaActual().ruta);
+    b.setAttribute("aria-label", u ? "Mi perfil" : "Mi perfil (sin cuenta)");
+    const nueva = u ? fotoCuenta(u, 34) : `<span class="cabecera__perfil-vacio">${ICONO.persona}</span>`;
+    if (b.dataset.pintado !== nueva) { b.innerHTML = nueva; b.dataset.pintado = nueva; }
+  }
   function ajustarCabecera() {
     const { ruta } = rutaActual();
     const izq = $("#btn-izq");
     const filtros = $("#btn-filtros");
     const raiz = ["/", "/catalogo", "/favoritos"].includes(ruta);
+    const secciones = $("#secciones"); if (secciones) secciones.hidden = !raiz;   // «Catálogo · Fragmentos» (F1), si la página la tiene
     $("#cabecera").dataset.vista = ruta === "/" ? "inicio" : ruta.split("/")[1] || "inicio";   // para los temas (calabazas solo en el inicio)
     izq.innerHTML = raiz ? ICONO.menu : ICONO.atras;
     izq.setAttribute("aria-label", raiz ? "Ajustes" : "Volver");
-    const hayFiltros = ruta === "/" || ruta === "/catalogo";
+    const hayFiltros = !PERFIL && (ruta === "/" || ruta === "/catalogo");
     filtros.hidden = !hayFiltros;
+    pintarAvatar();
+    $$(".campo-buscar__filtro").forEach((b) => { b.outerHTML = botonFiltro(); });
     if (hayFiltros) {
       const n = (ruta === "/catalogo" && E.F ? activos(E.F) : 0) + (E.evitar.size ? 1 : 0);
       filtros.innerHTML = ICONO.filtro + (n ? `<span class="insignia" aria-hidden="true">${n}</span>` : "");
@@ -934,7 +1333,7 @@
   }
 
   function pintarTabs(ruta) {
-    const t = (href, activa, icono, texto) => `<a class="tabs__enlace" href="${href}" ${activa ? 'aria-current="page"' : ""}><span class="tabs__icono">${icono}</span>${texto}</a>`;
+    const t = (href, activa, icono, texto) => `<a class="tabs__enlace" href="${href}" ${activa ? 'aria-current="page"' : ""}><span class="tabs__icono">${icono}</span><span class="tabs__texto">${texto}</span></a>`;
     $("#tabs").innerHTML = t("#/", ruta === "/", ICONO.inicio, "Inicio")
       + t("#/catalogo", ruta === "/catalogo", ICONO.claqueta, "Series y películas")
       + t("#/favoritos", ruta === "/favoritos", ICONO.corazon.replace("<svg ", '<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" '), "Favoritos");
@@ -967,6 +1366,11 @@
     document.head.appendChild(s);
   }
 
+  // «Leer más» solo si la sinopsis no cabe en 5 líneas.
+  function ajustarSinopsis() {
+    const p = $("#sinopsis"); if (!p) return;
+    if (p.scrollHeight > p.clientHeight + 4) p.nextElementSibling.hidden = false; else p.classList.remove("plegada");
+  }
   function pintar(arriba = true) {
     const { ruta, p } = rutaActual();
     const vista = $("#vista");
@@ -980,6 +1384,12 @@
       if (E.abrirAlCargar) { const m = E.abrirAlCargar; E.abrirAlCargar = null; abrirHoja(m); }
     } else if (ruta === "/favoritos") {
       vista.innerHTML = vistaFavoritos(p); titulo = "Favoritos"; doc = titulo + " · " + doc;
+    } else if (ruta === "/perfil" && PERFIL) {
+      titulo = "Mi cuenta"; doc = titulo + " · " + doc;
+      cargarVotos();   // «Para ti» usa también las relacionadas colectivas
+      vista.innerHTML = '<p class="cargando">Cargando…</p>';
+      cargarPerfil().then(() => window.SafotecaPerfil.vista(vista, ctxPerfil()))
+        .catch(() => { vista.innerHTML = '<div class="vacio"><p>No hemos podido cargar tu cuenta. Comprueba tu conexión.</p></div>'; });
     } else if (ruta === "/ajustes") {
       vista.innerHTML = vistaAjustes(); titulo = "Ajustes"; doc = titulo + " · " + doc;
     } else if (ruta === "/proponer" && CFG.proponer) {
@@ -987,9 +1397,17 @@
       vista.innerHTML = '<p class="cargando">Cargando el formulario…</p>';
       cargarProponer().then(() => window.SafotecaProponer.pintar(vista, { CFG, OBRAS: E.obras }))
         .catch(() => { vista.innerHTML = '<div class="vacio"><p>No hemos podido cargar el formulario. Comprueba tu conexión.</p></div>'; });
+    } else if (ruta === "/revision" && VOTAR) {
+      titulo = "Revisión"; doc = titulo + " · " + doc;
+      vista.innerHTML = '<p class="cargando">Cargando…</p>';
+      cargarEtiquetas().then(() => window.SafotecaEtiquetas.revision(vista, ctxEtiquetas()))
+        .catch(() => { vista.innerHTML = '<div class="vacio"><p>No hemos podido cargar la revisión. Comprueba tu conexión.</p></div>'; });
     } else if (ruta.startsWith("/obra/")) {
+      cargarVotos();
       const id = parseInt(ruta.split("/")[2], 10);
       vista.innerHTML = vistaObra(id);
+      ajustarSinopsis();
+      if (VALORAR) leerMiValor(id);
       const o = E.porId.get(id);
       titulo = o ? o.titulo : "Ficha"; doc = titulo + " · " + doc;
     } else {
@@ -1011,7 +1429,7 @@
       tit.firstChild.addEventListener("click", (ev) => {
         if (rutaActual().ruta === "/") { ev.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }
       });
-      const sinNombre = ruta === "/" || ruta.startsWith("/obra/");   // en la ficha: flecha + logo, sin nombre de pestaña
+      const sinNombre = PERFIL || ruta === "/" || ruta.startsWith("/obra/");   // en la ficha: flecha + logo, sin nombre de pestaña
       pag.hidden = sinNombre;
       pag.textContent = sinNombre ? "" : titulo;
     } else {
@@ -1087,13 +1505,6 @@
           refrescarNota(); ajustarCabecera();
           if (hoja().open) abrirHoja("filtros");
           break;
-        case "compartir-obra": compartirObra(Number(acc.dataset.id)); break;
-        case "copiar-enlace": {
-          const url = acc.dataset.url;
-          const hecho = () => { toast("Enlace copiado"); if (hoja().open) hoja().close(); };
-          if (navigator.clipboard) navigator.clipboard.writeText(url).then(hecho, () => toast(url)); else toast(url);
-          break;
-        }
         case "alternar-avisos": {
           const caja = $("#avisos-contenido"); const resumen = $("#avisos-resumen");
           const mostrar = caja.hidden;
@@ -1108,6 +1519,34 @@
           cargarCuenta().then(() => toast("Listo: pulsa «Continuar con Google»"))
             .catch(() => toast("No hemos podido conectar con Google. Comprueba tu conexión e inténtalo de nuevo."));
           break;
+        case "compartir-obra": compartirObra(Number(acc.dataset.id)); break;
+        case "abrir-perfil": abrirPerfil(); break;
+        case "abrir-filtros":
+          if (rutaActual().ruta === "/catalogo") abrirHoja("filtros");
+          else { E.abrirAlCargar = "filtros"; location.hash = "#/catalogo"; }
+          break;
+        case "cambiar-valor": { const b = $("#bloque-valorar"); if (b) abrirCambiarValor(Number(b.dataset.obra)); break; }
+        case "ir-valorar": {
+          const b = $("#bloque-valorar"); if (!b) break;
+          b.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+          setTimeout(() => { const c = $("#val-control"); if (c && c.tabIndex === 0) c.focus({ preventScroll: true }); }, 450);
+          break;
+        }
+        case "sinopsis": case "tematicas": {
+          const caja = $("#" + (acc.dataset.accion === "sinopsis" ? "sinopsis" : "tematicas"));
+          const abierta = !caja.classList.toggle("plegada");
+          acc.setAttribute("aria-expanded", String(abierta));
+          acc.textContent = acc.dataset.accion === "sinopsis" ? (abierta ? "Leer menos" : "Leer más") : (abierta ? "Ver menos" : `Ver las ${acc.dataset.n}`);
+          break;
+        }
+        case "etiquetas-votar": abrirVotar(Number(acc.dataset.id), acc.dataset.evTipo === "a" ? "a" : "t"); break;
+        case "etiqueta-duda": toast(`Varias personas creen que «${acc.dataset.nombre}» no encaja en esta obra. Lo estamos revisando.`, 4500); break;
+        case "copiar-enlace": {
+          const url = acc.dataset.url;
+          const hecho = () => { toast("Enlace copiado"); if (hoja().open) hoja().close(); };
+          if (navigator.clipboard) navigator.clipboard.writeText(url).then(hecho, () => toast(url)); else toast(url);
+          break;
+        }
         case "cuenta-hoja":
           if (conSesion()) abrirHojaCuenta(); else location.hash = "#/ajustes";
           break;
@@ -1131,8 +1570,9 @@
             guardar.borrar(); E.favs.clear(); E.evitar.clear(); E.listas = []; E.verAvisos = false; E.introVista = false;
             pintar(false); toast("Datos borrados de este dispositivo");
           } else {
+            const antes = acc.textContent;
             acc.dataset.seguro = "1"; acc.textContent = "Pulsa otra vez para borrar";
-            setTimeout(() => { if (acc.isConnected) { delete acc.dataset.seguro; acc.textContent = "Borrar favoritos y preferencias"; } }, 4000);
+            setTimeout(() => { if (acc.isConnected) { delete acc.dataset.seguro; acc.textContent = antes; } }, 4000);
           }
           break;
       }
@@ -1200,7 +1640,11 @@
     if (E.evitarCambiado || E.listasCambiado) { E.evitarCambiado = false; E.listasCambiado = false; const y = scrollY; pintar(false); scrollTo(0, y); }
     else ajustarCabecera();
   });
-  window.addEventListener("hashchange", () => { if (!E.cargado) return; E.navegado = true; if (hoja().open) hoja().close(); pintar(true); });
+  window.addEventListener("hashchange", () => {
+    if (!E.cargado) return; E.navegado = true; if (hoja().open) hoja().close();
+    const c = $("#cajon"); if (c && c.open) c.close();
+    pintar(true);
+  });
 
 
   // ---------- Buscador flotante (ya está también en PRO) ----------
@@ -1220,6 +1664,7 @@
       document.body.appendChild(f);
     }
     f.hidden = false; f.classList.remove("flotante--oculto");
+    if (PERFIL) lupaSegunScroll();
     const campo = $("#buscar-flotante");
     campo.value = ruta === "/catalogo" ? (p.get("q") || "") : "";
   }
@@ -1247,8 +1692,18 @@
     if (rutaActual().ruta !== "/catalogo") { location.hash = "#/catalogo" + (q ? "?q=" + encodeURIComponent(q) : ""); }
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#form-flotante") && !$("#form-flotante").hidden) { abrirFlotante(false); $("#btn-flotante").focus(); } });
+  // Navegación limpia: la lupa flotante solo aparece cuando el buscador de arriba ya no se ve
+  // (en Favoritos, que no tiene buscador, al bajar un poco).
+  function lupaSegunScroll() {
+    const f = $("#flotante"); if (!f || f.hidden || !$("#form-flotante").hidden) return;
+    const campo = $("#buscar-inicio") || $("#buscar"), cab = $("#cabecera");
+    const tope = cab ? cab.getBoundingClientRect().bottom : 0;
+    const arriba = campo ? campo.getBoundingClientRect().bottom > tope : scrollY < 200;
+    f.classList.toggle("flotante--oculto", arriba);
+  }
   let yPrev = 0;
   window.addEventListener("scroll", () => {
+    if (PERFIL) { lupaSegunScroll(); return; }
     const f = $("#flotante"); if (!f || f.hidden || !$("#form-flotante").hidden) return;
     const y = scrollY;
     if (y > yPrev + 8 && y > 120) f.classList.add("flotante--oculto");
@@ -1273,6 +1728,8 @@
       E.nAct = contar("actrices"); E.nDir = contar("directores");
       E.cargado = true;
       pintar(false);
+      bienvenida();
+      if (VALORAR) cargarVotos();   // medias de las tarjetas
       // quien ya entró con su cuenta en este dispositivo: se recupera la sesión sin frenar la primera pintura
       if (CUENTA && guardar.leer("cuenta", false)) setTimeout(() => cargarCuenta().catch(() => {}), 1200);
     } catch {
