@@ -821,6 +821,15 @@
     avisos += `</section>`;
 
     const dato = (k, v) => (v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : "");
+    // «Temporada» si es una sola, «Temporadas» si son varias (6 a 8, 7, 8, 3 y 4) y «Aparece en» para episodios sueltos.
+    const temporadas = (v) => {
+      v = String(v ?? "").trim();
+      if (!v) return "";
+      const s = v.replace(/^temporadas?\s*/i, "").replace(/^(\d+)\.0$/, "$1").trim();
+      if (/^\d+$/.test(s)) return dato("Temporada", s);
+      if (/^[\d\s,\-–ya]+$/i.test(s) && /\d/.test(s)) return dato("Temporadas", s);
+      return dato("Aparece en", v);
+    };
     // Actrices y dirección: cajita (con cuántas obras) solo si la persona está en más de una obra; si no, texto
     // Reparto y dirección (en «Explorar»): cajita pulsable con su número si la persona está en más de una obra;
     // si solo está en esta, cajita gris sin borde que no se pulsa. Mismo orden en que vienen.
@@ -866,7 +875,7 @@
               : VOTAR ? `<h3>Temáticas</h3>${votar("t", "¿Falta alguna temática?")}` : ""}
             ${personas("Reparto", "act", o.actrices, E.nAct)}${personas("Dirección", "dir", o.directores, E.nDir)}</section>` : ""}
           ${o.pais || o.temporadas || disp ? `<section class="bloque"><h2>Datos</h2><dl class="dato">
-            ${dato("País", o.pais)}${dato("Temporadas", o.temporadas)}${dato("En España", disp)}
+            ${dato("País", o.pais)}${temporadas(o.temporadas)}${dato("En España", disp)}
           </dl></section>` : ""}
           ${info || letterboxd ? `<section class="bloque"><h2>Más información</h2>${letterboxd ? `<div class="enlaces">${letterboxd}</div>` : ""}${info ? `<div class="chips">${info}</div>` : ""}</section>` : ""}
         </div>
