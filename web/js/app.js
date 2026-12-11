@@ -368,6 +368,8 @@
     const orden = {
       az,
       recientes: (a, b) => (b.anio || 0) - (a.anio || 0) || (b.publicada || "").localeCompare(a.publicada || "") || az(a, b),
+      // Del estreno más antiguo al más nuevo; las que no tienen año, al final.
+      antiguas: (a, b) => (a.anio || 9999) - (b.anio || 9999) || az(a, b),
       relevancia: (a, b) => String(a.relevancia || "Z").localeCompare(String(b.relevancia || "Z")) || az(a, b),
     }[f.orden] || az;
     return r.sort(orden);
@@ -543,7 +545,7 @@
           <div class="chips" role="group" aria-label="Tipo">${tipoChip("", "Todo")}${tipoChip("serie", "Series")}${tipoChip("pelicula", "Películas")}</div>
           <label class="solo-lectores" for="ordenar">Ordenar por</label>
           <select class="campo campo--ordenar" id="ordenar">
-            <option value="az">A–Z</option><option value="recientes">Más recientes</option><option value="relevancia">Nivel de relevancia</option>
+            <option value="az">A–Z</option><option value="recientes">Más recientes</option><option value="antiguas">Más antiguas</option><option value="relevancia">Nivel de relevancia</option>
           </select>
         </div>
         <div id="personas">${personasActivas(f)}</div>
