@@ -347,6 +347,13 @@ button { cursor: pointer; }
 .dato { display: grid; grid-template-columns: 8rem 1fr; gap: .25rem 1rem; margin: 0; }
 .dato dt { color: var(--tinta-suave); }
 .dato dd { margin: 0; }
+.dato__info { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; margin-left: .3rem; padding: 0; vertical-align: .05em;
+  border-radius: 50%; border: 1.5px solid currentColor; background: none; color: var(--violeta); font: italic 700 .75rem/1 var(--serif); cursor: pointer; }
+.dato__info[aria-expanded="true"] { background: var(--violeta); color: var(--papel); }
+.dato__info::after { content: ""; position: absolute; inset: -.6rem; }   /* zona táctil más grande */
+.dato__info { position: relative; }
+.dato .dato__nota { grid-column: 1 / -1; margin: .15rem 0 .35rem; padding: .55rem .75rem; border-radius: .6rem; background: var(--suave); color: var(--tinta); font-size: .875rem; line-height: 1.4; }
+.dato .dato__nota[hidden] { display: none; }
 details.explica { margin-top: .75rem; color: var(--tinta-suave); }
 details.explica summary { cursor: pointer; font-weight: 600; color: var(--violeta); }
 details.explica p { margin-top: .5rem; }
