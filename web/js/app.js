@@ -826,8 +826,10 @@
       v = String(v ?? "").trim();
       if (!v) return "";
       const s = v.replace(/^temporadas?\s*/i, "").replace(/^(\d+)\.0$/, "$1").trim();
-      if (/^\d+$/.test(s)) return dato("Temporada", s);
-      if (/^[\d\s,\-–ya]+$/i.test(s) && /\d/.test(s)) return dato("Temporadas", s);
+      // «i» que explica que no son las temporadas de la serie, sino aquellas con un personaje sáfico.
+      const conInfo = (k, val, nota) => `<dt>${k}<button class="dato__info" type="button" data-accion="info-temporadas" aria-expanded="false" aria-controls="nota-temporadas" aria-label="Qué significa">i</button></dt><dd>${esc(val)}</dd><dd class="dato__nota" id="nota-temporadas" hidden>${nota}</dd>`;
+      if (/^\d+$/.test(s)) return conInfo("Temporada", s, "Nº de temporada en la que aparece un personaje sáfico.");
+      if (/^[\d\s,\-–ya]+$/i.test(s) && /\d/.test(s)) return conInfo("Temporadas", s, "Temporadas en las que aparece un personaje sáfico.");
       return dato("Aparece en", v);
     };
     // Actrices y dirección: cajita (con cuántas obras) solo si la persona está en más de una obra; si no, texto
@@ -875,7 +877,7 @@
               : VOTAR ? `<h3>Temáticas</h3>${votar("t", "¿Falta alguna temática?")}` : ""}
             ${personas("Reparto", "act", o.actrices, E.nAct)}${personas("Dirección", "dir", o.directores, E.nDir)}</section>` : ""}
           ${o.pais || o.temporadas || disp ? `<section class="bloque"><h2>Datos</h2><dl class="dato">
-            ${dato("País", o.pais)}${temporadas(o.temporadas)}${dato("En España", disp)}
+            ${temporadas(o.temporadas)}${dato("País", o.pais)}${dato("En España", disp)}
           </dl></section>` : ""}
           ${info || letterboxd ? `<section class="bloque"><h2>Más información</h2>${letterboxd ? `<div class="enlaces">${letterboxd}</div>` : ""}${info ? `<div class="chips">${info}</div>` : ""}</section>` : ""}
         </div>
@@ -1548,6 +1550,12 @@
           const abierta = !caja.classList.toggle("plegada");
           acc.setAttribute("aria-expanded", String(abierta));
           acc.textContent = acc.dataset.accion === "sinopsis" ? (abierta ? "Leer menos" : "Leer más") : (abierta ? "Ver menos" : `Ver las ${acc.dataset.n}`);
+          break;
+        }
+        case "info-temporadas": {
+          const nota = $("#nota-temporadas");
+          nota.hidden = !nota.hidden;
+          acc.setAttribute("aria-expanded", String(!nota.hidden));
           break;
         }
         case "etiquetas-votar": abrirVotar(Number(acc.dataset.id), acc.dataset.evTipo === "a" ? "a" : "t"); break;
