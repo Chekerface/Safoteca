@@ -1158,12 +1158,11 @@
     h.dataset.modo = "bienvenida";
     h.innerHTML = `<div class="hoja__cuerpo bienvenida">
         <picture class="bienvenida__logo"><source srcset="${nav ? "img/tema/logo-navidad-oscuro.webp" : "marca/logo-horizontal-oscuro.svg"}" media="(prefers-color-scheme: dark)"><img src="${nav ? "img/tema/logo-navidad.webp" : "marca/logo-horizontal.svg"}" alt="La Safoteca"></picture>
-        <h2 id="hoja-titulo" class="solo-lectores">Te damos la bienvenida a La Safoteca</h2>
-        <p class="bienvenida__lead">Somos un <b>archivo</b> de series y películas con representación lésbica y bisexual.</p>
+        <p class="bienvenida__lead" id="hoja-titulo">Te damos la bienvenida a La Safoteca, somos un <b>archivo</b> de series y películas con representación lésbica y bisexual.</p>
         <ul class="bienvenida__pasos">
-          <li><span aria-hidden="true">🔎</span><div><b>Busca y descubre</b><small>${n}, con nivel de representación y avisos de contenido.</small></div></li>
+          <li><span aria-hidden="true">🔎</span><div><b>Busca y descubre</b><small>${n}, con la relevancia del personaje sáfico (A, B, C) y avisos de contenido.</small></div></li>
           <li><span aria-hidden="true">📺</span><div><b>Te llevamos a la plataforma</b><small>Netflix, Filmin, Prime Video… te decimos dónde verlas, siempre en plataformas legales.</small></div></li>
-          <li><span aria-hidden="true">💜</span><div><b>Guarda y valora</b><small>Favoritos, listas${VALORAR ? " y valoraciones con liras" : ""}.</small></div></li>
+          <li><span aria-hidden="true">💜</span><div><b>Guarda y valora</b><small>${VALORAR ? "Crea listas, guarda tus favoritos y dales tu puntuación en liras." : "Crea listas y guarda tus favoritos."}</small></div></li>
         </ul></div>
       <div class="hoja__pie"><button class="boton bienvenida__ir" type="button" data-accion="cerrar-hoja">Empezar a explorar</button></div>`;
     h.addEventListener("close", () => guardar.escribir("bienvenida", true), { once: true });
