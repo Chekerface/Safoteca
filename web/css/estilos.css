@@ -804,7 +804,8 @@ textarea.prop-campo { resize: vertical; }
 .pt-motivo b { font-weight: 600; color: var(--violeta); }
 .pt-vacio { display: flex; gap: 1rem; align-items: center; padding: 1rem 1.1rem; border: 1.5px dashed var(--lila); border-radius: 16px; background: var(--superficie); }
 .pt-vacio p { font-size: .9375rem; }
-.pt-vacio__lira { flex: none; width: 56px; height: 44px; background: url("../marca/lira.png") center / contain no-repeat; }
+.pt-vacio__lira { flex: none; width: 56px; height: 60px; background: url("../marca/buholira.svg") center / contain no-repeat; }   /* el búholira entero */
+@media (prefers-color-scheme: dark) { .pt-vacio__lira { background-image: url("../marca/buholira-blanco.svg"); } }
 .pt-progreso { height: 8px; border-radius: 999px; background: var(--suave); margin: .6rem 0 .3rem; overflow: hidden; }
 .pt-progreso span { display: block; height: 100%; background: var(--violeta); }
 /* Panel del perfil: tu foto y tu nombre llevan a «Mi cuenta» */
