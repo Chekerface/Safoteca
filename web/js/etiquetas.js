@@ -83,7 +83,7 @@
     h.dataset.modo = "etiquetas";
     h.innerHTML = `<div class="hoja__cabecera"><h2 id="hoja-titulo">${S.tipo === "a" ? "Avisos de contenido" : "Temáticas"}</h2><button class="boton boton--claro" type="button" data-accion="cerrar-hoja">Cerrar</button></div>
       <div class="hoja__cuerpo" id="ev-cuerpo"></div>
-      <div class="hoja__pie"><button class="boton" type="button" data-accion="cerrar-hoja">Listo</button></div>`;
+      <div class="hoja__pie"><button class="boton" type="button" data-accion="cerrar-hoja">Enviar sugerencia</button></div>`;
     pintarHoja();
     eventos(h);
     if (!h.open) h.showModal();
@@ -113,8 +113,8 @@
       ? new Date(X.E.votos.generado).toLocaleDateString("es-ES", { day: "numeric", month: "long" }) : "";
     cuerpo.innerHTML = `
       <p class="ev-intro">${S.tipo === "a"
-        ? `¿Encajan estos avisos con <b>${esc(o.titulo)}</b>? Dinos si alguno sobra y sugiere los que faltan.`
-        : `¿Encajan estas temáticas con <b>${esc(o.titulo)}</b>? Dinos si alguna sobra y sugiere las que faltan.`} El equipo lo revisa antes de cambiar la ficha.</p>
+        ? `¿Encajan estos avisos con <b>${esc(o.titulo)}</b>? Ayúdanos a mejorar.`
+        : `¿Encajan estas temáticas con <b>${esc(o.titulo)}</b>? Ayúdanos a mejorar.`}</p>
       ${acceso}
       <section class="ev-grupo">${S.tipo === "a"
         ? `${tags.a.length ? "" : '<p class="resumen">Esta ficha no tiene avisos. Si echas alguno en falta, sugiérelo.</p>'}${bloque("a", tags.a, V, listo)}`
