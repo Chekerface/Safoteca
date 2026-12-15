@@ -1329,7 +1329,7 @@
     const izq = $("#btn-izq");
     const filtros = $("#btn-filtros");
     const raiz = ["/", "/catalogo", "/favoritos"].includes(ruta);
-    $("#secciones").hidden = !raiz;   // «Catálogo · Fragmentos», centrado, en Inicio, Series y películas y Favoritos (F1)
+    const secciones = $("#secciones"); if (secciones) secciones.hidden = !raiz;   // «Catálogo · Fragmentos» (F1), si la página la tiene
     $("#cabecera").dataset.vista = ruta === "/" ? "inicio" : ruta.split("/")[1] || "inicio";   // para los temas (calabazas solo en el inicio)
     izq.innerHTML = raiz ? ICONO.menu : ICONO.atras;
     izq.setAttribute("aria-label", raiz ? "Ajustes" : "Volver");

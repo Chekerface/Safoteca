@@ -168,7 +168,13 @@ def contar_pares(valoraciones, obras, minimo=MIN_PERSONAS_PAR):
 def leer_firestore(entorno):
     import firebase_admin
     from firebase_admin import credentials, firestore
-    cred = credentials.Certificate(json.loads(os.environ["FIREBASE_VOTOS"]))
+    datos = json.loads(os.environ["FIREBASE_VOTOS"])
+    # Seguro: la clave de PRE no puede escribir en PRO ni al revés (cada entorno tiene su proyecto de Firebase).
+    proyecto = datos.get("project_id", "")
+    if (entorno == "pre") != proyecto.endswith("-pre"):
+        raise SystemExit(f"La clave es del proyecto «{proyecto}», que no es el de {entorno.upper()}: no se cuenta nada.")
+    print(f"Firebase: proyecto {proyecto} (entorno {entorno})")
+    cred = credentials.Certificate(datos)
     app = firebase_admin.initialize_app(cred, name=f"votos-{entorno}")
     db = firestore.client(app)
     base = db.collection("entornos").document(entorno)
