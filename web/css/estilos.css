@@ -759,6 +759,15 @@ textarea.prop-campo { resize: vertical; }
 .pf-enlaces > * span { flex: 1; }
 .pf-enlaces small { color: var(--tinta-suave); font-size: .875rem; font-weight: 600; }
 .pf-enlaces > :not(.pf-enlaces__suave)::after { content: "›"; color: var(--violeta); font-size: 1.35rem; line-height: 1; }
+/* Accesos directos de «Mi perfil» en el panel: un poco metidos y con un punto lila, debajo de «Mi perfil». */
+.pf-enlaces > .pf-enlaces__padre { border-bottom: 0; }
+.pf-enlaces > .pf-sub { display: grid; min-height: 0; padding: 0 0 .35rem; cursor: default; }
+.pf-enlaces > .pf-sub::after { content: none; }
+.pf-sub a { display: flex; align-items: center; gap: .5rem; min-height: 2.6rem; padding: .35rem .1rem .35rem 1rem; color: var(--tinta); font: 500 .95rem var(--sans); text-decoration: none; }
+.pf-sub a::before { content: ""; flex: none; width: .35rem; height: .35rem; border-radius: 50%; background: var(--lila); }
+.pf-sub a span { flex: 1; }
+.pf-sub a::after { content: "›"; color: var(--violeta); font-size: 1.2rem; line-height: 1; }
+.pf-sec { scroll-margin-top: 5rem; }
 .pf-enlaces__suave { color: var(--tinta-suave) !important; font-weight: 500 !important; }
 /* Página «Mi cuenta» (#/perfil) */
 .perfil { display: grid; gap: 1.5rem; max-width: 40rem; margin: 0 auto; }
