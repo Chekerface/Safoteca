@@ -54,13 +54,33 @@ window.SAFOTECA_CONFIG = {
   // La barra cuenta las obras publicadas desde la fecha "desde" (se calcula sola, no se edita a mano).
   // Para una campaña nueva, cambia "id" (así vuelve a salir a quien cerró la anterior), las fechas y el objetivo.
   campana: { id: "oct2026", desde: "2026-10-13", hasta: "2026-11-20", objetivo: 25 },
-  // Botón «avisar de un enlace roto» en las fichas. Se rellena con el bloque que escribe el script
-  // tools/formulario/reportar_enlaces.gs al ejecutarlo; mientras sea null el botón no aparece.
-  reporteEnlaces: { url: "https://docs.google.com/forms/d/e/1FAIpQLSd21ZYeq0VawPGXW_RAt1R-Pgg6dCYQZMHxrPwxp0c4lwjfJg/viewform", campos: { id: "entry.1329433313", obra: "entry.1547440425", plataforma: "entry.110345365", enlace: "entry.682423969" }},
+  // Formulario «Dónde ver una obra» (tools/formulario/reportar_enlaces.gs): la bandera deja marcado «Un enlace no funciona»
+  // y «Avísanos» (obras sin enlace) «La he visto en una plataforma». null = sin bandera ni «Avísanos».
+  reporteEnlaces: { url: "https://docs.google.com/forms/d/e/1FAIpQLSd21ZYeq0VawPGXW_RAt1R-Pgg6dCYQZMHxrPwxp0c4lwjfJg/viewform", campos: { id: "entry.1329433313", obra: "entry.1547440425", plataforma: "entry.110345365", enlace: "entry.682423969", motivo: "entry.842778061" }, motivos: { visto: "La he visto en una plataforma", roto: "Un enlace no funciona" } },
   // Estadísticas de visitas anónimas, sin cookies (GoatCounter). Solo cuentan en la web oficial, nunca en PRE.
   // Panel: https://lasafoteca.goatcounter.com · null = sin estadísticas.
   estadisticas: "https://lasafoteca.goatcounter.com/count",
   // Opcional: enlace o correo para sugerencias (por ejemplo "mailto:..." o una URL).
   contacto: "",
   // Obras relacionadas: se calculan al exportar los datos (tools/relacionadas.py, donde están los pesos).
+  // Votar temáticas y avisos (necesita «cuentas»). En la ficha: «¿Sobra o falta alguna temática o aviso?».
+  // La ficha marca una etiqueta como «confirmada» (con su número) o «en duda» (borde discontinuo y «?»)
+  // solo cuando tiene al menos «minimo» votos:
+  //   - confirmada: al menos «confirmada» (0,75 = 75 %) de esos votos dicen que encaja.
+  //   - en duda: más votos dicen que sobra que que encaja (y el equipo no ha decidido que se queda).
+  // Los recuentos se calculan cada noche (acción «Publicar web»). Revisión del equipo: #/revision.
+  // null = sin votos.
+  votarEtiquetas: { minimo: 5, confirmada: 0.75 },
+  // Valorar las obras con liras (necesita «cuentas»): de media lira a 5. La media sale en la ficha y en las tarjetas
+  // solo cuando hay al menos «minimo» valoraciones. Se calcula cada noche (acción «Publicar web»). null = sin liras.
+  valorar: { minimo: 3 },
+  // «Mi perfil» y navegación limpia: tu foto arriba a la derecha abre el perfil desde la derecha («Avisos que evito»,
+  // «Mi cuenta» → #/perfil, «Cerrar sesión»); barra de abajo solo con iconos; sin el nombre de la pestaña arriba;
+  // el filtro dentro del buscador; aviso de contenidos en una línea; la lupa flotante solo al bajar. false = como antes.
+  perfil: true,
+  // Fase 4: «a quien le gustó esta, también le gustó…» mejora las obras relacionadas de la ficha (y, con ellas,
+  // «Para ti»). El recuento de cada noche publica las parejas de obras que han valorado bien (3,5 liras o más) las
+  // mismas personas, solo con 5 o más personas. peso: cuánto cuenta frente al parecido por contenido;
+  // confianza: con cuántas personas el par cuenta la mitad de «peso». null = solo por contenido.
+  relacionadasColectivas: { peso: 1, confianza: 10 },
 };

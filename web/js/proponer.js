@@ -156,7 +156,7 @@
   const poner = (nombre, v) => { const el = $(`[name="${CSS.escape(nombre)}"]`); if (el && v != null && v !== "") el.value = v; };
 
   // ---------- borrador: lo escrito se guarda en este navegador hasta que se envía ----------
-  const CLAVE_BORRADOR = "safoteca.proponer.borrador";
+  const CLAVE_BORRADOR = ((window.SAFOTECA_CONFIG || {}).almacen || "safoteca.") + "proponer.borrador";
   const DIAS_BORRADOR = 30;
   let tGuardar = null, restaurando = false;
   function leerFormulario() {

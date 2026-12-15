@@ -12,6 +12,8 @@ enlace y se ordenan por número de avisos. Para cada enlace se indica:
   * una sugerencia: REVISAR si la comprobación falla o hay 3 o más avisos; VER si tiene avisos pero no hay más
     pruebas; RESUELTO si ya no está.
 No modifica la base de datos: la corrección se hace como siempre (plantilla, formulario o a mano).
+Los enlaces BUENOS que nos mandan (obras sin enlace o el enlace correcto de uno roto) se preparan con
+tools/enlaces_formulario.py, que crea el Excel para «Editar obras».
 """
 import argparse, csv, json, re, sys
 from collections import Counter, defaultdict
@@ -41,7 +43,7 @@ def main():
     grupos = defaultdict(lambda: {"id": "", "obra": "", "plat": "", "url": "", "motivos": Counter(), "coment": [], "fechas": []})
     n_filas = 0
     for _, f in leer_filas(abrir_hoja(a.archivo, False)):
-        url = str(f.get("enlace") or "").strip()
+        url = str(f.get("enlace que no funciona") or f.get("enlace") or "").strip()   # la pregunta se renombró en 12/2026
         if not url:
             continue
         n_filas += 1

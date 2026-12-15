@@ -45,6 +45,39 @@ service cloud.firestore {
     // Solo se puede votar una obra que existe: la lista la escribe cada noche tools/contar_votos.py.
     // Hasta que se ejecute por primera vez (con el secreto FIREBASE_VOTOS) no se puede votar.
     function obraExiste(e, obra) { return obra in get(/databases/$(database)/documents/entornos/$(e)/publico/obras).data.ids; }
+    // Límites contra abusos (7/12/2026):
+    //  1. Como mucho 30 obras distintas al día por persona. Cada voto se guarda junto (en el mismo lote) con
+    //     limites/{uid} = {ts: hora del servidor, obras: [ids de hoy]}; el día es el del servidor (UTC).
+    //  2. Temáticas o avisos que NO están en las listas (texto propio) solo con permiso: confianza/{uid}.nuevas, que
+    //     escribe cada noche tools/contar_votos.py (haber enviado una obra con «Proponer» y valorado 5).
+    //     Las de las listas (publico/catalogo) las puede sugerir cualquiera.
+    function rutaDoc(e, col, id) { return /databases/$(database)/documents/entornos/$(e)/$(col)/$(id); }
+    function votoDeHoy(e, obra) {
+      let r = rutaDoc(e, 'limites', request.auth.uid);
+      return existsAfter(r) && getAfter(r).data.ts == request.time && obra in getAfter(r).data.obras;
+    }
+    function nuevasPermitidas(e, d) {
+      return d.nuevas.size() == 0
+        || (resource != null && d.nuevas == resource.data.nuevas)
+        || get(rutaDoc(e, 'publico', 'catalogo')).data.claves.hasAll(d.nuevas)
+        || (exists(rutaDoc(e, 'confianza', request.auth.uid)) && get(rutaDoc(e, 'confianza', request.auth.uid)).data.nuevas == true);
+    }
+    match /entornos/{e}/limites/{uid} {
+      allow get, delete: if entornoValido(e) && esElla(uid);
+      allow create, update: if entornoValido(e) && esElla(uid)
+        && request.resource.data.keys().hasOnly(['ts', 'obras'])
+        && request.resource.data.ts == request.time
+        && request.resource.data.obras is list && request.resource.data.obras.size() >= 1 && request.resource.data.obras.size() <= 30
+        && (resource == null || resource.data.ts.date() != request.time.date()
+              ? request.resource.data.obras.size() == 1
+              : request.resource.data.obras.hasAll(resource.data.obras)
+                && request.resource.data.obras.size() <= resource.data.obras.size() + 1);
+    }
+    // La escribe la acción nocturna; cada persona solo lee (y puede borrar) la suya.
+    match /entornos/{e}/confianza/{uid} {
+      allow get, delete: if entornoValido(e) && esElla(uid);
+      allow create, update, list: if false;
+    }
     match /entornos/{e}/sugerencias/{doc} {
       allow get: if entornoValido(e) && (esSuyo(doc) || esEquipo(e));
       allow list: if entornoValido(e) && (esEquipo(e) || (conSesion() && resource.data.uid == request.auth.uid));
@@ -56,7 +89,9 @@ service cloud.firestore {
         && obraExiste(e, request.resource.data.obra)
         && listaCorta(request.resource.data.encaja, 80) && listaCorta(request.resource.data.sobra, 80)
         && listaCorta(request.resource.data.nuevas, 10)
-        && request.resource.data.actualizado == request.time;
+        && request.resource.data.actualizado == request.time
+        && votoDeHoy(e, request.resource.data.obra)
+        && nuevasPermitidas(e, request.resource.data);
     }
 
     // ---------- ACTIVO (PRE): valoraciones con liras ----------
