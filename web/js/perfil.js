@@ -65,17 +65,41 @@
       <div class="pf-cifra"><b>${m}</b><span>tu media</span></div>` : ""}
       <div class="pf-cifra"><b>${X.E.favs.size}</b><span>favoritos</span></div></div>`;
   }
+  // Accesos directos a las partes de «Mi perfil». Solo salen las que tienen algo: «Para ti» si ya hay recomendaciones,
+  // «Mis listas» si hay favoritos o listas, «Mis valoraciones» y «Mis sugerencias» si has mandado alguna.
+  function accesos() {
+    if (!sesion() || !P.vals) return "";
+    const E = X.E, a = [];
+    if (P.vals.length + E.favs.size >= PT.minimo && paraTi().lista.length) a.push(["pf-t-pt", "Para ti"]);
+    if (E.favs.size || E.listas.length) a.push(["pf-t-lis", "Mis listas"]);
+    if (X.VALORAR && P.vals.length) a.push(["pf-t-val", "Mis valoraciones"]);
+    if (P.sugs && P.sugs.length) a.push(["pf-t-sug", "Mis sugerencias"]);
+    a.push(["pf-t-dat", "Tus datos"]);
+    return `<div class="pf-sub">${a.map(([sec, t]) => `<a href="#/perfil" data-pf="ir" data-sec="${sec}"><span>${t}</span></a>`).join("")}</div>`;
+  }
+  // Ir a una parte de «Mi perfil»: abre la página si hace falta y baja hasta esa sección cuando ya está pintada.
+  function irA(sec) {
+    if (!location.hash.startsWith("#/perfil")) location.hash = "#/perfil";
+    let n = 0;
+    const buscar = () => {
+      const h = document.getElementById(sec);
+      if (h) { (h.closest(".pf-sec") || h).scrollIntoView({ block: "start" }); return; }
+      if (++n < 40) setTimeout(buscar, 75);
+    };
+    setTimeout(buscar, 30);
+  }
   function pintarCajon() {
     const c = $("#cajon"); if (!c) return;
     const ev = X.E.evitar.size;
     const entrar = sesion() ? "" : (X.CFG.cuentas ? `<div class="cajon__entrar"><p>Entra con tu cuenta de Google para tener tus favoritos y tus valoraciones en todos tus dispositivos.</p>
         <button class="boton" type="button" data-accion="cuenta-entrar">${X.esc(X.textoEntrar())}</button></div>` : "");
     c.innerHTML = `<div class="cajon__panel">
-      <div class="pf-cab"><a class="pf-cab__enlace" href="#/perfil" data-pf="cuenta" aria-label="Ir a Mi cuenta">${cabecera(52)}</a><button class="cajon__cerrar" type="button" data-pf="cerrar" aria-label="Cerrar">${X.ICONO.cerrar}</button></div>
+      <div class="pf-cab"><a class="pf-cab__enlace" href="#/perfil" data-pf="cuenta" aria-label="Ir a Mi perfil">${cabecera(52)}</a><button class="cajon__cerrar" type="button" data-pf="cerrar" aria-label="Cerrar">${X.ICONO.cerrar}</button></div>
       ${sesion() ? cifras() : entrar}
       <nav class="pf-enlaces" aria-label="Tu perfil">
         <button type="button" data-pf="evitar"><span>Avisos que evito</span>${ev ? `<small>${ev}</small>` : ""}</button>
-        <a href="#/perfil" data-pf="cuenta"><span>Mi cuenta</span></a>
+        <a class="pf-enlaces__padre" href="#/perfil" data-pf="cuenta"><span>Mi perfil</span></a>
+        ${accesos()}
         ${sesion() ? '<button type="button" class="pf-enlaces__suave" data-accion="cuenta-salir"><span>Cerrar sesión</span></button>' : ""}
       </nav></div>`;
   }
@@ -91,6 +115,7 @@
         const a = e.target.closest("[data-pf]"); if (!a) return;
         if (a.dataset.pf === "cerrar") c.close();
         else if (a.dataset.pf === "evitar") { c.close(); X.abrirEvitar(); }
+        else if (a.dataset.pf === "ir") { e.preventDefault(); c.close(); irA(a.dataset.sec); }
         else if (a.dataset.pf === "cuenta" && location.hash.startsWith("#/perfil")) { e.preventDefault(); c.close(); }
       });
       // Deslizar hacia la derecha cierra el panel.
