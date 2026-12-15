@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generado": "2026-12-11T11:47:21+00:00",
+  "generado": "2026-12-15T15:07:30+00:00",
   "total": 362
  },
  "obras": [
@@ -22829,13 +22829,19 @@
     "Matthew Warchus"
    ],
    "donde_ver": [
-    "https://www.filmin.es/pelicula/pride"
+    "https://www.filmin.es/pelicula/pride",
+    "https://efilm.online/audiovisual-detail/436401/pride"
    ],
    "plataformas": [
     {
      "n": "Filmin",
      "p": "ES",
      "u": "https://www.filmin.es/pelicula/pride"
+    },
+    {
+     "n": "eFilm",
+     "p": "ES",
+     "u": "https://efilm.online/audiovisual-detail/436401/pride"
     }
    ],
    "info": [
@@ -30658,13 +30664,19 @@
     "Catherine Corsini"
    ],
    "donde_ver": [
-    "https://www.filmin.es/pelicula/un-amor-de-verano"
+    "https://www.filmin.es/pelicula/un-amor-de-verano",
+    "https://efilm.online/audiovisual-detail/437495/a-summer-love"
    ],
    "plataformas": [
     {
      "n": "Filmin",
      "p": "ES",
      "u": "https://www.filmin.es/pelicula/un-amor-de-verano"
+    },
+    {
+     "n": "eFilm",
+     "p": "ES",
+     "u": "https://efilm.online/audiovisual-detail/437495/a-summer-love"
     }
    ],
    "info": [
@@ -31345,13 +31357,19 @@
     "Martin Provost"
    ],
    "donde_ver": [
-    "https://www.filmin.es/pelicula/violette"
+    "https://www.filmin.es/pelicula/violette",
+    "https://efilm.online/audiovisual-detail/437498/violette"
    ],
    "plataformas": [
     {
      "n": "Filmin",
      "p": "ES",
      "u": "https://www.filmin.es/pelicula/violette"
+    },
+    {
+     "n": "eFilm",
+     "p": "ES",
+     "u": "https://efilm.online/audiovisual-detail/437498/violette"
     }
    ],
    "info": [
