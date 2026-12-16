@@ -216,6 +216,9 @@
 
   // ---------- Página «Mi cuenta» (#/perfil) ----------
   let vistaEl = null;
+  // La página de Mi perfil usa el mismo contenedor que las demás pantallas: solo se pinta si seguimos en #/perfil
+  // (si no, al valorar desde una ficha se pintaba Mi perfil encima de la ficha).
+  const enPerfil = () => !!(vistaEl && vistaEl.isConnected && /^#\/perfil(\?|$)/.test(location.hash));
   const norm = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
   function sugerencias() {
     const filas = []; let confirmadas = 0;
@@ -398,7 +401,7 @@
   });
 
   function pintarVista() {
-    if (!vistaEl || !vistaEl.isConnected) return;
+    if (!enPerfil()) return;
     const E = X.E, conCuenta = sesion();
     let html = `<h1 class="solo-lectores">Mi cuenta</h1><div class="perfil">
       <div class="pf-cab">${cabecera(56)}</div>${conCuenta ? cifras() : ""}`;
@@ -483,7 +486,7 @@
     cargar().then(pintarVista);
   }
   document.addEventListener("click", (e) => {
-    if (!vistaEl || !vistaEl.isConnected || !vistaEl.contains(e.target)) return;
+    if (!enPerfil() || !vistaEl.contains(e.target)) return;
     const o = e.target.closest("[data-pf-orden]"); if (o) { P.orden = o.dataset.pfOrden; return pintarVista(); }
     if (e.target.closest("[data-pf-todas]")) { P.todas = !P.todas; return pintarVista(); }
     if (e.target.closest("[data-pf-todas-sug]")) { P.todasSug = !P.todasSug; return pintarVista(); }
@@ -507,7 +510,7 @@
   document.addEventListener("safoteca:votos", () => pintarVista());
   function cuentaCambiada(ctx) {
     X = ctx;
-    const c = $("#cajon"), enVista = vistaEl && vistaEl.isConnected;
+    const c = $("#cajon"), enVista = enPerfil();
     if (!(c && c.open) && !enVista) return;
     const uid = sesion() ? X.cuenta().fb.uid() : null;
     if (uid !== P.uid) { P.vals = null; P.sugs = null; cargar().then(() => { if (c && c.open) pintarCajon(); pintarVista(); }); }
