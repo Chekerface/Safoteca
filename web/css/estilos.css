@@ -892,3 +892,5 @@ textarea.prop-campo { resize: vertical; }
 .resumen-anio__rejilla span { font-size: .78rem; opacity: .9; }
 .resumen-anio__posters { display: flex; gap: .5rem; justify-content: center; margin-top: .3rem; }
 .resumen-anio__posters .poster { width: 72px; height: 108px; object-fit: cover; border-radius: 8px; }
+
+.campana--prop .acciones { margin-top: .85rem; }
