@@ -218,6 +218,8 @@
     const id = Number(c.dataset.obra), p = puntosEn(c, e.clientX);
     // Con una valoración ya dada, un toque no la cambia: abre la hoja para cambiarla (evita cambios sin querer).
     if (E.misValores.get(id)) { abrirCambiarValor(id); return; }
+    // Con «La he visto», la primera valoración también se confirma en la hoja (nota tocada + «Vista el» de hoy).
+    if (VISTAS && E.misValores.has(id)) { abrirCambiarValor(id, p); return; }
     valorar(id, p);
   });
   document.addEventListener("pointermove", (e) => {
@@ -234,6 +236,7 @@
     const id = Number(e.target.dataset.obra), p = E.misValores.get(id); if (p === undefined) return;
     if (p && ["ArrowRight", "ArrowUp", "ArrowLeft", "ArrowDown", "Home", "End", "Enter", " "].includes(e.key)) { e.preventDefault(); abrirCambiarValor(id); return; }
     const n = { ArrowRight: p + 1, ArrowUp: p + 1, ArrowLeft: p - 1, ArrowDown: p - 1, Home: 0, End: 10 }[e.key];
+    if (VISTAS && ["ArrowRight", "ArrowUp", "End", "Enter", " "].includes(e.key)) { e.preventDefault(); abrirCambiarValor(id, n || 1); return; }
     if (n === undefined) return;
     e.preventDefault(); valorar(id, Math.max(0, Math.min(10, n)));
   });
@@ -247,33 +250,49 @@
     if (c.id === "val-visto") { const n = $(c.checked ? "#val-fecha" : "#val-visto"); if (n) n.focus(); }
   });
   // Hoja «Cambiar tu valoración»: solo guarda al pulsar «Guardar»; «Quitar» pide un segundo toque.
-  const CV = { id: 0, nuevo: 0, quitar: false };
-  function abrirCambiarValor(id) {
-    const o = E.porId.get(id), p = E.misValores.get(id); if (!o || !p) return;
-    Object.assign(CV, { id, nuevo: p, quitar: false });
+  // Con «La he visto» (VISTAS) sirve también para la primera valoración («Valorar», con la nota tocada) y lleva la
+  // casilla «Vista el [fecha]» (marcada con hoy la primera vez; si ya la tenía, con su fecha).
+  const CV = { id: 0, nuevo: 0, quitar: false, primera: false, vista: "", vistaAntes: "" };
+  function abrirCambiarValor(id, inicial) {
+    const o = E.porId.get(id), p = E.misValores.get(id) || 0; if (!o) return;
+    const primera = !p; if (primera && !(VISTAS && inicial)) return;
+    const v = primera ? hoyISO() : E.misVistas.get(id) || "";
+    Object.assign(CV, { id, nuevo: primera ? inicial : p, quitar: false, primera, vista: v, vistaAntes: primera ? "" : v });
     const h = hoja(); h.dataset.modo = "valor";
-    h.innerHTML = `<div class="hoja__cabecera"><h2 id="hoja-titulo">Cambiar tu valoración</h2></div>
+    h.innerHTML = `<div class="hoja__cabecera"><h2 id="hoja-titulo">${primera ? "Valorar" : "Cambiar tu valoración"}</h2></div>
       <div class="hoja__cuerpo cv-cuerpo" id="cv-cuerpo"></div>
-      <div class="hoja__pie"><button class="boton" type="button" id="cv-guardar" disabled>Guardar</button><button class="boton boton--claro" type="button" data-accion="cerrar-hoja">Cancelar</button></div>`;
+      <div class="hoja__pie"><button class="boton" type="button" id="cv-guardar" disabled>${primera ? "Guardar valoración" : "Guardar"}</button><button class="boton boton--claro" type="button" data-accion="cerrar-hoja">Cancelar</button></div>`;
     pintarCambiarValor();
     if (!h.open) h.showModal();
     const c = $("#cv-control"); if (c) c.focus();
   }
   function pintarCambiarValor(foco) {
-    const o = E.porId.get(CV.id), p = E.misValores.get(CV.id), cuerpo = $("#cv-cuerpo"); if (!o || !cuerpo) return;
+    const o = E.porId.get(CV.id), p = E.misValores.get(CV.id) || 0, cuerpo = $("#cv-cuerpo"); if (!o || !cuerpo) return;
     cuerpo.innerHTML = `<div class="cv-obra">${poster(o)}<div><b>${esc(o.titulo)}</b><small>${esc([TIPO[o.tipo], anios(o)].filter(Boolean).join(" "))}</small></div></div>
-      <p class="cv-antes">Ahora: <b>${textoValor(p)}</b>. Toca las liras para elegir la nueva nota.</p>
+      <p class="cv-antes">${CV.primera ? (VISTAS ? "Elige tu nota. Puedes desmarcar «Vista» si aún no la has visto." : "Elige tu nota.") : `Ahora: <b>${textoValor(p)}</b>. Toca las liras para elegir la nueva nota.`}</p>
       <div class="val-fila cv-fila"><span class="liras liras--control" id="cv-control" role="slider" tabindex="0" aria-label="Nueva valoración"
         aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="${CV.nuevo / 2}" aria-valuetext="${textoValor(CV.nuevo)}">${lirasHTML(CV.nuevo / 2)}</span>
         <span class="val-texto">${textoValor(CV.nuevo)}</span></div>
-      <p><button type="button" class="enlace-suave boton-texto cv-quitar" id="cv-quitar">${CV.quitar ? "Toca otra vez para quitarla" : "Quitar mi valoración"}</button></p>`;
-    const g = $("#cv-guardar"); if (g) g.disabled = CV.nuevo === p;
+      ${VISTAS ? `<div class="cv-vista"><label><input type="checkbox" id="cv-visto"${CV.vista ? " checked" : ""}> ${CV.vista ? "Vista el" : "La he visto"}</label>
+        ${CV.vista ? `<input type="date" id="cv-fecha" value="${CV.vista}" max="${hoyISO()}" aria-label="Día en que la viste">` : ""}</div>` : ""}
+      ${CV.primera ? "" : `<p><button type="button" class="enlace-suave boton-texto cv-quitar" id="cv-quitar">${CV.quitar ? "Toca otra vez para quitarla" : "Quitar mi valoración"}</button></p>`}`;
+    const g = $("#cv-guardar"); if (g) g.disabled = !CV.nuevo || (CV.nuevo === p && CV.vista === CV.vistaAntes);
     if (foco) { const c = $(foco); if (c) c.focus(); }
   }
   function cerrarCambiarValor(puntos) {
     const id = CV.id; hoja().close();
-    if (puntos !== undefined && E.misValores.has(id)) valorar(id, puntos);
+    if (puntos === undefined || !E.misValores.has(id)) return;
+    if (VISTAS && puntos) E.misVistas.set(id, CV.vista);
+    valorar(id, puntos, CV.primera && VISTAS && CV.vista ? "Guardado: la has visto" : undefined);
   }
+  document.addEventListener("change", (e) => {
+    const h = hoja(); if (!h.open || h.dataset.modo !== "valor") return;
+    const c = e.target.closest && e.target.closest("#cv-visto, #cv-fecha"); if (!c) return;
+    if (c.id === "cv-visto") CV.vista = c.checked ? (CV.vistaAntes || hoyISO()) : "";
+    else if (c.value) CV.vista = c.value > hoyISO() ? hoyISO() : c.value;
+    else return;
+    pintarCambiarValor(c.id === "cv-visto" ? (CV.vista ? "#cv-fecha" : "#cv-visto") : "#cv-fecha");
+  });
   document.addEventListener("click", (e) => {
     const h = hoja(); if (!h.open || h.dataset.modo !== "valor") return;
     const c = e.target.closest("#cv-control");
