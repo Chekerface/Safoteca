@@ -237,7 +237,8 @@
   // ---------- Vistas, propósitos y resumen del año (config.js → vistas) ----------
   // Todo se calcula en el dispositivo con tus valoraciones (cada una lleva el día en que la viste) y un único
   // documento privado «usuarias/{uid}/privado/propositos» = { anios: { "2027": {peliculas, series, clasicas, tematicas} } }.
-  const PROP = [["peliculas", "Películas", "películas"], ["series", "Series", "series"], ["clasicas", "Clásicas (anteriores al 2000)", "clásicas"], ["tematicas", "Temáticas distintas", "temáticas distintas"]];
+  // Clásicas: de hace 20 años o más respecto al año del propósito (en 2027, de 2007 o anteriores).
+  const PROP = [["peliculas", "Películas", "películas"], ["series", "Series", "series"], ["clasicas", "Clásicas", "clásicas"], ["tematicas", "Temáticas distintas", "temáticas distintas"]];
   const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   const fechaCorta = (v) => { const [a, m, d] = v.split("-").map(Number); return `${d} ${MESES[m - 1].slice(0, 3)}`; };
   // Vistas de un año: [{obra, puntos, vista}] con la obra, de la más reciente a la más antigua.
@@ -247,7 +248,7 @@
     const vs = vistasDe(anio), tem = new Set();
     vs.forEach((v) => (v.o.tematicas || []).forEach((t) => tem.add(t)));
     return { vs, peliculas: vs.filter((v) => v.o.tipo === "pelicula").length, series: vs.filter((v) => v.o.tipo === "serie").length,
-      clasicas: vs.filter((v) => v.o.anio && v.o.anio < 2000).length, tematicas: tem.size };
+      clasicas: vs.filter((v) => v.o.anio && v.o.anio <= anio - 20).length, tematicas: tem.size };
   }
   // Temporada (config.js → vistas.temporada = { desde: "MM-DD", hasta: "MM-DD" }, p. ej. del 28/12 al 31/01): en ella
   // se abre el resumen del año (en enero, el del año que acaba de terminar) y, en su parte de diciembre, se pueden
@@ -313,7 +314,7 @@
   }
   function pintarPropositos(foco) {
     const l = $("#prop-lista"); if (!l) return;
-    l.innerHTML = PROP.map(([k, nombre]) => `<li><span id="prop-${k}">${nombre}</span><span class="prop-num">
+    l.innerHTML = PROP.map(([k, nombre]) => `<li><span id="prop-${k}">${nombre}${k === "clasicas" ? ` (${PR.anio - 20} o anteriores)` : ""}</span><span class="prop-num">
       <button type="button" data-prop="${k}" data-d="-1" aria-label="Menos ${nombre.toLowerCase()}"${PR.v[k] ? "" : " disabled"}>−</button>
       <b aria-live="polite" aria-describedby="prop-${k}">${PR.v[k]}</b>
       <button type="button" data-prop="${k}" data-d="1" aria-label="Más ${nombre.toLowerCase()}">+</button></span></li>`).join("");
