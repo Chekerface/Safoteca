@@ -249,11 +249,17 @@
     return { vs, peliculas: vs.filter((v) => v.o.tipo === "pelicula").length, series: vs.filter((v) => v.o.tipo === "serie").length,
       clasicas: vs.filter((v) => v.o.anio && v.o.anio < 2000).length, tematicas: tem.size };
   }
-  // Calendario: del 15 de diciembre al 31 de enero se abre el resumen del año (en enero, el del año que acaba de
-  // terminar) y, en esas dos semanas de diciembre, se pueden poner ya los propósitos del año que viene.
+  // Temporada (config.js → vistas.temporada = { desde: "MM-DD", hasta: "MM-DD" }, p. ej. del 28/12 al 31/01): en ella
+  // se abre el resumen del año (en enero, el del año que acaba de terminar) y, en su parte de diciembre, se pueden
+  // poner ya los propósitos del año que viene. Sin temporada (null, PRE) salen siempre, para poder probarlo.
+  // Los propósitos del año en curso se pueden poner y ver siempre.
   function calendario() {
-    const h = new Date(), a = h.getFullYear(), m = h.getMonth(), dic = m === 11 && h.getDate() >= 15;
-    return { anio: a, proximo: dic ? a + 1 : 0, resumen: dic ? a : m === 0 ? a - 1 : 0 };
+    const h = new Date(), a = h.getFullYear(), m = h.getMonth(), t = (X.CFG.vistas && X.CFG.vistas.temporada) || null;
+    const hoy = `${String(m + 1).padStart(2, "0")}-${String(h.getDate()).padStart(2, "0")}`;
+    const dentro = !t || (t.desde <= t.hasta ? hoy >= t.desde && hoy <= t.hasta : hoy >= t.desde || hoy <= t.hasta);
+    if (!dentro) return { anio: a, proximo: 0, resumen: 0 };
+    const enero = m === 0 && (!t || t.desde > t.hasta);   // la parte de enero de una temporada que cruza el año
+    return { anio: a, proximo: enero ? 0 : a + 1, resumen: enero ? a - 1 : a };
   }
   function barraProposito(anio, c) {
     const pr = (P.props || {})[anio] || {};

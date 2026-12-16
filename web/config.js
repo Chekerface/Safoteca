@@ -72,9 +72,11 @@ window.SAFOTECA_CONFIG = {
   // el filtro dentro del buscador; aviso de contenidos en una línea; la lupa flotante solo al bajar. false = como antes.
   perfil: true,
   // «La he visto» (necesita «valorar»): al valorar se apunta el día en que la viste (marcado por defecto con el de
-  // hoy). En «Mi perfil»: «Vistas en AAAA», tus propósitos del año y el resumen del año (del 15 de diciembre al 31
-  // de enero), que se puede compartir como imagen. Necesita las reglas de Firestore nuevas. false = como antes.
-  vistas: true,
+  // hoy). En «Mi perfil»: «Vistas en AAAA», tus propósitos del año y el resumen del año, que se puede compartir como
+  // imagen. Necesita las reglas de Firestore nuevas. null = como antes.
+  // temporada: cuándo salen el resumen del año y los propósitos del año que viene ("MM-DD"). null = siempre (PRE,
+  // para probarlo). En PRO irá { desde: "12-28", hasta: "01-31" }.
+  vistas: { temporada: null },
   // Fase 4: «a quien le gustó esta, también le gustó…» mejora las obras relacionadas de la ficha (y, con ellas,
   // «Para ti»). El recuento de cada noche publica las parejas de obras que han valorado bien (3,5 liras o más) las
   // mismas personas, solo con 5 o más personas. peso: cuánto cuenta frente al parecido por contenido;
