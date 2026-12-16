@@ -136,6 +136,7 @@ export async function crear(cfg, g) {
     async borrarCuenta() {
       const u = auth.currentUser; if (!u) return;
       await F.deleteDoc(ref(u.uid));
+      await F.deleteDoc(F.doc(db, "entornos", entorno, "usuarias", u.uid, "privado", "propositos")).catch(() => {});
       // también sus votos de temáticas y avisos
       const sug = await F.getDocs(F.query(F.collection(db, "entornos", entorno, "sugerencias"), F.where("uid", "==", u.uid)));
       await Promise.all(sug.docs.map((d) => F.deleteDoc(d.ref)));
