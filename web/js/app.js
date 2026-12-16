@@ -304,7 +304,7 @@
   })));
   const ctxPerfil = () => ({
     CFG, E, esc, toast, poster, lirasHTML, decimal, textoValor, TIPO, anios, conSesion, textoEntrar, fotoCuenta, ICONO, VALORAR,
-    tarjeta, tieneEvitado, relIds, VISTAS, vistaDe, hoyISO, hoja,
+    tarjeta, tieneEvitado, relIds, VISTAS, vistaDe, hoyISO, hoja, calendarioVistas,
     cuenta: () => cuenta, abrirEvitar: () => abrirHoja("evitar"), cambiarValor: (id) => abrirCambiarValor(id),
   });
   function abrirPerfil() {
@@ -476,6 +476,51 @@
     const hechas = E.obras.filter((o) => o.publicada && o.publicada.slice(0, 10) >= c.desde).length;
     return { c, hechas, falta: Math.max(0, c.objetivo - hechas) };
   }
+  // ---------- Propósitos del año (config.js → vistas) ----------
+  // Temporada (vistas.temporada = { desde: "MM-DD", hasta: "MM-DD" }; en PRO del 28/12 al 31/01): la tarjeta de
+  // propósitos del Inicio, el resumen del año (en enero, el del año que acaba de terminar) y, en la parte de
+  // diciembre, los propósitos del año que viene. null = siempre (PRE, para probarlo).
+  function calendarioVistas() {
+    const h = new Date(), a = h.getFullYear(), m = h.getMonth(), t = (CFG.vistas && CFG.vistas.temporada) || null;
+    const hoy = hoyISO().slice(5);
+    const dentro = !t || (t.desde <= t.hasta ? hoy >= t.desde && hoy <= t.hasta : hoy >= t.desde || hoy <= t.hasta);
+    if (!dentro) return { anio: a, dentro, proximo: 0, resumen: 0 };
+    const enero = m === 0 && (!t || t.desde > t.hasta);   // la parte de enero de una temporada que cruza el año
+    return { anio: a, dentro, proximo: enero ? 0 : a + 1, resumen: enero ? a - 1 : a };
+  }
+  // Tarjeta del Inicio durante la temporada: invita a ponerse propósitos (sin cuenta, a entrar). Desaparece al
+  // ponerlos o con «Ahora no» (hasta la temporada siguiente). Con cuenta lee una vez el documento de propósitos.
+  E.propUid = null; E.propAnios = null;   // años en los que esta persona ya tiene propósitos
+  const anioPropInicio = () => { const c = calendarioVistas(); return VISTAS && c.dentro ? c.proximo || c.anio : 0; };
+  async function leerPropAnios(uid) {
+    try {
+      const f = cuenta.fb, d = await f.F.getDoc(f.F.doc(f.db, "entornos", f.entorno, "usuarias", uid, "privado", "propositos"));
+      if (E.propUid !== uid) return;
+      E.propAnios = new Set(Object.keys((d.exists() && d.data().anios) || {}));
+    } catch (e) { console.warn("[propositos]", e); return; }
+    repintarPropInicio();
+  }
+  function cuerpoPropInicio() {
+    const anio = anioPropInicio();
+    if (!anio || guardar.leer("propositosCerrada", "") === String(anio)) return "";
+    const con = conSesion() && cuenta && cuenta.fb;
+    if (con) {
+      const uid = cuenta.fb.uid();
+      if (E.propUid !== uid) { E.propUid = uid; E.propAnios = null; leerPropAnios(uid); }
+      if (!E.propAnios || E.propAnios.has(String(anio))) return "";
+    } else if (!CUENTA || guardar.leer("cuenta", false)) return "";   // sin cuentas, o la sesión aún se está cargando
+    const cuando = anio > new Date().getFullYear() ? "el año que viene" : "este año";
+    return `<aside class="campana campana--prop" aria-labelledby="prop-inicio-t"><div class="campana__texto">
+        <h2 id="prop-inicio-t">Tus propósitos para ${anio}</h2>
+        <p>¿Cuántas películas y series quieres ver ${cuando}? ${con ? "Ponte un propósito y sigue cómo vas desde Mi perfil." : "Entra con tu cuenta para ponerte un propósito y seguir cómo vas."}</p>
+        <div class="acciones">
+          ${con ? `<button class="boton" type="button" data-accion="prop-inicio" data-anio="${anio}">Ponerme propósitos</button>` : `<button class="boton" type="button" data-accion="cuenta-entrar">${textoEntrar()}</button>`}
+          <button class="boton boton--claro" type="button" data-accion="cerrar-prop-inicio" data-anio="${anio}">Ahora no</button>
+        </div></div></aside>`;
+  }
+  const tarjetaPropositos = () => (anioPropInicio() ? `<div id="prop-inicio">${cuerpoPropInicio()}</div>` : "");
+  function repintarPropInicio() { const el = $("#prop-inicio"); if (el) el.innerHTML = cuerpoPropInicio(); }
+  document.addEventListener("safoteca:propositos", (e) => { E.propAnios = new Set(e.detail.anios); repintarPropInicio(); });
   function tarjetaCampana() {
     const k = campana();
     if (!k || E.campanaCerrada === k.c.id) return "";
@@ -535,7 +580,7 @@
       </aside>`;
     const buscador = `<form role="search" id="form-buscar-inicio" class="buscador-inicio"><label class="solo-lectores" for="buscar-inicio">Buscar por título o actriz</label>
       ${campoBuscar({ id: "buscar-inicio", valor: "", formulario: true })}</form>`;
-    return `<h1 class="solo-lectores">La Safoteca</h1>${buscador}${intro}${tarjetaCampana()}${notaOcultas()}
+    return `<h1 class="solo-lectores">La Safoteca</h1>${buscador}${intro}${tarjetaCampana()}${tarjetaPropositos()}${notaOcultas()}
       ${grupos.map((g, i) => (g.tipo === "novedades"
         ? seccion("s-novedades", "Novedades", nov, "#/catalogo?orden=recientes")
         : seccion("s-grupo-" + i, esc(g.titulo), (g.ids || []).map((id) => v.find((o) => o.id === id)).filter(Boolean), "", g.mas))).join("")}`;
@@ -1127,6 +1172,7 @@
     if (window.SafotecaEtiquetas) window.SafotecaEtiquetas.cuentaCambiada(ctxEtiquetas());
     pintarAvatar();
     if (window.SafotecaPerfil) window.SafotecaPerfil.cuentaCambiada(ctxPerfil());
+    if (VISTAS) repintarPropInicio();
     if (VALORAR) {
       const uid = conSesion() && cuenta.fb ? cuenta.fb.uid() : null;
       if (uid !== E.valorUid) { E.valorUid = uid; E.misValores.clear(); E.valLeido.clear(); E.valTodas = 0; const b = $("#bloque-valorar"); if (b && uid) leerMiValor(Number(b.dataset.obra)); }
@@ -1533,6 +1579,8 @@
         }
         case "abrir-evitar": abrirHoja("evitar"); break;
         case "cerrar-hoja": hoja().close(); break;
+        case "prop-inicio": { const a = Number(acc.dataset.anio); cargarPerfil().then(() => window.SafotecaPerfil.propositos(a, ctxPerfil())).catch(() => toast("No se ha podido abrir. Comprueba tu conexión.")); break; }
+        case "cerrar-prop-inicio": guardar.escribir("propositosCerrada", acc.dataset.anio); repintarPropInicio(); break;
         case "cerrar-campana": { const k = campana(); if (k) { E.campanaCerrada = k.c.id; guardar.escribir("campana", k.c.id); } pintar(false); break; }
         case "cerrar-intro": E.introVista = true; guardar.escribir("intro", true); pintar(false); break;
         case "quitar-filtros":

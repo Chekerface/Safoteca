@@ -250,17 +250,11 @@
     return { vs, peliculas: vs.filter((v) => v.o.tipo === "pelicula").length, series: vs.filter((v) => v.o.tipo === "serie").length,
       clasicas: vs.filter((v) => v.o.anio && v.o.anio <= anio - 20).length, tematicas: tem.size };
   }
-  // Temporada (config.js → vistas.temporada = { desde: "MM-DD", hasta: "MM-DD" }, p. ej. del 28/12 al 31/01): en ella
-  // se abre el resumen del año (en enero, el del año que acaba de terminar) y, en su parte de diciembre, se pueden
-  // poner ya los propósitos del año que viene. Sin temporada (null, PRE) salen siempre, para poder probarlo.
-  // Los propósitos del año en curso se pueden poner y ver siempre.
+  // Temporada: app.js → calendarioVistas() (config.js → vistas.temporada). Los propósitos del año en curso se pueden
+  // poner y ver siempre. El resumen del año solo existe desde vistas.resumenDesde (el primero, el de 2027).
   function calendario() {
-    const h = new Date(), a = h.getFullYear(), m = h.getMonth(), t = (X.CFG.vistas && X.CFG.vistas.temporada) || null;
-    const hoy = `${String(m + 1).padStart(2, "0")}-${String(h.getDate()).padStart(2, "0")}`;
-    const dentro = !t || (t.desde <= t.hasta ? hoy >= t.desde && hoy <= t.hasta : hoy >= t.desde || hoy <= t.hasta);
-    if (!dentro) return { anio: a, proximo: 0, resumen: 0 };
-    const enero = m === 0 && (!t || t.desde > t.hasta);   // la parte de enero de una temporada que cruza el año
-    return { anio: a, proximo: enero ? 0 : a + 1, resumen: enero ? a - 1 : a };
+    const c = X.calendarioVistas(), desde = (X.CFG.vistas && X.CFG.vistas.resumenDesde) || 0;
+    return { ...c, resumen: c.resumen && c.resumen >= desde ? c.resumen : 0 };
   }
   function barraProposito(anio, c) {
     const pr = (P.props || {})[anio] || {};
@@ -328,6 +322,7 @@
     try {
       await f.F.setDoc(f.F.doc(f.db, "entornos", f.entorno, "usuarias", f.uid(), "privado", "propositos"), { anios, actualizado: f.F.serverTimestamp() });
       P.props = anios; X.hoja().close(); X.toast("Propósitos guardados"); pintarVista();
+      document.dispatchEvent(new CustomEvent("safoteca:propositos", { detail: { anios: Object.keys(anios) } }));
     } catch (e) { console.warn("[propositos]", e); X.toast("No se han podido guardar. Inténtalo de nuevo."); }
   }
   document.addEventListener("click", (e) => {
@@ -520,5 +515,19 @@
     pintarVista();
   }
 
-  window.SafotecaPerfil = { abrirCajon, vista, cuentaCambiada };
+  // Desde la tarjeta del Inicio: lee solo el documento de propósitos (si no estaba ya) y abre la hoja.
+  async function propositos(anio, ctx) {
+    X = ctx; if (!sesion()) return;
+    const f = X.cuenta().fb, uid = f.uid();
+    if (P.uid !== uid || !P.props) {
+      try {
+        const d = await f.F.getDoc(f.F.doc(f.db, "entornos", f.entorno, "usuarias", uid, "privado", "propositos"));
+        if (P.uid !== uid) { P.uid = uid; P.vals = null; P.sugs = null; P.leido = 0; }
+        P.props = d.exists() ? d.data().anios || {} : {};
+      } catch (e) { console.warn("[propositos]", e); X.toast("No se han podido cargar tus propósitos. Comprueba tu conexión."); return; }
+    }
+    abrirPropositos(anio);
+  }
+
+  window.SafotecaPerfil = { abrirCajon, vista, cuentaCambiada, propositos };
 })();
