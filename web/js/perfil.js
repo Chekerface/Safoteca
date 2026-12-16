@@ -6,7 +6,8 @@
 (function () {
   "use strict";
   let X = null;                       // contexto que pasa app.js
-  const P = { conf: null, hoy: 0, uid: null, vals: null, sugs: null, error: "", orden: "nota", todas: false, todasSug: false, cargando: null, leido: 0 };
+  const P = { conf: null, hoy: 0, uid: null, vals: null, sugs: null, error: "", orden: "nota", todas: false, todasSug: false, cargando: null, leido: 0,
+    props: null, todasVistas: false };
   const RELEER = 10 * 60000;   // capacidad: abrir otra vez el panel o «Mi cuenta» en 10 minutos no vuelve a leer Firebase
   const $ = (s) => document.querySelector(s);
 
@@ -31,15 +32,17 @@
       X.CFG.votarEtiquetas ? col("sugerencias") : Promise.resolve({ docs: [] }),
       X.CFG.votarEtiquetas ? doc("confianza") : null,
       X.CFG.votarEtiquetas ? doc("limites") : null,
-    ]).then(([v, s, c, l]) => {
+      X.VISTAS ? f.F.getDoc(f.F.doc(f.db, "entornos", f.entorno, "usuarias", uid, "privado", "propositos")).catch(() => null) : null,
+    ]).then(([v, s, c, l, pr]) => {
       if (P.uid !== uid) return;
       P.conf = c && c.exists() ? c.data() : { propuso: false, valoraciones: 0, nuevas: false };
       const lim = l && l.exists() ? l.data() : null, dia = lim && fechaDe(lim.ts);
       P.hoy = dia && dia.toISOString().slice(0, 10) === new Date().toISOString().slice(0, 10) ? (lim.obras || []).length : 0;
       P.error = "";
       P.vals = v.docs.map((d) => d.data()).filter((d) => d.puntos > 0 && X.E.porId.has(d.obra))
-        .map((d) => ({ obra: d.obra, puntos: d.puntos | 0, fecha: fechaDe(d.actualizado) }));
-      P.vals.forEach((d) => X.E.misValores.set(d.obra, d.puntos));
+        .map((d) => ({ obra: d.obra, puntos: d.puntos | 0, fecha: fechaDe(d.actualizado), vista: X.VISTAS ? X.vistaDe(d) : "" }));
+      P.vals.forEach((d) => { X.E.misValores.set(d.obra, d.puntos); if (X.VISTAS) X.E.misVistas.set(d.obra, d.vista); });
+      P.props = pr && pr.exists() ? pr.data().anios || {} : {};
       if (X.VALORAR) X.E.valTodas = Date.now();
       P.leido = Date.now();
       P.sugs = s.docs.map((d) => d.data()).filter((d) => X.E.porId.has(d.obra));
@@ -231,6 +234,173 @@
     });
     return { filas, confirmadas };
   }
+  // ---------- Vistas, propósitos y resumen del año (config.js → vistas) ----------
+  // Todo se calcula en el dispositivo con tus valoraciones (cada una lleva el día en que la viste) y un único
+  // documento privado «usuarias/{uid}/privado/propositos» = { anios: { "2027": {peliculas, series, clasicas, tematicas} } }.
+  const PROP = [["peliculas", "Películas", "películas"], ["series", "Series", "series"], ["clasicas", "Clásicas (anteriores al 2000)", "clásicas"], ["tematicas", "Temáticas distintas", "temáticas distintas"]];
+  const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const fechaCorta = (v) => { const [a, m, d] = v.split("-").map(Number); return `${d} ${MESES[m - 1].slice(0, 3)}`; };
+  // Vistas de un año: [{obra, puntos, vista}] con la obra, de la más reciente a la más antigua.
+  const vistasDe = (anio) => (P.vals || []).filter((v) => v.vista && v.vista.startsWith(anio + "-"))
+    .map((v) => ({ ...v, o: X.E.porId.get(v.obra) })).filter((v) => v.o).sort((a, b) => b.vista.localeCompare(a.vista));
+  function cuentaAnio(anio) {
+    const vs = vistasDe(anio), tem = new Set();
+    vs.forEach((v) => (v.o.tematicas || []).forEach((t) => tem.add(t)));
+    return { vs, peliculas: vs.filter((v) => v.o.tipo === "pelicula").length, series: vs.filter((v) => v.o.tipo === "serie").length,
+      clasicas: vs.filter((v) => v.o.anio && v.o.anio < 2000).length, tematicas: tem.size };
+  }
+  // Temporada (config.js → vistas.temporada = { desde: "MM-DD", hasta: "MM-DD" }, p. ej. del 28/12 al 31/01): en ella
+  // se abre el resumen del año (en enero, el del año que acaba de terminar) y, en su parte de diciembre, se pueden
+  // poner ya los propósitos del año que viene. Sin temporada (null, PRE) salen siempre, para poder probarlo.
+  // Los propósitos del año en curso se pueden poner y ver siempre.
+  function calendario() {
+    const h = new Date(), a = h.getFullYear(), m = h.getMonth(), t = (X.CFG.vistas && X.CFG.vistas.temporada) || null;
+    const hoy = `${String(m + 1).padStart(2, "0")}-${String(h.getDate()).padStart(2, "0")}`;
+    const dentro = !t || (t.desde <= t.hasta ? hoy >= t.desde && hoy <= t.hasta : hoy >= t.desde || hoy <= t.hasta);
+    if (!dentro) return { anio: a, proximo: 0, resumen: 0 };
+    const enero = m === 0 && (!t || t.desde > t.hasta);   // la parte de enero de una temporada que cruza el año
+    return { anio: a, proximo: enero ? 0 : a + 1, resumen: enero ? a - 1 : a };
+  }
+  function barraProposito(anio, c) {
+    const pr = (P.props || {})[anio] || {};
+    const filas = PROP.filter(([k]) => pr[k] > 0).map(([k, , txt]) => {
+      const n = Math.min(c[k], pr[k]), pct = Math.round((n / pr[k]) * 100);
+      return `<li><span>${c[k]} de ${pr[k]} ${txt}${c[k] >= pr[k] ? " · ¡cumplido!" : ""}</span>
+        <span class="pp-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${pr[k]}" aria-valuenow="${n}"><i style="width:${pct}%"></i></span></li>`;
+    });
+    return filas.length ? `<ul class="pf-prop">${filas.join("")}</ul>` : "";
+  }
+  function seccionAnio() {
+    const cal = calendario(), A = cal.anio, c = cuentaAnio(A), esc = X.esc;
+    let html = "";
+    // Resumen del año
+    if (cal.resumen) {
+      const r = cuentaAnio(cal.resumen);
+      if (r.vs.length) html += `<button type="button" class="pf-resumen" data-pf-resumen="${cal.resumen}">
+        <span><b>Tu ${cal.resumen} en La Safoteca</b><small>${r.vs.length} ${r.vs.length === 1 ? "obra vista" : "obras vistas"} · descúbrelo y compártelo</small></span><span aria-hidden="true">›</span></button>`;
+    }
+    // Propósitos
+    const tiene = (a) => PROP.some(([k]) => ((P.props || {})[a] || {})[k] > 0);
+    let prop = "";
+    if (tiene(A)) prop += `<div class="pf-prop-caja"><h3>Tus propósitos para ${A}</h3>${barraProposito(A, c)}
+      <button type="button" class="enlace-suave boton-texto" data-pf-propositos="${A}">Cambiar</button></div>`;
+    if (cal.proximo) prop += tiene(cal.proximo)
+      ? `<div class="pf-prop-caja"><h3>Tus propósitos para ${cal.proximo}</h3><p class="resumen">${PROP.filter(([k]) => P.props[cal.proximo][k] > 0).map(([k, , txt]) => `${P.props[cal.proximo][k]} ${txt}`).join(" · ")}. Empiezan a contar el 1 de enero.</p>
+        <button type="button" class="enlace-suave boton-texto" data-pf-propositos="${cal.proximo}">Cambiar</button></div>`
+      : `<button type="button" class="boton" data-pf-propositos="${cal.proximo}">Ponte tus propósitos para ${cal.proximo}</button>`;
+    else if (!tiene(A)) prop += `<p class="resumen"><button type="button" class="enlace-suave boton-texto" data-pf-propositos="${A}">Ponte un propósito para ${A}</button>: cuántas películas o series quieres ver este año.</p>`;
+    html += `<section class="pf-sec" aria-labelledby="pf-t-prop"><h2 id="pf-t-prop">Propósitos</h2>${prop}</section>`;
+    // Vistas del año
+    const vis = P.todasVistas ? c.vs : c.vs.slice(0, 5);
+    html += `<section class="pf-sec" aria-labelledby="pf-t-vis"><h2 id="pf-t-vis">Vistas en ${A} <small>${c.vs.length}</small></h2>`;
+    html += !c.vs.length ? `<p class="resumen">Cuando valores una obra, marca «La he visto» y aparecerá aquí con su fecha.</p>`
+      : `<ul class="pf-lista">${vis.map((v) => `<li class="pf-val pf-val--vista"><a class="pf-val__poster" href="#/obra/${v.o.id}" tabindex="-1" aria-hidden="true">${X.poster(v.o)}</a>
+          <div><a href="#/obra/${v.o.id}">${esc(v.o.titulo)}</a><div class="pf-val__meta">${esc([X.TIPO[v.o.tipo], X.anios(v.o)].filter(Boolean).join(" "))}</div></div>
+          <span class="pf-fecha">${fechaCorta(v.vista)}</span></li>`).join("")}</ul>
+        ${c.vs.length > 5 ? `<p class="pf-mas"><button class="enlace-suave boton-texto" type="button" data-pf-todas-vistas>${P.todasVistas ? "Ver menos" : "Ver las " + c.vs.length}</button></p>` : ""}`;
+    return html + "</section>";
+  }
+  // Hoja «Propósitos para AAAA»: un contador por objetivo; se guarda al pulsar «Guardar».
+  const PR = { anio: 0, v: {} };
+  function abrirPropositos(anio) {
+    Object.assign(PR, { anio, v: { peliculas: 0, series: 0, clasicas: 0, tematicas: 0, ...((P.props || {})[anio] || {}) } });
+    const h = X.hoja(); h.dataset.modo = "propositos";
+    h.innerHTML = `<div class="hoja__cabecera"><h2 id="hoja-titulo">Propósitos para ${anio}</h2><button class="boton boton--claro" type="button" data-accion="cerrar-hoja">Cerrar</button></div>
+      <div class="hoja__cuerpo"><div><p class="resumen" style="margin-bottom:.5rem">Elige uno o varios. Cuentan las obras que marques como vistas en ${anio}. Solo los ves tú.</p><ul class="prop-lista" id="prop-lista"></ul></div></div>
+      <div class="hoja__pie"><button class="boton" type="button" id="prop-guardar">Guardar propósitos</button></div>`;
+    pintarPropositos();
+    if (!h.open) h.showModal();
+  }
+  function pintarPropositos(foco) {
+    const l = $("#prop-lista"); if (!l) return;
+    l.innerHTML = PROP.map(([k, nombre]) => `<li><span id="prop-${k}">${nombre}</span><span class="prop-num">
+      <button type="button" data-prop="${k}" data-d="-1" aria-label="Menos ${nombre.toLowerCase()}"${PR.v[k] ? "" : " disabled"}>−</button>
+      <b aria-live="polite" aria-describedby="prop-${k}">${PR.v[k]}</b>
+      <button type="button" data-prop="${k}" data-d="1" aria-label="Más ${nombre.toLowerCase()}">+</button></span></li>`).join("");
+    if (foco) { const b = l.querySelector(foco); if (b) b.focus(); }
+  }
+  async function guardarPropositos() {
+    const f = X.cuenta() && X.cuenta().fb; if (!f) return;
+    const anios = { ...(P.props || {}) }, v = {};
+    PROP.forEach(([k]) => { if (PR.v[k] > 0) v[k] = PR.v[k]; });
+    if (Object.keys(v).length) anios[PR.anio] = v; else delete anios[PR.anio];
+    try {
+      await f.F.setDoc(f.F.doc(f.db, "entornos", f.entorno, "usuarias", f.uid(), "privado", "propositos"), { anios, actualizado: f.F.serverTimestamp() });
+      P.props = anios; X.hoja().close(); X.toast("Propósitos guardados"); pintarVista();
+    } catch (e) { console.warn("[propositos]", e); X.toast("No se han podido guardar. Inténtalo de nuevo."); }
+  }
+  document.addEventListener("click", (e) => {
+    const h = X && X.hoja(); if (!h || !h.open || h.dataset.modo !== "propositos") return;
+    const b = e.target.closest("[data-prop]");
+    if (b) { const k = b.dataset.prop; PR.v[k] = Math.max(0, Math.min(500, PR.v[k] + Number(b.dataset.d))); pintarPropositos(`[data-prop="${k}"][data-d="${b.dataset.d}"]`); return; }
+    if (e.target.closest("#prop-guardar")) guardarPropositos();
+  });
+  // Resumen del año: se calcula aquí mismo y se puede compartir como imagen (1080 × 1920, para historias).
+  function datosResumen(anio) {
+    const c = cuentaAnio(anio), top = (lista) => { const m = new Map(); lista.forEach((x) => m.set(x, (m.get(x) || 0) + 1)); return [...m].sort((a, b) => b[1] - a[1])[0]; };
+    const gen = top(c.vs.flatMap((v) => v.o.generos || [])), tem = top(c.vs.flatMap((v) => v.o.tematicas || [])),
+      pla = top(c.vs.flatMap((v) => ((v.o.plataformas || [])[0] ? [v.o.plataformas[0].n] : []))), mes = top(c.vs.map((v) => Number(v.vista.slice(5, 7)) - 1));
+    const mejores = c.vs.slice().sort((a, b) => b.puntos - a.puntos || b.vista.localeCompare(a.vista)).slice(0, 3);
+    const pr = (P.props || {})[anio] || {}, cumplidos = PROP.filter(([k]) => pr[k] > 0), hechos = cumplidos.filter(([k]) => c[k] >= pr[k]);
+    return { anio, c, gen: gen && gen[0], tem: tem && tem[0], pla: pla && pla[0], mes: mes !== undefined && mes ? MESES[mes[0]] : null, mejores, cumplidos, hechos, pr };
+  }
+  function abrirResumen(anio) {
+    const r = datosResumen(anio), esc = X.esc, h = X.hoja(); h.dataset.modo = "resumen";
+    const caja = (v, t) => (v ? `<div><b>${esc(v.charAt(0).toUpperCase() + v.slice(1))}</b><span>${t}</span></div>` : "");
+    h.innerHTML = `<div class="hoja__cabecera"><h2 id="hoja-titulo">Tu ${anio} en La Safoteca</h2><button class="boton boton--claro" type="button" data-accion="cerrar-hoja">Cerrar</button></div>
+      <div class="hoja__cuerpo"><div class="resumen-anio">
+        <img class="resumen-anio__logo" src="marca/logo-horizontal-oscuro.svg" alt="La Safoteca">
+        <p class="resumen-anio__k">Tu ${anio} sáfico</p>
+        <p class="resumen-anio__n">${r.c.vs.length}</p>
+        <p class="resumen-anio__k">${r.c.vs.length === 1 ? "obra vista" : "obras vistas"} · ${r.c.peliculas} ${r.c.peliculas === 1 ? "película" : "películas"} y ${r.c.series} ${r.c.series === 1 ? "serie" : "series"}</p>
+        <div class="resumen-anio__rejilla">${caja(r.gen, "tu género")}${caja(r.pla, "tu plataforma")}${caja(r.tem, "tu temática")}${caja(r.mes, "tu mes más sáfico")}</div>
+        ${r.mejores.length ? `<p class="resumen-anio__k">Tus mejor valoradas</p><div class="resumen-anio__posters">${r.mejores.map((v) => X.poster(v.o)).join("")}</div>` : ""}
+        ${r.cumplidos.length ? `<p class="resumen-anio__k" style="margin-top:1rem">${r.hechos.length === r.cumplidos.length ? "🏆 ¡Propósitos cumplidos!" : `Propósitos: ${r.hechos.length} de ${r.cumplidos.length} cumplidos`}</p>` : ""}
+      </div></div>
+      <div class="hoja__pie"><button class="boton" type="button" id="resumen-compartir">Compartir</button></div>`;
+    if (!h.open) h.showModal();
+    PR.resumen = r;
+  }
+  const cargarImg = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  async function imagenResumen(r) {
+    const W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const g = cv.getContext("2d"), fondo = g.createLinearGradient(0, 0, W * 0.6, H);
+    fondo.addColorStop(0, "#5d4a8a"); fondo.addColorStop(0.4, "#5d4a8a"); fondo.addColorStop(0.85, "#9c88bb"); fondo.addColorStop(1, "#b9a8d6");
+    g.fillStyle = fondo; g.fillRect(0, 0, W, H); g.fillStyle = "#fff"; g.textAlign = "center";
+    const serif = 'Georgia, "Iowan Old Style", serif', sans = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+    const logo = await cargarImg("marca/logo-horizontal-oscuro.svg");
+    if (logo) { const lw = 460, lh = Math.min(240, lw * (logo.naturalHeight / logo.naturalWidth || 0.45)); g.drawImage(logo, (W - lw) / 2, 130, lw, lh); }
+    g.font = `500 48px ${sans}`; g.fillText(`Tu ${r.anio} sáfico`, W / 2, 470);
+    g.font = `400 260px ${serif}`; g.fillText(String(r.c.vs.length), W / 2, 760);
+    g.font = `500 44px ${sans}`; g.fillText(`${r.c.vs.length === 1 ? "obra vista" : "obras vistas"} · ${r.c.peliculas} ${r.c.peliculas === 1 ? "película" : "películas"} y ${r.c.series} ${r.c.series === 1 ? "serie" : "series"}`, W / 2, 850);
+    const cajas = [[r.gen, "tu género"], [r.pla, "tu plataforma"], [r.tem, "tu temática"], [r.mes, "tu mes más sáfico"]].filter(([v]) => v);
+    cajas.forEach(([v, t], i) => {
+      const x = 90 + (i % 2) * 465, y = 930 + Math.floor(i / 2) * 190;
+      g.fillStyle = "rgba(255,255,255,.16)"; g.beginPath(); g.roundRect(x, y, 435, 165, 32); g.fill();
+      g.fillStyle = "#fff"; g.textAlign = "left"; g.font = `700 50px ${serif}`;
+      let txt = v.charAt(0).toUpperCase() + v.slice(1); while (g.measureText(txt).width > 390 && txt.length > 3) txt = txt.slice(0, -2) + "…";
+      g.fillText(txt, x + 30, y + 78); g.font = `400 34px ${sans}`; g.fillText(t, x + 30, y + 130); g.textAlign = "center";
+    });
+    if (r.mejores.length) {
+      g.font = `500 42px ${sans}`; g.fillText("Tus mejor valoradas", W / 2, 1390);
+      const ps = await Promise.all(r.mejores.map((v) => (v.o.poster ? cargarImg(`img/${v.o.poster}_300.webp`) : Promise.resolve(null))));
+      const pw = 200, ph = 296, x0 = (W - (ps.length * pw + (ps.length - 1) * 30)) / 2;
+      ps.forEach((im, i) => { if (im) { g.save(); g.beginPath(); g.roundRect(x0 + i * (pw + 30), 1430, pw, ph, 18); g.clip(); g.drawImage(im, x0 + i * (pw + 30), 1430, pw, ph); g.restore(); } });
+    }
+    g.font = `500 38px ${sans}`; g.fillText("lasafoteca.com", W / 2, 1850);
+    return new Promise((ok) => cv.toBlob(ok, "image/png"));
+  }
+  document.addEventListener("click", async (e) => {
+    const h = X && X.hoja(); if (!h || !h.open || h.dataset.modo !== "resumen" || !e.target.closest("#resumen-compartir")) return;
+    const b = e.target.closest("#resumen-compartir"); b.disabled = true;
+    try {
+      const blob = await imagenResumen(PR.resumen), file = new File([blob], `mi-${PR.resumen.anio}-en-la-safoteca.png`, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: `Mi ${PR.resumen.anio} en La Safoteca`, text: "Mi año sáfico en lasafoteca.com" });
+      else { const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); X.toast("Imagen descargada"); }
+    } catch (err) { if (err && err.name !== "AbortError") { console.warn("[resumen]", err); X.toast("No se ha podido crear la imagen."); } }
+    b.disabled = false;
+  });
+
   function pintarVista() {
     if (!vistaEl || !vistaEl.isConnected) return;
     const E = X.E, conCuenta = sesion();
@@ -242,6 +412,7 @@
     }
     if (P.error) html += `<p class="nota">${X.esc(P.error)}</p>`;
     if (conCuenta) html += seccionParticipacion();
+    if (X.VISTAS && conCuenta && P.vals) html += seccionAnio();
     html += seccionParaTi();
     // Listas
     html += `<section class="pf-sec" aria-labelledby="pf-t-lis"><h2 id="pf-t-lis">Mis listas</h2><div class="pf-chips">
@@ -301,7 +472,8 @@
       favoritos: [...E.favs].map((id) => ({ id, titulo: t(id) })),
       listas: E.listas.map((l) => ({ nombre: l.nombre, obras: l.obras.map((id) => ({ id, titulo: t(id) })) })),
       avisos_que_evito: [...E.evitar],
-      valoraciones: (P.vals || []).map((v) => ({ id: v.obra, titulo: t(v.obra), liras: v.puntos / 2, fecha: v.fecha ? v.fecha.toISOString() : null })),
+      valoraciones: (P.vals || []).map((v) => ({ id: v.obra, titulo: t(v.obra), liras: v.puntos / 2, fecha: v.fecha ? v.fecha.toISOString() : null, ...(X.VISTAS ? { vista: v.vista || null } : {}) })),
+      ...(X.VISTAS ? { propositos: P.props || {} } : {}),
       sugerencias: (P.sugs || []).map((d) => ({ id: d.obra, titulo: t(d.obra), encaja: d.encaja || [], sobra: d.sobra || [], nuevas: d.nuevas || [] })),
     };
     const url = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 2)], { type: "application/json" }));
@@ -320,15 +492,18 @@
     if (e.target.closest("[data-pf-todas]")) { P.todas = !P.todas; return pintarVista(); }
     if (e.target.closest("[data-pf-todas-sug]")) { P.todasSug = !P.todasSug; return pintarVista(); }
     if (e.target.closest("[data-pf-descargar]")) return descargar();
+    if (e.target.closest("[data-pf-todas-vistas]")) { P.todasVistas = !P.todasVistas; return pintarVista(); }
+    const pp = e.target.closest("[data-pf-propositos]"); if (pp) return abrirPropositos(Number(pp.dataset.pfPropositos));
+    const rs = e.target.closest("[data-pf-resumen]"); if (rs) return abrirResumen(Number(rs.dataset.pfResumen));
     const c = e.target.closest("[data-pf-cambiar]"); if (c) X.cambiarValor(Number(c.dataset.pfCambiar));
   });
   // Al cambiar o quitar una valoración (desde la hoja), se actualiza la lista y las cifras.
   document.addEventListener("safoteca:valor", (e) => {
     if (!P.vals) return;
-    const { id, puntos } = e.detail, v = P.vals.find((x) => x.obra === id);
+    const { id, puntos, vista = "" } = e.detail, v = P.vals.find((x) => x.obra === id);
     if (!puntos) P.vals = P.vals.filter((x) => x.obra !== id);
-    else if (v) { v.puntos = puntos; v.fecha = new Date(); }
-    else P.vals.push({ obra: id, puntos, fecha: new Date() });
+    else if (v) { v.puntos = puntos; v.fecha = new Date(); v.vista = vista; }
+    else P.vals.push({ obra: id, puntos, fecha: new Date(), vista });
     pintarVista();
     const c = $("#cajon"); if (c && c.open) pintarCajon();
   });

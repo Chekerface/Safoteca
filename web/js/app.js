@@ -101,6 +101,13 @@
   // Firestore: entornos/{env}/valoraciones/{obra}_{uid}. La media la calcula cada noche tools/contar_votos.py y llega
   // en data/votos.json → obras[id].v = [media, nº de valoraciones]. Solo se enseña con «minimo» valoraciones o más.
   const VALORAR = !!(CFG.valorar && CUENTA);
+  // «La he visto» (config.js → vistas): al valorar se apunta también el día en que la viste (marcado por defecto con
+  // el de hoy). Se guarda en la misma valoración (campo «vista»: "AAAA-MM-DD" o null) y sirve para «Vistas en el año»,
+  // los propósitos y el resumen del año de «Mi perfil». Solo lo ve cada persona.
+  const VISTAS = !!(CFG.vistas && VALORAR);
+  // Valoraciones de antes de «La he visto»: cuentan como vistas el día en que se valoraron.
+  const vistaDe = (d) => ("vista" in d ? d.vista || "" : (() => { const t = d.actualizado, f = t && (t.toDate ? t.toDate() : t.seconds ? new Date(t.seconds * 1000) : null);
+    return f ? new Date(f.getTime() - f.getTimezoneOffset() * 6e4).toISOString().slice(0, 10) : ""; })());
   // «Mi perfil» y navegación limpia (PRE): tu foto en la cabecera abre el perfil desde la derecha; la barra de abajo
   // solo con iconos; sin el nombre de la pestaña arriba; el filtro dentro del buscador; la lupa flotante solo al bajar.
   const PERFIL = !!CFG.perfil;
@@ -128,6 +135,7 @@
       <span class="val-media__n">${x.n} valoraciones · <u>Valorar</u></span></button>`;
   }
   E.misValores = new Map();   // id de obra → puntos (1–10) de esta persona; 0 = sin valorar
+  E.misVistas = new Map();    // id de obra → "AAAA-MM-DD" en que la vio, o "" si desmarcó «La he visto»
   // Capacidad: lo leído se reutiliza durante RELEER ms en lugar de leer Firebase en cada ficha. E.valLeido: id → hora
   // de la última lectura de esa obra; E.valTodas: hora en que «Mi cuenta» leyó TODAS tus valoraciones (las que no
   // estén, son 0).
@@ -146,7 +154,13 @@
       <div class="val-fila"><span class="liras liras--control" id="val-control" data-obra="${id}" role="slider" tabindex="${conCuenta ? 0 : -1}"
         aria-label="${p ? "Tu valoración. Pulsa Intro para cambiarla" : "Tu valoración"}" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${(p || 0) / 2}" aria-valuetext="${textoValor(p || 0)}" ${conCuenta && p !== undefined ? "" : 'aria-disabled="true"'}>${lirasHTML((p || 0) / 2)}</span>
         ${conCuenta ? `<span class="val-texto" id="val-texto">${p === undefined ? "Cargando…" : textoValor(p)}</span>` : ""}
-        ${conCuenta && p ? '<button type="button" class="enlace-suave boton-texto val-cambiar" data-accion="cambiar-valor">Cambiar</button>' : ""}</div>${pie}`;
+        ${conCuenta && p ? '<button type="button" class="enlace-suave boton-texto val-cambiar" data-accion="cambiar-valor">Cambiar</button>' : ""}</div>${VISTAS && conCuenta && p ? lineaVista(id) : ""}${pie}`;
+  }
+  // Una sola línea, discreta (como en Letterboxd): la casilla marcada guarda la fecha; desmarcada, no se guarda nada.
+  function lineaVista(id) {
+    const v = E.misVistas.get(id) || "";
+    return `<div class="val-vista"><label><input type="checkbox" id="val-visto" data-obra="${id}"${v ? " checked" : ""}> ${v ? "Vista el" : "La he visto"}</label>
+      ${v ? `<input type="date" id="val-fecha" data-obra="${id}" value="${v}" max="${hoyISO()}" aria-label="Día en que la viste">` : ""}</div>`;
   }
   function repintarValorar() {
     const b = $("#bloque-valorar"); if (!b) return;
@@ -169,24 +183,28 @@
       const d = await f.F.getDoc(f.F.doc(f.db, "entornos", f.entorno, "valoraciones", `${id}_${f.uid()}`));
       if (turno !== leerMiValor.turno || valorando.t) return;
       E.misValores.set(id, d.exists() ? d.data().puntos | 0 : 0);
+      if (d.exists()) E.misVistas.set(id, vistaDe(d.data())); else E.misVistas.delete(id);
       E.valLeido.set(id, Date.now());
     } catch (e) { console.warn("[valorar]", e); if (!E.misValores.has(id)) E.misValores.set(id, 0); }
     repintarValorar();
   }
   const valorando = { t: null };
-  function valorar(id, puntos) {
+  function valorar(id, puntos, aviso) {
     if (!(conSesion() && cuenta.fb)) { toast("Entra con tu cuenta de Google para valorar."); return; }
     if (!E.misValores.has(id)) return;
+    // Primera valoración de una obra: «La he visto» sale marcada con el día de hoy.
+    if (VISTAS && puntos && !E.misValores.get(id) && !E.misVistas.has(id)) E.misVistas.set(id, hoyISO());
+    if (!puntos) E.misVistas.delete(id);
     E.misValores.set(id, puntos); E.valLeido.set(id, Date.now()); repintarValorar();
-    document.dispatchEvent(new CustomEvent("safoteca:valor", { detail: { id, puntos } }));
+    document.dispatchEvent(new CustomEvent("safoteca:valor", { detail: { id, puntos, vista: E.misVistas.get(id) || "" } }));
     clearTimeout(valorando.t);
     valorando.t = setTimeout(async () => {
       valorando.t = null;
       const f = cuenta.fb, ref = f.F.doc(f.db, "entornos", f.entorno, "valoraciones", `${id}_${f.uid()}`);
       try {
         if (!puntos) await f.F.deleteDoc(ref);
-        else await f.F.setDoc(ref, { obra: id, uid: f.uid(), puntos, actualizado: f.F.serverTimestamp() });
-        toast(puntos ? "Valoración guardada" : "Valoración quitada");
+        else await f.F.setDoc(ref, { obra: id, uid: f.uid(), puntos, ...(VISTAS ? { vista: E.misVistas.get(id) || null } : {}), actualizado: f.F.serverTimestamp() });
+        toast(aviso || (puntos ? "Valoración guardada" : "Valoración quitada"));
       } catch (e) { console.warn("[valorar]", e); toast("No se ha podido guardar tu valoración. Inténtalo de nuevo."); }
     }, 700);
   }
@@ -218,6 +236,15 @@
     const n = { ArrowRight: p + 1, ArrowUp: p + 1, ArrowLeft: p - 1, ArrowDown: p - 1, Home: 0, End: 10 }[e.key];
     if (n === undefined) return;
     e.preventDefault(); valorar(id, Math.max(0, Math.min(10, n)));
+  });
+  document.addEventListener("change", (e) => {
+    const c = e.target.closest && e.target.closest("#val-visto, #val-fecha"); if (!c) return;
+    const id = Number(c.dataset.obra); if (!E.misValores.get(id)) return;
+    if (c.id === "val-visto") E.misVistas.set(id, c.checked ? hoyISO() : "");
+    else if (c.value) E.misVistas.set(id, c.value > hoyISO() ? hoyISO() : c.value);
+    else return;
+    valorar(id, E.misValores.get(id), E.misVistas.get(id) ? "Guardado: la has visto" : "Guardado");
+    if (c.id === "val-visto") { const n = $(c.checked ? "#val-fecha" : "#val-visto"); if (n) n.focus(); }
   });
   // Hoja «Cambiar tu valoración»: solo guarda al pulsar «Guardar»; «Quitar» pide un segundo toque.
   const CV = { id: 0, nuevo: 0, quitar: false };
@@ -277,7 +304,7 @@
   })));
   const ctxPerfil = () => ({
     CFG, E, esc, toast, poster, lirasHTML, decimal, textoValor, TIPO, anios, conSesion, textoEntrar, fotoCuenta, ICONO, VALORAR,
-    tarjeta, tieneEvitado, relIds,
+    tarjeta, tieneEvitado, relIds, VISTAS, vistaDe, hoyISO, hoja,
     cuenta: () => cuenta, abrirEvitar: () => abrirHoja("evitar"), cambiarValor: (id) => abrirCambiarValor(id),
   });
   function abrirPerfil() {
