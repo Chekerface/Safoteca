@@ -458,7 +458,7 @@
   function pintarVista() {
     if (!enPerfil()) return;
     const E = X.E, conCuenta = sesion();
-    let html = `<h1 class="solo-lectores">Mi cuenta</h1><div class="perfil">
+    let html = `<h1 class="solo-lectores">Mi perfil</h1><div class="perfil">
       <div class="pf-cab">${cabecera(56)}</div>${conCuenta ? cifras() : ""}`;
     if (!conCuenta) {
       html += X.CFG.cuentas ? `<div class="cuenta-aviso"><p>Entra con tu cuenta de Google para tener tus favoritos y tus listas en todos tus dispositivos${X.VALORAR ? ", y para valorar las obras" : ""}.</p>

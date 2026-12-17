@@ -933,3 +933,14 @@ textarea.prop-campo { resize: vertical; }
 .pd-menu button { display: block; width: 100%; text-align: left; padding: .6rem .7rem; border: 0; border-radius: 10px; background: none; font: 600 .95rem var(--sans); color: var(--tinta); cursor: pointer; }
 .pd-menu button:hover, .pd-menu button:focus-visible, .pd-menu button.sel { background: var(--suave); }
 .pd-nota { font-size: .85rem; color: var(--tinta-suave); margin: .2rem 0 0; }
+
+/* Mi perfil: el título sube arriba; al bajar, tu foto y el botón «Subir» también */
+.cabecera__subir { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.cabecera__subir:focus-visible { outline: 3px solid var(--violeta); outline-offset: 3px; border-radius: 6px; }
+.subir { position: fixed; right: 1rem; bottom: calc(var(--alto-tabs) + env(safe-area-inset-bottom) + 1rem); z-index: 19; display: flex; align-items: center; gap: .35rem; padding: .6rem .95rem; border: 0; border-radius: 999px; background: var(--violeta); color: #fff; font: 700 .9rem var(--sans); box-shadow: 0 6px 18px rgb(40 20 70 / .25); cursor: pointer; animation: aparecer .2s ease; }
+.subir[hidden] { display: none; }
+.subir svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.subir:focus-visible { outline: 3px solid var(--lila); outline-offset: 2px; }
+.cabecera__perfil:not([hidden]) { animation: aparecer .2s ease; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(.3rem); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .subir, .cabecera__perfil:not([hidden]) { animation: none; } }
