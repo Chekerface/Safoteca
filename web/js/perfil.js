@@ -245,7 +245,7 @@
   const PROP = [["peliculas", "Películas", "películas", "", 10], ["series", "Series", "series", "", 5],
     ["clasicas", "Clásicas", "clásicas", "", 3], ["paises", "Vuelta al mundo", "países distintos", "Obras de países distintos", 5],
     ["espanolas", "Hecho en casa", "obras españolas", "Obras de España", 3],
-    ["aportaciones", "Colaboradora del año", "aportaciones aceptadas", "Obras propuestas y sugerencias de temáticas y avisos que el equipo acepta", 3]];
+    ["aportaciones", "Colaboradora del año", "aportaciones aceptadas", "Proponer obras, temáticas y avisos de contenido que el equipo acepta", 3]];
   const subtitulo = (k, anio) => (k === "clasicas" ? `${anio - 20} o anteriores` : (PROP.find((x) => x[0] === k) || [])[3] || "");
   const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   const fechaLarga = (v) => { const [a, m, d] = v.split("-").map(Number); return `${d} de ${MESES[m - 1]} de ${a}`; };
