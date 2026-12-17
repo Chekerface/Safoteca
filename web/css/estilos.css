@@ -945,3 +945,14 @@ textarea.prop-campo { resize: vertical; }
 .cabecera__perfil:not([hidden]) { animation: aparecer .2s ease; }
 @keyframes aparecer { from { opacity: 0; transform: translateY(.3rem); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .subir, .cabecera__perfil:not([hidden]) { animation: none; } }
+
+/* Para ti: «No me interesa» y descartadas */
+.pt-desc { display: inline-flex; align-items: center; gap: .25rem; margin-top: .35rem; min-height: 2rem; padding: .25rem .6rem; border: 1.5px solid var(--linea); border-radius: 999px; background: var(--papel); color: var(--tinta-suave); font: 600 .75rem var(--sans); cursor: pointer; }
+.pt-desc:hover, .pt-desc:focus-visible { border-color: var(--lila); color: var(--violeta); }
+.pt-pie { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .4rem; font-size: .85rem; color: var(--tinta-suave); }
+.pt-pie .boton-texto { color: var(--violeta); font-weight: 700; }
+.pf-desc { grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; }
+.pf-desc .pf-val__poster { grid-row: auto; }
+.pt-volver { font-size: .8rem; padding: .4rem .7rem; min-height: 2.25rem; }
+.aviso-flotante.con-accion { pointer-events: auto; display: flex; align-items: center; gap: .75rem; text-align: left; }
+.aviso-flotante__accion { border: 0; background: none; color: var(--lila); font: 700 .95rem var(--sans); padding: .2rem .1rem; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
