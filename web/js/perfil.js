@@ -7,7 +7,7 @@
   "use strict";
   let X = null;                       // contexto que pasa app.js
   const P = { conf: null, hoy: 0, uid: null, vals: null, sugs: null, error: "", orden: "nota", todas: false, todasSug: false, cargando: null, leido: 0,
-    props: null, todasVistas: false };
+    props: null, abiertas: new Set() };
   const RELEER = 10 * 60000;   // capacidad: abrir otra vez el panel o «Mi cuenta» en 10 minutos no vuelve a leer Firebase
   const $ = (s) => document.querySelector(s);
 
@@ -243,7 +243,7 @@
   // Clásicas: de hace 20 años o más respecto al año del propósito (en 2027, de 2007 o anteriores).
   const PROP = [["peliculas", "Películas", "películas"], ["series", "Series", "series"], ["clasicas", "Clásicas", "clásicas"], ["tematicas", "Temáticas distintas", "temáticas distintas"]];
   const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-  const fechaCorta = (v) => { const [a, m, d] = v.split("-").map(Number); return `${d} ${MESES[m - 1].slice(0, 3)}`; };
+  const fechaLarga = (v) => { const [a, m, d] = v.split("-").map(Number); return `${d} de ${MESES[m - 1]} de ${a}`; };
   // Vistas de un año: [{obra, puntos, vista}] con la obra, de la más reciente a la más antigua.
   const vistasDe = (anio) => (P.vals || []).filter((v) => v.vista && v.vista.startsWith(anio + "-"))
     .map((v) => ({ ...v, o: X.E.porId.get(v.obra) })).filter((v) => v.o).sort((a, b) => b.vista.localeCompare(a.vista));
@@ -268,35 +268,39 @@
     });
     return filas.length ? `<ul class="pf-prop">${filas.join("")}</ul>` : "";
   }
+  // Cajitas plegables de arriba de Mi perfil (participación y propósitos): plegadas al entrar, para que en el
+  // móvil se vea ya «Para ti». Se recuerda cuáles abre mientras dure la visita (Mi perfil se repinta a menudo).
+  const plegable = (id, tid, titulo, resumen, cuerpo, extra = "") => `<details class="pf-sec pf-pleg ${extra}" id="${id}"${P.abiertas.has(id) ? " open" : ""}>
+      <summary><span><b id="${tid}">${titulo}</b><small>${resumen}</small></span></summary><div class="pf-pleg__cuerpo">${cuerpo}</div></details>`;
+  function plegarParticipacion(h) {
+    if (!h) return "";
+    const colab = h.includes("pp-insignia"), hechos = (h.match(/pp-item--hecho/g) || []).length, total = (h.match(/class="pp-item/g) || []).length;
+    const cuerpo = h.replace(/^<section[^>]*>/, "").replace(/<\/section>$/, "").replace(/<h2 id="pf-t-pp"[^>]*>Tu participación<\/h2>/, "");
+    return plegable("pf-pp", "pf-t-pp", "Tu participación", colab ? "✦ Colaboradora · ya puedes sugerir temáticas y avisos" : `${hechos} de ${total} pasos para ser colaboradora`, cuerpo, "pp");
+  }
+  // Resumen del año (tarjeta, en la campaña) y cajita de propósitos.
   function seccionAnio() {
     const cal = calendario(), A = cal.anio, c = cuentaAnio(A), esc = X.esc;
-    let html = "";
-    // Resumen del año
+    let resumen = "";
     if (cal.resumen) {
       const r = cuentaAnio(cal.resumen);
-      if (r.vs.length) html += `<button type="button" class="pf-resumen" data-pf-resumen="${cal.resumen}">
+      if (r.vs.length) resumen = `<button type="button" class="pf-resumen" data-pf-resumen="${cal.resumen}">
         <span><b>Tu ${cal.resumen} en La Safoteca</b><small>${r.vs.length} ${r.vs.length === 1 ? "obra vista" : "obras vistas"} · descúbrelo y compártelo</small></span><span aria-hidden="true">›</span></button>`;
     }
-    // Propósitos
-    const tiene = (a) => PROP.some(([k]) => ((P.props || {})[a] || {})[k] > 0);
+    const props = P.props || {}, tiene = (a) => PROP.some(([k]) => (props[a] || {})[k] > 0);
     let prop = "";
-    if (tiene(A)) prop += `<div class="pf-prop-caja"><h3>Tus propósitos para ${A}</h3>${barraProposito(A, c)}
+    if (tiene(A)) prop += `<div class="pf-prop-caja">${barraProposito(A, c)}
       <button type="button" class="enlace-suave boton-texto" data-pf-propositos="${A}">Cambiar</button></div>`;
     if (cal.proximo) prop += tiene(cal.proximo)
-      ? `<div class="pf-prop-caja"><h3>Tus propósitos para ${cal.proximo}</h3><p class="resumen">${PROP.filter(([k]) => P.props[cal.proximo][k] > 0).map(([k, , txt]) => `${P.props[cal.proximo][k]} ${txt}`).join(" · ")}. Empiezan a contar el 1 de enero.</p>
+      ? `<div class="pf-prop-caja"><h3>Tus propósitos para ${cal.proximo}</h3><p class="resumen">${PROP.filter(([k]) => props[cal.proximo][k] > 0).map(([k, , txt]) => `${props[cal.proximo][k]} ${txt}`).join(" · ")}. Empiezan a contar el 1 de enero.</p>
         <button type="button" class="enlace-suave boton-texto" data-pf-propositos="${cal.proximo}">Cambiar</button></div>`
       : `<button type="button" class="boton" data-pf-propositos="${cal.proximo}">Ponte tus propósitos para ${cal.proximo}</button>`;
     else if (!tiene(A)) prop += `<p class="resumen"><button type="button" class="enlace-suave boton-texto" data-pf-propositos="${A}">Ponte un propósito para ${A}</button>: cuántas películas o series quieres ver este año.</p>`;
-    html += `<section class="pf-sec" aria-labelledby="pf-t-prop"><h2 id="pf-t-prop">Propósitos</h2>${prop}</section>`;
-    // Vistas del año
-    const vis = P.todasVistas ? c.vs : c.vs.slice(0, 5);
-    html += `<section class="pf-sec" aria-labelledby="pf-t-vis"><h2 id="pf-t-vis">Vistas en ${A} <small>${c.vs.length}</small></h2>`;
-    html += !c.vs.length ? `<p class="resumen">Cuando valores una obra, marca «La he visto» y aparecerá aquí con su fecha.</p>`
-      : `<ul class="pf-lista">${vis.map((v) => `<li class="pf-val pf-val--vista"><a class="pf-val__poster" href="#/obra/${v.o.id}" tabindex="-1" aria-hidden="true">${X.poster(v.o)}</a>
-          <div><a href="#/obra/${v.o.id}">${esc(v.o.titulo)}</a><div class="pf-val__meta">${esc([X.TIPO[v.o.tipo], X.anios(v.o)].filter(Boolean).join(" "))}</div></div>
-          <span class="pf-fecha">${fechaCorta(v.vista)}</span></li>`).join("")}</ul>
-        ${c.vs.length > 5 ? `<p class="pf-mas"><button class="enlace-suave boton-texto" type="button" data-pf-todas-vistas>${P.todasVistas ? "Ver menos" : "Ver las " + c.vs.length}</button></p>` : ""}`;
-    return html + "</section>";
+    // Título y resumen de la línea plegada
+    const anioT = !tiene(A) && cal.proximo ? cal.proximo : A, pr = props[A] || {};
+    const linea = tiene(A) ? PROP.filter(([k]) => pr[k] > 0).map(([k, , txt]) => `${c[k]} de ${pr[k]} ${txt}`).join(" · ")
+      : cal.proximo && tiene(cal.proximo) ? "Empiezan a contar el 1 de enero" : "Aún no tienes ninguno · toca para ponerlos";
+    return { resumen, propositos: plegable("pf-prop", "pf-t-prop", `Tus propósitos para ${anioT}`, esc(linea), prop) };
   }
   // Hoja «Propósitos para AAAA»: un contador por objetivo; se guarda al pulsar «Guardar».
   const PR = { anio: 0, v: {} };
@@ -410,8 +414,11 @@
         <button class="boton" type="button" data-accion="cuenta-entrar">${X.esc(X.textoEntrar())}</button></div>` : "";
     }
     if (P.error) html += `<p class="nota">${X.esc(P.error)}</p>`;
-    if (conCuenta) html += seccionParticipacion();
-    if (X.VISTAS && conCuenta && P.vals) html += seccionAnio();
+    // Arriba: el resumen del año (solo en la campaña), «Tu participación» y «Tus propósitos», plegadas.
+    const anio = X.VISTAS && conCuenta && P.vals ? seccionAnio() : { resumen: "", propositos: "" };
+    html += anio.resumen;
+    if (conCuenta) html += X.VISTAS ? plegarParticipacion(seccionParticipacion()) : seccionParticipacion();
+    html += anio.propositos;
     html += seccionParaTi();
     // Listas
     html += `<section class="pf-sec" aria-labelledby="pf-t-lis"><h2 id="pf-t-lis">Mis listas</h2><div class="pf-chips">
@@ -430,7 +437,7 @@
           <ul class="pf-lista">${vis.map((v) => {
             const o = E.porId.get(v.obra);
             return `<li class="pf-val"><a class="pf-val__poster" href="#/obra/${o.id}" tabindex="-1" aria-hidden="true">${X.poster(o)}</a>
-              <div><a href="#/obra/${o.id}">${X.esc(o.titulo)}</a><div class="pf-val__meta">${X.esc([X.TIPO[o.tipo], X.anios(o)].filter(Boolean).join(" "))}${v.fecha ? " · " + hace(v.fecha) : ""}</div></div>
+              <div><a href="#/obra/${o.id}">${X.esc(o.titulo)}</a><div class="pf-val__meta">${X.esc([X.TIPO[o.tipo], X.anios(o)].filter(Boolean).join(" "))}${v.fecha ? " · " + hace(v.fecha) : ""}</div>${X.VISTAS && v.vista ? `<div class="pf-val__vista">✓ Vista el ${fechaLarga(v.vista)}</div>` : ""}</div>
               <button class="pf-cambiar" type="button" data-pf-cambiar="${o.id}" aria-label="Tu valoración de ${X.esc(o.titulo)}: ${X.textoValor(v.puntos)}. Cambiar">
                 <span class="liras" aria-hidden="true">${X.lirasHTML(v.puntos / 2)}</span><span class="pf-n">${X.decimal(v.puntos / 2)}</span><u>Cambiar</u></button></li>`;
           }).join("")}</ul>
@@ -491,11 +498,14 @@
     if (e.target.closest("[data-pf-todas]")) { P.todas = !P.todas; return pintarVista(); }
     if (e.target.closest("[data-pf-todas-sug]")) { P.todasSug = !P.todasSug; return pintarVista(); }
     if (e.target.closest("[data-pf-descargar]")) return descargar();
-    if (e.target.closest("[data-pf-todas-vistas]")) { P.todasVistas = !P.todasVistas; return pintarVista(); }
     const pp = e.target.closest("[data-pf-propositos]"); if (pp) return abrirPropositos(Number(pp.dataset.pfPropositos));
     const rs = e.target.closest("[data-pf-resumen]"); if (rs) return abrirResumen(Number(rs.dataset.pfResumen));
     const c = e.target.closest("[data-pf-cambiar]"); if (c) X.cambiarValor(Number(c.dataset.pfCambiar));
   });
+  document.addEventListener("toggle", (e) => {
+    const d = e.target; if (!d.classList || !d.classList.contains("pf-pleg")) return;
+    if (d.open) P.abiertas.add(d.id); else P.abiertas.delete(d.id);
+  }, true);
   // Al cambiar o quitar una valoración (desde la hoja), se actualiza la lista y las cifras.
   document.addEventListener("safoteca:valor", (e) => {
     if (!P.vals) return;
