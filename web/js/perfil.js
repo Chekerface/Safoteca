@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   let X = null;                       // contexto que pasa app.js
-  const P = { conf: null, hoy: 0, uid: null, vals: null, sugs: null, error: "", orden: "nota", todas: false, todasSug: false, cargando: null, leido: 0,
+  const P = { conf: null, hoy: 0, uid: null, vals: null, sugs: null, error: "", orden: "fecha", todas: false, todasSug: false, cargando: null, leido: 0,
     props: null, abiertas: new Set() };
   const RELEER = 10 * 60000;   // capacidad: abrir otra vez el panel o «Mi cuenta» en 10 minutos no vuelve a leer Firebase
   const $ = (s) => document.querySelector(s);
@@ -484,7 +484,7 @@
       if (!P.vals) html += '<p class="resumen">Cargando tus valoraciones…</p>';
       else if (!lista.length) html += '<p class="resumen">Aún no has valorado ninguna obra. Puedes hacerlo desde la ficha de cada una.</p>';
       else {
-        html += `<div class="pf-orden" role="group" aria-label="Ordenar"><button class="chip" type="button" data-pf-orden="nota" aria-pressed="${P.orden === "nota"}">Mejor valoradas</button><button class="chip" type="button" data-pf-orden="fecha" aria-pressed="${P.orden === "fecha"}">Más recientes</button></div>
+        html += `<div class="pf-orden" role="group" aria-label="Ordenar"><button class="chip" type="button" data-pf-orden="fecha" aria-pressed="${P.orden === "fecha"}">Más recientes</button><button class="chip" type="button" data-pf-orden="nota" aria-pressed="${P.orden === "nota"}">Mejor valoradas</button></div>
           <ul class="pf-lista">${vis.map((v) => {
             const o = E.porId.get(v.obra);
             return `<li class="pf-val"><a class="pf-val__poster" href="#/obra/${o.id}" tabindex="-1" aria-hidden="true">${X.poster(o)}</a>
