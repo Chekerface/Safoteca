@@ -1025,7 +1025,7 @@
           <button class="boton boton--claro" type="button" data-accion="cuenta-salir">Cerrar sesión</button>
           ${borrarAqui}
           <button class="boton boton--claro boton--peligro" type="button" data-accion="cuenta-borrar">Borrar mi cuenta y mis datos</button></div>
-        <p style="margin-top:.85rem"><a class="enlace-suave ajustes__ir" href="#/perfil">Ver Mi cuenta ›</a></p>`;
+        <p style="margin-top:.85rem"><a class="enlace-suave ajustes__ir" href="#/perfil">Ver Mi perfil ›</a></p>`;
     } else if (CUENTA) {
       cuerpo = `<p style="margin-bottom:.85rem">Tus favoritos y preferencias se guardan en este dispositivo. Si entras con Google, también se guardan en tu cuenta y los tendrás en todos tus dispositivos (solo con un identificador anónimo, nunca tu correo).</p>
         <div class="ajustes__botones">
@@ -1411,8 +1411,11 @@
       $("#cabecera").appendChild(b);
     }
     const st = cuenta && cuenta.estado, u = st && st.usuaria;
-    b.hidden = !["/", "/catalogo", "/favoritos"].includes(rutaActual().ruta);
-    b.setAttribute("aria-label", u ? "Mi perfil" : "Mi perfil (sin cuenta)");
+    // En Mi perfil la foto solo aparece al bajar (arriba ya está la tuya en grande) y sirve para subir.
+    const ruta = rutaActual().ruta;
+    b.hidden = !(["/", "/catalogo", "/favoritos"].includes(ruta) || (ruta === "/perfil" && E.perfilAbajo));
+    b.dataset.accion = ruta === "/perfil" ? "subir" : "abrir-perfil";
+    b.setAttribute("aria-label", ruta === "/perfil" ? "Subir arriba" : u ? "Mi perfil" : "Mi perfil (sin cuenta)");
     const nueva = u ? fotoCuenta(u, 34) : `<span class="cabecera__perfil-vacio">${ICONO.persona}</span>`;
     if (b.dataset.pintado !== nueva) { b.innerHTML = nueva; b.dataset.pintado = nueva; }
   }
@@ -1489,7 +1492,7 @@
     } else if (ruta === "/favoritos") {
       vista.innerHTML = vistaFavoritos(p); titulo = "Favoritos"; doc = titulo + " · " + doc;
     } else if (ruta === "/perfil" && PERFIL) {
-      titulo = "Mi cuenta"; doc = titulo + " · " + doc;
+      titulo = "Mi perfil"; doc = titulo + " · " + doc;
       cargarVotos();   // «Para ti» usa también las relacionadas colectivas
       vista.innerHTML = '<p class="cargando">Cargando…</p>';
       cargarPerfil().then(() => window.SafotecaPerfil.vista(vista, ctxPerfil()))
@@ -1536,6 +1539,10 @@
       const sinNombre = PERFIL || ruta === "/" || ruta.startsWith("/obra/");   // en la ficha: flecha + logo, sin nombre de pestaña
       pag.hidden = sinNombre;
       pag.textContent = sinNombre ? "" : titulo;
+    } else if (ruta === "/perfil") {
+      // En Mi perfil, tocar el título sube arriba del todo (igual que tu foto y el botón «Subir» al bajar).
+      tit.innerHTML = `<button class="cabecera__subir" type="button" data-accion="subir">${titulo}</button>`;
+      pag.hidden = true; pag.textContent = "";
     } else {
       tit.textContent = titulo;
       pag.hidden = true; pag.textContent = "";
@@ -1546,6 +1553,7 @@
     ajustarCabecera();
     pintarFlotante();
     if (arriba) { window.scrollTo(0, 0); vista.focus({ preventScroll: true }); }
+    subirSegunScroll();
   }
 
   // ---------- Eventos ----------
@@ -1627,6 +1635,7 @@
           break;
         case "compartir-obra": compartirObra(Number(acc.dataset.id)); break;
         case "abrir-perfil": abrirPerfil(); break;
+        case "subir": window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); break;
         case "abrir-filtros":
           if (rutaActual().ruta === "/catalogo") abrirHoja("filtros");
           else { E.abrirAlCargar = "filtros"; location.hash = "#/catalogo"; }
@@ -1813,8 +1822,24 @@
     const arriba = campo ? campo.getBoundingClientRect().bottom > tope : scrollY < 200;
     f.classList.toggle("flotante--oculto", arriba);
   }
+  // Mi perfil: al bajar más de media pantalla aparecen tu foto arriba a la derecha y el botón «Subir»; los dos suben.
+  E.perfilAbajo = false;
+  function subirSegunScroll() {
+    const enPerfil = rutaActual().ruta === "/perfil", abajo = enPerfil && scrollY > innerHeight * 0.6;
+    let s = $("#btn-subir");
+    if (enPerfil && !s) {
+      s = document.createElement("button");
+      s.id = "btn-subir"; s.type = "button"; s.className = "subir"; s.dataset.accion = "subir"; s.hidden = true;
+      s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Subir`;
+      s.setAttribute("aria-label", "Subir arriba");
+      document.body.appendChild(s);
+    }
+    if (s) s.hidden = !abajo;
+    if (abajo !== E.perfilAbajo) { E.perfilAbajo = abajo; pintarAvatar(); }
+  }
   let yPrev = 0;
   window.addEventListener("scroll", () => {
+    subirSegunScroll();
     if (PERFIL) { lupaSegunScroll(); return; }
     const f = $("#flotante"); if (!f || f.hidden || !$("#form-flotante").hidden) return;
     const y = scrollY;
