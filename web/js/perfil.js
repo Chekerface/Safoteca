@@ -239,19 +239,18 @@
   }
   // ---------- Vistas, propósitos y resumen del año (config.js → vistas) ----------
   // Todo se calcula en el dispositivo con tus valoraciones (cada una lleva el día en que la viste) y un único
-  // documento privado «usuarias/{uid}/privado/propositos» = { anios: { "2027": {peliculas, series, clasicas, tematicas} } }.
+  // documento privado «usuarias/{uid}/privado/propositos» = { anios: { "2027": {peliculas, series, clasicas} } }.
   // Clásicas: de hace 20 años o más respecto al año del propósito (en 2027, de 2007 o anteriores).
-  const PROP = [["peliculas", "Películas", "películas"], ["series", "Series", "series"], ["clasicas", "Clásicas", "clásicas"], ["tematicas", "Temáticas distintas", "temáticas distintas"]];
+  const PROP = [["peliculas", "Películas", "películas"], ["series", "Series", "series"], ["clasicas", "Clásicas", "clásicas"]];
   const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   const fechaLarga = (v) => { const [a, m, d] = v.split("-").map(Number); return `${d} de ${MESES[m - 1]} de ${a}`; };
   // Vistas de un año: [{obra, puntos, vista}] con la obra, de la más reciente a la más antigua.
   const vistasDe = (anio) => (P.vals || []).filter((v) => v.vista && v.vista.startsWith(anio + "-"))
     .map((v) => ({ ...v, o: X.E.porId.get(v.obra) })).filter((v) => v.o).sort((a, b) => b.vista.localeCompare(a.vista));
   function cuentaAnio(anio) {
-    const vs = vistasDe(anio), tem = new Set();
-    vs.forEach((v) => (v.o.tematicas || []).forEach((t) => tem.add(t)));
+    const vs = vistasDe(anio);
     return { vs, peliculas: vs.filter((v) => v.o.tipo === "pelicula").length, series: vs.filter((v) => v.o.tipo === "serie").length,
-      clasicas: vs.filter((v) => v.o.anio && v.o.anio <= anio - 20).length, tematicas: tem.size };
+      clasicas: vs.filter((v) => v.o.anio && v.o.anio <= anio - 20).length };
   }
   // Temporada: app.js → calendarioVistas() (config.js → vistas.temporada). Los propósitos del año en curso se pueden
   // poner y ver siempre. El resumen del año solo existe desde vistas.resumenDesde (el primero, el de 2027).
@@ -305,7 +304,7 @@
   // Hoja «Propósitos para AAAA»: un contador por objetivo; se guarda al pulsar «Guardar».
   const PR = { anio: 0, v: {} };
   function abrirPropositos(anio) {
-    Object.assign(PR, { anio, v: { peliculas: 0, series: 0, clasicas: 0, tematicas: 0, ...((P.props || {})[anio] || {}) } });
+    Object.assign(PR, { anio, v: { peliculas: 0, series: 0, clasicas: 0, ...((P.props || {})[anio] || {}) } });
     const h = X.hoja(); h.dataset.modo = "propositos";
     h.innerHTML = `<div class="hoja__cabecera"><h2 id="hoja-titulo">Propósitos para ${anio}</h2><button class="boton boton--claro" type="button" data-accion="cerrar-hoja">Cerrar</button></div>
       <div class="hoja__cuerpo"><div><p class="resumen" style="margin-bottom:.5rem">Elige uno o varios. Cuentan las obras que marques como vistas en ${anio}. Solo los ves tú.</p><ul class="prop-lista" id="prop-lista"></ul></div></div>
