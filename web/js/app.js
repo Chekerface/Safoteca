@@ -216,8 +216,9 @@
   document.addEventListener("click", (e) => {
     const c = e.target.closest("#val-control"); if (!c) return;
     const id = Number(c.dataset.obra), p = puntosEn(c, e.clientX);
-    // Con una valoración ya dada, un toque no la cambia: abre la hoja para cambiarla (evita cambios sin querer).
-    if (E.misValores.get(id)) { abrirCambiarValor(id); return; }
+    // Con una valoración ya dada, un toque no la cambia: abre la hoja para cambiarla (evita cambios sin querer),
+    // con la nota tocada ya marcada; «Ahora: …» recuerda la que tenía.
+    if (E.misValores.get(id)) { abrirCambiarValor(id, p); return; }
     // Con «La he visto», la primera valoración también se confirma en la hoja (nota tocada + «Vista el» de hoy).
     if (VISTAS && E.misValores.has(id)) { abrirCambiarValor(id, p); return; }
     valorar(id, p);
@@ -257,7 +258,7 @@
     const o = E.porId.get(id), p = E.misValores.get(id) || 0; if (!o) return;
     const primera = !p; if (primera && !(VISTAS && inicial)) return;
     const v = primera ? hoyISO() : E.misVistas.get(id) || "";
-    Object.assign(CV, { id, nuevo: primera ? inicial : p, quitar: false, primera, vista: v, vistaAntes: primera ? "" : v });
+    Object.assign(CV, { id, nuevo: inicial || p, quitar: false, primera, vista: v, vistaAntes: primera ? "" : v });
     const h = hoja(); h.dataset.modo = "valor";
     h.innerHTML = `<div class="hoja__cabecera"><h2 id="hoja-titulo">${primera ? "Valorar" : "Cambiar tu valoración"}</h2></div>
       <div class="hoja__cuerpo cv-cuerpo" id="cv-cuerpo"></div>
