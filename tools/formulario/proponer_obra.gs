@@ -15,6 +15,10 @@
  * la pestaña «Proponentes» una huella (SHA-256) del identificador de la cuenta de Google, nunca el correo. El recuento
  * de cada noche (tools/contar_votos.py) pide esa lista con ?accion=proponentes&clave=PROPONENTES_CLAVE (la misma clave
  * está en el secreto PROPONENTES_CLAVE de GitHub) y da permiso a quien además ha valorado 5 obras.
+ * Además, la pestaña oculta «Propuestas» guarda huella, obra de TMDB y fecha de cada propuesta (tampoco correos): así el
+ * recuento cuenta cuántas obras propuestas por cada cuenta ya están en el catálogo (propósito «Colaboradora del año»).
+ * Al cambiar este código: Implementar → Gestionar implementaciones → editar → Versión: «Nueva versión» (así no cambia
+ * la dirección que usa la web).
  *   - Implementar → Nueva implementación → Aplicación web · Ejecutar como: Yo · Acceso: Cualquier usuario.
  */
 const MAX_POR_DIA = 15;            // propuestas por cuenta y día (protección contra abusos)
@@ -225,7 +229,7 @@ function doPost(e) {
     });
     hoja.appendRow(fila);
     props.setProperty(kCuenta, String(n + 1));
-    try { apuntarProponente(cuenta.sub); } catch (_) { /* no impide guardar la propuesta */ }
+    try { apuntarProponente(cuenta.sub, limpio(cuerpo.tmdb)); } catch (_) { /* no impide guardar la propuesta */ }
     return json({ ok: true });
   } catch (err) {
     return json({ error: "No se ha podido guardar: " + String((err && err.message) || err) });
@@ -258,11 +262,21 @@ function hojaProponentes() {
   if (!h) { h = libro.insertSheet("Proponentes"); h.appendRow(["huella"]); h.hideSheet(); }
   return h;
 }
-function apuntarProponente(sub) {
+/* Pestaña oculta «Propuestas»: huella, obra de TMDB («tv/123» o «movie/456») y fecha de cada propuesta, sin correos.
+   Con ella el recuento de cada noche sabe cuántas obras propuestas por cada cuenta ya están en el catálogo (propósito
+   «Colaboradora del año»). */
+function hojaPropuestas() {
+  const libro = SpreadsheetApp.getActiveSpreadsheet();
+  let h = libro.getSheetByName("Propuestas");
+  if (!h) { h = libro.insertSheet("Propuestas"); h.appendRow(["huella", "tmdb", "fecha"]); h.hideSheet(); }
+  return h;
+}
+function apuntarProponente(sub, tmdb) {
   if (!sub) return;
   const h = hojaProponentes(), x = huella(sub);
   const ya = h.getRange(1, 1, Math.max(1, h.getLastRow()), 1).getValues().some(f => f[0] === x);
   if (!ya) h.appendRow([x]);
+  if (/^(tv|movie)\/\d+$/.test(tmdb || "")) hojaPropuestas().appendRow([x, tmdb, Utilities.formatDate(new Date(), "Europe/Madrid", "yyyy-MM-dd")]);
 }
 /* Lista de huellas para el recuento nocturno; solo con la clave. */
 function proponentes(clave) {
@@ -270,7 +284,13 @@ function proponentes(clave) {
   if (!buena || clave !== buena) return { error: "No autorizado" };
   const h = hojaProponentes();
   const filas = h.getLastRow() > 1 ? h.getRange(2, 1, h.getLastRow() - 1, 1).getValues() : [];
-  return { huellas: filas.map(f => String(f[0])).filter(x => /^[0-9a-f]{64}$/.test(x)) };
+  const hp = hojaPropuestas();
+  const props = hp.getLastRow() > 1 ? hp.getRange(2, 1, hp.getLastRow() - 1, 3).getValues() : [];
+  return {
+    huellas: filas.map(f => String(f[0])).filter(x => /^[0-9a-f]{64}$/.test(x)),
+    propuestas: props.map(f => ({ h: String(f[0]), tmdb: String(f[1]), fecha: f[2] instanceof Date ? Utilities.formatDate(f[2], "Europe/Madrid", "yyyy-MM-dd") : String(f[2]) }))
+      .filter(p => /^[0-9a-f]{64}$/.test(p.h) && /^(tv|movie)\/\d+$/.test(p.tmdb)),
+  };
 }
 
 /* La pestaña de respuestas: la que tiene las columnas «Tipo» y «Título original». */

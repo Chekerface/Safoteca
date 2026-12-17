@@ -26,11 +26,13 @@ Los umbrales de «confirmada» y «en duda» no se aplican aquí: están en conf
 Límites contra abusos (reglas de Firestore + web, config.js → votarEtiquetas):
   - publico/catalogo {claves: ["t:Nombre", "a:Nombre", ...]}: temáticas y avisos de las listas aceptadas. Cualquiera
     puede sugerir uno de estos para una obra.
-  - confianza/{uid} {propuso, valoraciones, nuevas}: quién puede sugerir temáticas o avisos que NO están en las listas
+  - confianza/{uid} {propuso, valoraciones, nuevas, obras}: quién puede sugerir temáticas o avisos que NO están en las listas
     (texto propio): haber enviado al menos una obra con «Proponer» y haber valorado al menos 5 obras. Lo de proponer
     sale del Apps Script de «Proponer» (?accion=proponentes, con el secreto PROPONENTES_CLAVE): huellas SHA-256 del
     identificador de la cuenta de Google, que se cruzan con las cuentas de Firebase Auth. Sin ese secreto, nadie
     tiene permiso (se puede seguir eligiendo de las listas).
+    «obras» = {"2027": n}: cuántas obras propuestas por esa persona (lista «propuestas» del mismo Apps Script, con
+    huella, TMDB y fecha) ya están en el catálogo, por año de la propuesta. Lo usa el propósito «Colaboradora del año».
 
 Credenciales: variable de entorno FIREBASE_VOTOS con el JSON de una cuenta de servicio de Firebase
 (secreto del repositorio). Sin ella, el programa no hace nada y la web se ve como siempre.
@@ -201,8 +203,10 @@ def claves_catalogo(catalogos):
 VALORACIONES_PARA_NUEVAS = 5
 
 
-def calcular_confianza(val, propusieron):
-    """{uid: {propuso, valoraciones, nuevas}} para quien ha valorado algo o ha propuesto una obra."""
+def calcular_confianza(val, propusieron, obras=None):
+    """{uid: {propuso, valoraciones, nuevas, obras}} para quien ha valorado algo o ha propuesto una obra.
+    obras: {uid: {"2027": n}} (obras propuestas que ya están en el catálogo)."""
+    obras = obras or {}
     n = {}
     for d in val:
         u = d.get("uid")
@@ -211,8 +215,36 @@ def calcular_confianza(val, propusieron):
     res = {}
     for u in set(n) | set(propusieron):
         p, v = u in propusieron, n.get(u, 0)
-        res[u] = {"propuso": p, "valoraciones": v, "nuevas": p and v >= VALORACIONES_PARA_NUEVAS}
+        res[u] = {"propuso": p, "valoraciones": v, "nuevas": p and v >= VALORACIONES_PARA_NUEVAS, "obras": obras.get(u, {})}
     return res
+
+
+def obras_aceptadas(propuestas, uid_de, en_catalogo):
+    """{uid: {"AAAA": n}}: obras distintas propuestas por cada cuenta que ya están en el catálogo.
+    propuestas: [{"h": huella, "tmdb": "tv/123" | "movie/456", "fecha": "AAAA-MM-DD..."}]; uid_de: {huella: uid};
+    en_catalogo: conjunto de "tv/123"/"movie/456". Si una obra se propuso varias veces, cuenta en el primer año."""
+    primero = {}
+    for p in propuestas or []:
+        u, t, f = uid_de.get(p.get("h")), str(p.get("tmdb") or ""), str(p.get("fecha") or "")
+        if not u or t not in en_catalogo or not re.match(r"^\d{4}", f):
+            continue
+        clave = (u, t)
+        if clave not in primero or f < primero[clave]:
+            primero[clave] = f
+    res = {}
+    for (u, _), f in primero.items():
+        res.setdefault(u, {})
+        res[u][f[:4]] = res[u].get(f[:4], 0) + 1
+    return res
+
+
+def tmdb_del_catalogo(web):
+    """Conjunto de "tv/123"/"movie/456" de las obras publicadas (campo «tmdb» de data/obras.json)."""
+    try:
+        obras = json.loads((web / "data" / "obras.json").read_text(encoding="utf-8")).get("obras", [])
+    except Exception:  # noqa: BLE001
+        return set()
+    return {o["tmdb"] for o in obras if o.get("tmdb")}
 
 
 def leer_proponentes(web):
@@ -231,28 +263,33 @@ def leer_proponentes(web):
     except Exception as e:  # noqa: BLE001 — si falla, se deja la confianza como estaba
         print(f"::warning::No se ha podido leer la lista de proponentes: {e}")
         return None
-    return set(d.get("huellas") or []) if "huellas" in d else None
+    if "huellas" not in d:
+        return None
+    return {"huellas": set(d.get("huellas") or []), "propuestas": d.get("propuestas") or []}
 
 
 def uids_que_propusieron(app, huellas):
-    """Cuentas de Firebase cuya cuenta de Google (google.com) tiene una huella de la lista."""
+    """{huella: uid} de las cuentas de Firebase cuya cuenta de Google (google.com) tiene una huella de la lista."""
     import hashlib
     from firebase_admin import auth
-    res = set()
+    res = {}
     for u in auth.list_users(app=app).iterate_all():
         for p in u.provider_data or []:
-            if p.provider_id == "google.com" and hashlib.sha256(p.uid.encode("utf-8")).hexdigest() in huellas:
-                res.add(u.uid)
+            h = hashlib.sha256(p.uid.encode("utf-8")).hexdigest() if p.provider_id == "google.com" else None
+            if h and h in huellas:
+                res[h] = u.uid
     return res
 
 
 def publicar_limites(base, app, catalogos, val, web):
     base.collection("publico").document("catalogo").set({"claves": claves_catalogo(catalogos)})
-    huellas = leer_proponentes(web)
-    if huellas is None:
+    lista = leer_proponentes(web)
+    if lista is None:
         print("Confianza: sin la lista de proponentes (falta PROPONENTES_CLAVE o no responde); no se cambia.")
         return
-    conf = calcular_confianza(val, uids_que_propusieron(app, huellas))
+    uid_de = uids_que_propusieron(app, lista["huellas"])
+    obras = obras_aceptadas(lista["propuestas"], uid_de, tmdb_del_catalogo(web))
+    conf = calcular_confianza(val, set(uid_de.values()), obras)
     col = base.collection("confianza")
     antes = {d.id: d.to_dict() for d in col.stream()}
     escritas = 0

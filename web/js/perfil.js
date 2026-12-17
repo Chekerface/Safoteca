@@ -239,9 +239,14 @@
   }
   // ---------- Vistas, propósitos y resumen del año (config.js → vistas) ----------
   // Todo se calcula en el dispositivo con tus valoraciones (cada una lleva el día en que la viste) y un único
-  // documento privado «usuarias/{uid}/privado/propositos» = { anios: { "2027": {peliculas, series, clasicas} } }.
+  // documento privado «usuarias/{uid}/privado/propositos» = { anios: { "2027": {peliculas: 20, paises: 8, …} } } (solo los que se han añadido).
   // Clásicas: de hace 20 años o más respecto al año del propósito (en 2027, de 2007 o anteriores).
-  const PROP = [["peliculas", "Películas", "películas"], ["series", "Series", "series"], ["clasicas", "Clásicas", "clásicas"]];
+  // [clave, nombre, texto de la barra, subtítulo, número al añadirlo]
+  const PROP = [["peliculas", "Películas", "películas", "", 10], ["series", "Series", "series", "", 5],
+    ["clasicas", "Clásicas", "clásicas", "", 3], ["paises", "Vuelta al mundo", "países distintos", "Obras de países distintos", 5],
+    ["espanolas", "Hecho en casa", "obras españolas", "Obras de España", 3],
+    ["aportaciones", "Colaboradora del año", "aportaciones aceptadas", "Obras propuestas y sugerencias de temáticas y avisos que el equipo acepta", 3]];
+  const subtitulo = (k, anio) => (k === "clasicas" ? `${anio - 20} o anteriores` : (PROP.find((x) => x[0] === k) || [])[3] || "");
   const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   const fechaLarga = (v) => { const [a, m, d] = v.split("-").map(Number); return `${d} de ${MESES[m - 1]} de ${a}`; };
   // Vistas de un año: [{obra, puntos, vista}] con la obra, de la más reciente a la más antigua.
@@ -250,7 +255,23 @@
   function cuentaAnio(anio) {
     const vs = vistasDe(anio);
     return { vs, peliculas: vs.filter((v) => v.o.tipo === "pelicula").length, series: vs.filter((v) => v.o.tipo === "serie").length,
-      clasicas: vs.filter((v) => v.o.anio && v.o.anio <= anio - 20).length };
+      clasicas: vs.filter((v) => v.o.anio && v.o.anio <= anio - 20).length,
+      paises: new Set(vs.map((v) => v.o.pais).filter(Boolean)).size,
+      espanolas: vs.filter((v) => v.o.pais === "España").length,
+      aportaciones: aportacionesDe(anio) };
+  }
+  // «Colaboradora del año»: sugerencias de temáticas y avisos de ese año que ya están aplicadas en la ficha, más las
+  // obras propuestas con «Proponer» que ya están en el catálogo (las cuenta el recuento de cada noche:
+  // confianza/{uid}.obras = { "2027": n }).
+  function aportacionesDe(anio) {
+    let n = (P.conf && P.conf.obras && P.conf.obras[anio]) | 0;
+    (P.sugs || []).forEach((d) => {
+      const f = fechaDe(d.actualizado), o = X.E.porId.get(d.obra); if (!f || f.getFullYear() !== anio || !o) return;
+      const en = { t: new Set(o.tematicas.map(norm)), a: new Set(o.avisos.map((a) => norm(a.nombre || a))) };
+      const esta = (k) => en[k.slice(0, 1) === "a" ? "a" : "t"].has(norm(k.slice(2)));
+      n += (d.nuevas || []).filter(esta).length + (d.sobra || []).filter((k) => !esta(k)).length;
+    });
+    return n;
   }
   // Temporada: app.js → calendarioVistas() (config.js → vistas.temporada). Los propósitos del año en curso se pueden
   // poner y ver siempre. El resumen del año solo existe desde vistas.resumenDesde (el primero, el de 2027).
@@ -297,33 +318,48 @@
     else if (!tiene(A)) prop += `<p class="resumen"><button type="button" class="enlace-suave boton-texto" data-pf-propositos="${A}">Ponte un propósito para ${A}</button>: cuántas películas o series quieres ver este año.</p>`;
     // Título y resumen de la línea plegada
     const anioT = !tiene(A) && cal.proximo ? cal.proximo : A, pr = props[A] || {};
-    const linea = tiene(A) ? PROP.filter(([k]) => pr[k] > 0).map(([k, , txt]) => `${c[k]} de ${pr[k]} ${txt}`).join(" · ")
+    const act = PROP.filter(([k]) => pr[k] > 0), hechos = act.filter(([k]) => c[k] >= pr[k]).length;
+    const linea = tiene(A) ? (act.length > 2 ? `${act.length} propósitos · ${hechos ? hechos + (hechos === 1 ? " cumplido" : " cumplidos") : "ninguno cumplido todavía"}`
+      : act.map(([k, , txt]) => `${c[k]} de ${pr[k]} ${txt}`).join(" · "))
       : cal.proximo && tiene(cal.proximo) ? "Empiezan a contar el 1 de enero" : "Aún no tienes ninguno · toca para ponerlos";
     return { resumen, propositos: plegable("pf-prop", "pf-t-prop", `Tus propósitos para ${anioT}`, esc(linea), prop) };
   }
   // Hoja «Propósitos para AAAA»: un contador por objetivo; se guarda al pulsar «Guardar».
-  const PR = { anio: 0, v: {} };
+  // Ventana «Propósitos para AAAA»: lista de los añadidos (− / + / ×) y, debajo, un desplegable con los que faltan y
+  // un botón «+» para añadir el elegido. Se guarda al pulsar «Guardar propósitos».
+  const PR = { anio: 0, v: {}, orden: [], sel: "", menu: false, antes: false };
   function abrirPropositos(anio) {
-    Object.assign(PR, { anio, v: { peliculas: 0, series: 0, clasicas: 0, ...((P.props || {})[anio] || {}) } });
+    const ya = (P.props || {})[anio] || {}, orden = PROP.map(([k]) => k).filter((k) => ya[k] > 0);
+    Object.assign(PR, { anio, v: Object.fromEntries(orden.map((k) => [k, ya[k]])), orden, sel: "", menu: false, antes: orden.length > 0 });
     const h = X.hoja(); h.dataset.modo = "propositos";
     h.innerHTML = `<div class="hoja__cabecera"><h2 id="hoja-titulo">Propósitos para ${anio}</h2><button class="boton boton--claro" type="button" data-accion="cerrar-hoja">Cerrar</button></div>
-      <div class="hoja__cuerpo"><div><p class="resumen" style="margin-bottom:.5rem">Elige uno o varios. Cuentan las obras que marques como vistas en ${anio}. Solo los ves tú.</p><ul class="prop-lista" id="prop-lista"></ul></div></div>
+      <div class="hoja__cuerpo"><div><p class="resumen" style="margin-bottom:.6rem">Añade los que quieras. Cuentan las obras que marques como vistas en ${anio}. Solo los ves tú.</p><div id="prop-cuerpo"></div></div></div>
       <div class="hoja__pie"><button class="boton" type="button" id="prop-guardar">Guardar propósitos</button></div>`;
     pintarPropositos();
     if (!h.open) h.showModal();
   }
   function pintarPropositos(foco) {
-    const l = $("#prop-lista"); if (!l) return;
-    l.innerHTML = PROP.map(([k, nombre]) => `<li><span id="prop-${k}">${nombre}${k === "clasicas" ? ` (${PR.anio - 20} o anteriores)` : ""}</span><span class="prop-num">
-      <button type="button" data-prop="${k}" data-d="-1" aria-label="Menos ${nombre.toLowerCase()}"${PR.v[k] ? "" : " disabled"}>−</button>
-      <b aria-live="polite" aria-describedby="prop-${k}">${PR.v[k]}</b>
-      <button type="button" data-prop="${k}" data-d="1" aria-label="Más ${nombre.toLowerCase()}">+</button></span></li>`).join("");
-    if (foco) { const b = l.querySelector(foco); if (b) b.focus(); }
+    const c = $("#prop-cuerpo"); if (!c) return;
+    const nombre = (k) => PROP.find((x) => x[0] === k)[1], sub = (k) => subtitulo(k, PR.anio);
+    const lista = PR.orden.length
+      ? `<ul class="pd-lista">${PR.orden.map((k) => `<li><span id="prop-${k}"><b>${nombre(k)}</b>${sub(k) ? `<small>${sub(k)}</small>` : ""}</span>
+          <span class="prop-num"><button type="button" data-prop="${k}" data-d="-1" aria-label="Menos: ${nombre(k)}"${PR.v[k] > 1 ? "" : " disabled"}>−</button>
+          <b aria-live="polite">${PR.v[k]}</b><button type="button" data-prop="${k}" data-d="1" aria-label="Más: ${nombre(k)}">+</button></span>
+          <button type="button" class="pd-quitar" data-prop-quitar="${k}" aria-label="Quitar ${nombre(k)}">×</button></li>`).join("")}</ul>`
+      : `<p class="pd-vacio">Aún no tienes propósitos para ${PR.anio}.<br>Elige uno abajo y pulsa <b>+</b>.</p>`;
+    const faltan = PROP.filter(([k]) => !PR.orden.includes(k));
+    const anadir = !faltan.length ? `<p class="pd-nota">Ya has añadido todos los propósitos.</p>`
+      : `<div class="pd-anadir"><button type="button" class="pd-select" id="prop-select" aria-haspopup="listbox" aria-expanded="${PR.menu}">${PR.sel ? `<span>${nombre(PR.sel)}</span>` : `<span class="pd-ph">Elige un propósito…</span>`}</button>
+          <button type="button" class="pd-mas" id="prop-mas" aria-label="Añadir propósito"${PR.sel ? "" : " disabled"}>+</button></div>
+        ${PR.menu ? `<ul class="pd-menu" role="listbox" aria-label="Propósitos que puedes añadir">${faltan.map(([k, n]) => `<li role="option" aria-selected="${k === PR.sel}"><button type="button" data-prop-elegir="${k}"${k === PR.sel ? ' class="sel"' : ""}>${n}${sub(k) ? `<small>${sub(k)}</small>` : ""}</button></li>`).join("")}</ul>` : ""}`;
+    c.innerHTML = lista + anadir;
+    const g = $("#prop-guardar"); if (g) g.disabled = !PR.orden.length && !PR.antes;
+    if (foco) { const b = c.querySelector(foco); if (b) b.focus(); }
   }
   async function guardarPropositos() {
     const f = X.cuenta() && X.cuenta().fb; if (!f) return;
     const anios = { ...(P.props || {}) }, v = {};
-    PROP.forEach(([k]) => { if (PR.v[k] > 0) v[k] = PR.v[k]; });
+    PR.orden.forEach((k) => { if (PR.v[k] > 0) v[k] = PR.v[k]; });
     if (Object.keys(v).length) anios[PR.anio] = v; else delete anios[PR.anio];
     try {
       await f.F.setDoc(f.F.doc(f.db, "entornos", f.entorno, "usuarias", f.uid(), "privado", "propositos"), { anios, actualizado: f.F.serverTimestamp() });
@@ -334,7 +370,17 @@
   document.addEventListener("click", (e) => {
     const h = X && X.hoja(); if (!h || !h.open || h.dataset.modo !== "propositos") return;
     const b = e.target.closest("[data-prop]");
-    if (b) { const k = b.dataset.prop; PR.v[k] = Math.max(0, Math.min(500, PR.v[k] + Number(b.dataset.d))); pintarPropositos(`[data-prop="${k}"][data-d="${b.dataset.d}"]`); return; }
+    if (b) { const k = b.dataset.prop; PR.v[k] = Math.max(1, Math.min(500, PR.v[k] + Number(b.dataset.d))); pintarPropositos(`[data-prop="${k}"][data-d="${b.dataset.d}"]`); return; }
+    const q = e.target.closest("[data-prop-quitar]");
+    if (q) { const k = q.dataset.propQuitar; PR.orden = PR.orden.filter((x) => x !== k); delete PR.v[k]; pintarPropositos("#prop-select"); return; }
+    if (e.target.closest("#prop-select")) { PR.menu = !PR.menu; pintarPropositos(PR.menu ? (PR.sel ? `[data-prop-elegir="${PR.sel}"]` : "[data-prop-elegir]") : "#prop-select"); return; }
+    const el = e.target.closest("[data-prop-elegir]");
+    if (el) { PR.sel = el.dataset.propElegir; PR.menu = false; pintarPropositos("#prop-mas"); return; }
+    if (e.target.closest("#prop-mas") && PR.sel) {
+      const k = PR.sel; PR.orden.push(k); PR.v[k] = PROP.find((x) => x[0] === k)[4]; PR.sel = ""; PR.menu = false;
+      PR.orden.sort((a, b2) => PROP.findIndex((x) => x[0] === a) - PROP.findIndex((x) => x[0] === b2));
+      pintarPropositos(`[data-prop="${k}"][data-d="1"]`); return;
+    }
     if (e.target.closest("#prop-guardar")) guardarPropositos();
   });
   // Resumen del año: se calcula aquí mismo y se puede compartir como imagen (1080 × 1920, para historias).
