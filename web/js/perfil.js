@@ -181,7 +181,7 @@
       cuerpo = '<p class="resumen">De momento no tenemos más obras parecidas a las que te gustan. Prueba a valorar alguna más.</p>';
     } else {
       cuerpo = `<div class="carrusel">${lista.map(({ id, motivo }) => X.tarjeta(X.E.porId.get(id))
-        .replace(/<p class="meta">[\s\S]*?<\/p>/, `<p class="pt-motivo">Porque te gustó <b>${X.esc(X.E.porId.get(motivo).titulo)}</b></p>`)).join("")}</div>
+        .replace(/<p class="meta">[\s\S]*?<\/p>/, `<p class="pt-motivo">Porque te gustó <a href="#/obra/${motivo}">${X.esc(X.E.porId.get(motivo).titulo)}</a></p>`)).join("")}</div>
         <p class="resumen" style="margin-top:.5rem">Según lo que has valorado y guardado. Solo lo ves tú.</p>`;
     }
     return `<section class="pf-sec" aria-labelledby="pf-t-pt"><h2 id="pf-t-pt">Para ti</h2>${cuerpo}</section>`;
