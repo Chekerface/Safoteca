@@ -103,6 +103,9 @@ def main():
             "plataformas": [dict(zip("npu", (*reconocer(u), u))) for u in col(SQL_ENLACES, oid, "donde_ver")],  # n=plataforma, p=país, u=enlace
             "info": col(SQL_ENLACES, oid, "info"),
             "letterboxd": letterboxd.get(oid),
+            # «tv/123» o «movie/456»: con él, el recuento de cada noche sabe qué obras propuestas con «Proponer» ya
+            # están en el catálogo (propósito «Colaboradora del año»). No se enseña.
+            "tmdb": (o["tmdb_id"] or None) if "tmdb_id" in o.keys() else None,
             "publicada": o["publicada_el"],  # fecha UTC de publicación: desempata «Novedades»
             # fecha exacta (AAAA-MM-DD) del estreno, desde TMDB: ordena «Novedades»; no se enseña. Se usa el estreno y no
             # el último episodio porque muchas series siguen emitiéndose aunque su parte sáfica sea de temporadas antiguas

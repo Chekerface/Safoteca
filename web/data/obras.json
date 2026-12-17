@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generado": "2026-12-15T15:07:30+00:00",
+  "generado": "2026-12-17T11:41:01+00:00",
   "total": 362
  },
  "obras": [
@@ -55,6 +55,7 @@
     "https://www.filmaffinity.com/es/film967041.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/98842",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-02-14",
    "rel": [
@@ -145,6 +146,7 @@
     "https://www.filmaffinity.com/es/film368655.html"
    ],
    "letterboxd": "https://letterboxd.com/film/blockers/",
+   "tmdb": "movie/437557",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-03-14",
    "rel": [
@@ -223,6 +225,7 @@
     "https://drama.fandom.com/es/wiki/1448_Love_Among_Us"
    ],
    "letterboxd": "https://letterboxd.com/film/1448-love-among-us/",
+   "tmdb": "movie/328662",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2014-11-27",
    "rel": [
@@ -301,6 +304,7 @@
     "https://www.filmaffinity.com/es/film827362.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/214942",
    "publicada": "2026-10-21 08:48:57",
    "fecha": "2024-03-08",
    "rel": [
@@ -375,6 +379,7 @@
     "https://www.filmaffinity.com/es/film437966.html"
    ],
    "letterboxd": "https://letterboxd.com/film/4321/",
+   "tmdb": "movie/44877",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2010-06-02",
    "rel": [
@@ -475,6 +480,7 @@
     "https://www.filmaffinity.com/es/film736794.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/111",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "1999-01-17",
    "rel": [
@@ -555,6 +561,7 @@
     "https://www.filmaffinity.com/es/film167868.html"
    ],
    "letterboxd": "https://letterboxd.com/film/a-bride-for-rip-van-winkle/",
+   "tmdb": "movie/382170",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2016-03-17",
    "rel": [
@@ -639,6 +646,7 @@
     "https://www.filmaffinity.com/es/film296146.html"
    ],
    "letterboxd": "https://letterboxd.com/film/a-date-for-mad-mary/",
+   "tmdb": "movie/405473",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2016-09-02",
    "rel": [
@@ -715,6 +723,7 @@
     "https://www.imdb.com/title/tt38856677/"
    ],
    "letterboxd": "https://letterboxd.com/tmdb/1580225/",
+   "tmdb": "movie/1580225",
    "publicada": "2026-11-24 11:43:59",
    "fecha": "2025-12-10",
    "rel": [
@@ -787,6 +796,7 @@
     "https://www.imdb.com/title/tt19083430/"
    ],
    "letterboxd": "https://letterboxd.com/tmdb/1190807/",
+   "tmdb": "movie/1190807",
    "publicada": "2026-12-08 14:38:59",
    "fecha": "2023-11-05",
    "rel": [
@@ -864,6 +874,7 @@
    ],
    "info": [],
    "letterboxd": "https://letterboxd.com/film/a-new-york-christmas-wedding/",
+   "tmdb": "movie/739518",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-08-21",
    "rel": [
@@ -946,6 +957,7 @@
     "https://www.filmaffinity.com/es/film497000.html"
    ],
    "letterboxd": "https://letterboxd.com/film/a-secret-love/",
+   "tmdb": "movie/687156",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-04-06",
    "rel": [
@@ -1050,6 +1062,7 @@
     "https://www.filmaffinity.com/es/film629774.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/62521",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2015-04-15",
    "rel": [
@@ -1160,6 +1173,7 @@
     "https://www.imdb.com/title/tt35298123/"
    ],
    "letterboxd": "https://letterboxd.com/tmdb/1240889/",
+   "tmdb": "movie/1240889",
    "publicada": "2026-11-25 00:20:32",
    "fecha": "2026-11-20",
    "rel": [
@@ -1257,6 +1271,7 @@
     "https://www.imdb.com/title/tt15571732/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/138501",
    "publicada": "2026-11-01 22:45:47",
    "fecha": "2024-09-18",
    "rel": [
@@ -1327,6 +1342,7 @@
     "https://www.imdb.com/title/tt16233952/"
    ],
    "letterboxd": "https://letterboxd.com/tmdb/916053/",
+   "tmdb": "movie/916053",
    "publicada": "2026-11-23 13:06:23",
    "fecha": "2022-12-09",
    "rel": [
@@ -1408,6 +1424,7 @@
     "https://www.filmaffinity.com/es/film688631.html"
    ],
    "letterboxd": "https://letterboxd.com/film/all-cheerleaders-die/",
+   "tmdb": "movie/210908",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2013-10-31",
    "rel": [
@@ -1474,6 +1491,7 @@
     "https://www.filmaffinity.com/es/film565374.html"
    ],
    "letterboxd": "https://letterboxd.com/film/almost-adults/",
+   "tmdb": "movie/357424",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2016-10-15",
    "rel": [
@@ -1514,6 +1532,7 @@
     "https://www.filmaffinity.com/es/film225204.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/83596",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-10-29",
    "rel": []
@@ -1592,6 +1611,7 @@
     "https://www.filmaffinity.com/es/film703044.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/63252",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2013-01-14",
    "rel": [
@@ -1693,6 +1713,7 @@
     "https://www.filmaffinity.com/es/film737581.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/113036",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-07-15",
    "rel": [
@@ -1899,6 +1920,7 @@
    "plataformas": [],
    "info": [],
    "letterboxd": null,
+   "tmdb": "tv/1413",
    "publicada": "2026-10-16 15:03:54",
    "fecha": "2011-10-05",
    "rel": [
@@ -1988,6 +2010,7 @@
     "https://www.filmaffinity.com/es/film597105.html"
    ],
    "letterboxd": "https://letterboxd.com/film/ammonite/",
+   "tmdb": "movie/568467",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-11-13",
    "rel": [
@@ -2073,6 +2096,7 @@
     "https://m.filmaffinity.com/es/film564905.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/287376",
    "publicada": "2026-11-01 22:45:47",
    "fecha": "2025-10-02",
    "rel": [
@@ -2158,6 +2182,7 @@
     "https://m.filmaffinity.com/es/film311270.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/291161",
    "publicada": "2026-11-16 21:37:15",
    "fecha": "2025-05-29",
    "rel": [
@@ -2252,6 +2277,7 @@
     "https://www.filmaffinity.com/es/film577614.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/102625",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-04-20",
    "rel": [
@@ -2352,6 +2378,7 @@
     "https://www.imdb.com/title/tt32063523/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/255779",
    "publicada": "2026-12-08 14:38:59",
    "fecha": "2025-05-15",
    "rel": [
@@ -2459,6 +2486,7 @@
     "https://www.filmaffinity.com/es/film393232.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/2282",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2003-09-07",
    "rel": [
@@ -2671,6 +2699,7 @@
     "https://www.imdb.com/title/tt11126994/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/94605",
    "publicada": "2026-11-29 00:11:22",
    "fecha": "2021-11-06",
    "rel": [
@@ -2747,6 +2776,7 @@
     "https://www.imdb.com/title/tt7456468/"
    ],
    "letterboxd": "https://letterboxd.com/film/kase-san-and-morning-glories/",
+   "tmdb": "movie/515295",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-06-09",
    "rel": [
@@ -2837,6 +2867,7 @@
     "https://www.filmaffinity.com/es/film979845.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/153269",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2022-01-26",
    "rel": [
@@ -2916,6 +2947,7 @@
     "https://www.filmaffinity.com/es/film234251.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/71578",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2017-08-11",
    "rel": [
@@ -3009,6 +3041,7 @@
     "https://www.filmaffinity.com/es/film802281.html"
    ],
    "letterboxd": "https://letterboxd.com/film/atomic-blonde/",
+   "tmdb": "movie/341013",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2017-07-26",
    "rel": [
@@ -3083,6 +3116,7 @@
    ],
    "info": [],
    "letterboxd": null,
+   "tmdb": "tv/126035",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-06-19",
    "rel": [
@@ -3159,6 +3193,7 @@
     "https://drama.fandom.com/es/wiki/Bad_Buddy_Series"
    ],
    "letterboxd": null,
+   "tmdb": "tv/122009",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-10-29",
    "rel": [
@@ -3257,6 +3292,7 @@
     "https://www.filmaffinity.com/es/film397275.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/89247",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-10-06",
    "rel": [
@@ -3312,6 +3348,7 @@
     "https://www.filmaffinity.com/es/film867483.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/8459",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2009-01-05",
    "rel": [
@@ -3383,6 +3420,7 @@
     "https://www.filmaffinity.com/es/film800295.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/42009",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2011-12-04",
    "rel": [
@@ -3522,6 +3560,7 @@
     "https://www.filmaffinity.com/es/film957991.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/47665",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2014-01-25",
    "rel": [
@@ -3595,6 +3634,7 @@
     "https://www.imdb.com/title/tt0326773/"
    ],
    "letterboxd": "https://letterboxd.com/film/blue-2002/",
+   "tmdb": "movie/99647",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2003-03-29",
    "rel": [
@@ -3679,6 +3719,7 @@
     "https://www.filmaffinity.com/es/film896969.html"
    ],
    "letterboxd": "https://letterboxd.com/film/blue-gate-crossing/",
+   "tmdb": "movie/44708",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2002-09-27",
    "rel": [
@@ -3792,6 +3833,7 @@
     "https://www.imdb.com/title/tt8649344/"
    ],
    "letterboxd": "https://letterboxd.com/tmdb/971699/",
+   "tmdb": "movie/971699",
    "publicada": "2026-11-29 00:11:22",
    "fecha": "2023-04-05",
    "rel": [
@@ -3947,6 +3989,7 @@
     "https://www.sensacine.com/series/serie-17140/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/61222",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2014-08-22",
    "rel": [
@@ -4033,6 +4076,7 @@
     "https://www.filmaffinity.com/es/film890820.html"
    ],
    "letterboxd": "https://letterboxd.com/film/bound/",
+   "tmdb": "movie/9303",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "1996-09-13",
    "rel": [
@@ -4104,6 +4148,7 @@
     "https://www.filmaffinity.com/es/film465363.html"
    ],
    "letterboxd": "https://letterboxd.com/film/boy-meets-girl-2014/",
+   "tmdb": "movie/263105",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2014-06-28",
    "rel": [
@@ -4220,6 +4265,7 @@
     "https://es.wikipedia.org/wiki/Brooklyn_Nine-Nine"
    ],
    "letterboxd": null,
+   "tmdb": "tv/48891",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2013-09-17",
    "rel": [
@@ -4309,6 +4355,7 @@
     "https://www.filmaffinity.com/es/film611043.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/95",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "1997-03-10",
    "rel": [
@@ -4398,6 +4445,7 @@
    "plataformas": [],
    "info": [],
    "letterboxd": "https://letterboxd.com/film/but-im-a-cheerleader/",
+   "tmdb": "movie/20770",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2000-07-07",
    "rel": [
@@ -4483,6 +4531,7 @@
     "https://www.filmaffinity.com/es/film158623.html"
    ],
    "letterboxd": null,
+   "tmdb": "movie/730585",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-09-10",
    "rel": [
@@ -4559,6 +4608,7 @@
     "https://www.filmaffinity.com/es/film104039.html"
    ],
    "letterboxd": "https://letterboxd.com/film/lovesong-2016/",
+   "tmdb": "movie/1566210",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2016-12-01",
    "rel": [
@@ -4641,6 +4691,7 @@
     "https://www.filmaffinity.com/es/film425269.html"
    ],
    "letterboxd": "https://letterboxd.com/film/carmen-lola/",
+   "tmdb": "movie/519091",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-09-07",
    "rel": [
@@ -4712,6 +4763,7 @@
     "https://www.filmaffinity.com/es/film697118.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/65353",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2014-08-19",
    "rel": [
@@ -4776,6 +4828,7 @@
     "https://www.filmaffinity.com/es/film999175.html"
    ],
    "letterboxd": "https://letterboxd.com/film/carmilla-2019/",
+   "tmdb": "movie/475908",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-07-17",
    "rel": [
@@ -4846,6 +4899,7 @@
     "https://www.filmaffinity.com/es/film584711.html"
    ],
    "letterboxd": "https://letterboxd.com/film/carol-2015/",
+   "tmdb": "movie/258480",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2015-11-20",
    "rel": [
@@ -4936,6 +4990,7 @@
     "https://www.filmaffinity.com/es/film629844.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/92685",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-01-10",
    "rel": [
@@ -5012,6 +5067,7 @@
     "https://www.filmaffinity.com/es/film973041.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/60803",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2014-06-10",
    "rel": [
@@ -5081,6 +5137,7 @@
     "https://www.filmaffinity.com/es/film994802.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/69245",
    "publicada": "2026-10-11 22:17:42",
    "fecha": null,
    "rel": [
@@ -5174,6 +5231,7 @@
     "https://www.imdb.com/title/tt2261391/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/44006",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2012-10-10",
    "rel": [
@@ -5281,6 +5339,7 @@
     "https://www.filmaffinity.com/es/film241386.html"
    ],
    "letterboxd": "https://letterboxd.com/film/chloe/",
+   "tmdb": "movie/28211",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2010-11-26",
    "rel": [
@@ -5351,6 +5410,7 @@
     "https://www.filmaffinity.com/es/film749539.html"
    ],
    "letterboxd": "https://letterboxd.com/film/christmas-at-the-ranch/",
+   "tmdb": "movie/805973",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-12-01",
    "rel": [
@@ -5459,6 +5519,7 @@
     "https://www.filmaffinity.com/es/film909397.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/90462",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-10-12",
    "rel": [
@@ -5576,6 +5637,7 @@
    ],
    "info": [],
    "letterboxd": "https://letterboxd.com/film/black-swan/",
+   "tmdb": "movie/44214",
    "publicada": "2026-10-16 15:03:54",
    "fecha": "2010-12-03",
    "rel": [
@@ -5667,6 +5729,7 @@
     "https://www.filmaffinity.com/es/film172344.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/76063",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-01-06",
    "rel": [
@@ -5771,6 +5834,7 @@
     "https://www.imdb.com/title/tt11399518/"
    ],
    "letterboxd": "https://letterboxd.com/tmdb/663300/",
+   "tmdb": "movie/663300",
    "publicada": "2026-11-23 13:06:23",
    "fecha": "2019-12-23",
    "rel": [
@@ -5853,6 +5917,7 @@
     "https://www.filmaffinity.com/es/film830834.html"
    ],
    "letterboxd": "https://letterboxd.com/film/the-half-of-it/",
+   "tmdb": "movie/597219",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-05-01",
    "rel": [
@@ -5983,6 +6048,7 @@
     "https://www.imdb.com/title/tt14164234/"
    ],
    "letterboxd": "https://letterboxd.com/film/ride-or-die-2021/",
+   "tmdb": "movie/796849",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-04-15",
    "rel": [
@@ -6093,6 +6159,7 @@
     "https://www.imdb.com/title/tt11937662/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/102903",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-05-22",
    "rel": [
@@ -6198,6 +6265,7 @@
     "https://www.filmaffinity.com/es/film950648.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/63161",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2015-10-12",
    "rel": [
@@ -6268,6 +6336,7 @@
     "https://www.filmaffinity.com/es/film498042.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/61425",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2014-10-05",
    "rel": [
@@ -6317,6 +6386,7 @@
     "https://www.filmaffinity.com/es/film242551.html"
    ],
    "letterboxd": "https://letterboxd.com/film/crush-2022/",
+   "tmdb": "movie/860159",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2022-04-29",
    "rel": [
@@ -6380,6 +6450,7 @@
    ],
    "info": [],
    "letterboxd": null,
+   "tmdb": null,
    "publicada": "2026-10-21 08:48:57",
    "fecha": null,
    "rel": [
@@ -6448,6 +6519,7 @@
     "https://www.filmaffinity.com/es/film509085.html"
    ],
    "letterboxd": "https://letterboxd.com/film/debs/",
+   "tmdb": "movie/540",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2005-03-25",
    "rel": [
@@ -6545,6 +6617,7 @@
     "https://www.filmaffinity.com/es/film103430.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/70523",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2017-12-01",
    "rel": [
@@ -6613,6 +6686,7 @@
    "plataformas": [],
    "info": [],
    "letterboxd": null,
+   "tmdb": "tv/62425",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2015-06-12",
    "rel": [
@@ -6695,6 +6769,7 @@
     "https://www.filmaffinity.com/es/film773568.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/53536",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2013-06-10",
    "rel": [
@@ -6758,6 +6833,7 @@
     "https://www.filmaffinity.com/es/film766252.html"
    ],
    "letterboxd": "https://letterboxd.com/film/dating-amber/",
+   "tmdb": "movie/635918",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-07-03",
    "rel": [
@@ -6846,6 +6922,7 @@
     "https://www.filmaffinity.com/es/film944229.html"
    ],
    "letterboxd": "https://letterboxd.com/film/girl-gets-girl/",
+   "tmdb": "movie/359767",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2015-09-25",
    "rel": [
@@ -6915,6 +6992,7 @@
     "https://www.filmaffinity.com/es/film409270.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/65152",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2016-01-04",
    "rel": [
@@ -6997,6 +7075,7 @@
     "https://www.imdb.com/title/tt7120662/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/76148",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-01-04",
    "rel": [
@@ -7086,6 +7165,7 @@
     "https://www.filmaffinity.com/es/film727738.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/99385",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-02-28",
    "rel": []
@@ -7161,6 +7241,7 @@
     "https://www.filmaffinity.com/es/film140422.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/46423",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2004-10-01",
    "rel": [
@@ -7232,6 +7313,7 @@
     "https://www.filmaffinity.com/es/film988714.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/89901",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-11-01",
    "rel": [
@@ -7298,6 +7380,7 @@
     "https://www.sensacine.com/series/serie-21083/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/72002",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2017-10-11",
    "rel": [
@@ -7409,6 +7492,7 @@
     "https://www.filmaffinity.com/es/film833233.html"
    ],
    "letterboxd": "https://letterboxd.com/film/disobedience-2017/",
+   "tmdb": "movie/706627",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2017-01-17",
    "rel": [
@@ -7485,6 +7569,7 @@
     "https://www.imdb.com/title/tt36992503/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/314006",
    "publicada": "2026-12-08 14:38:59",
    "fecha": "2026-03-04",
    "rel": [
@@ -7553,6 +7638,7 @@
     "https://www.filmaffinity.com/es/film854571.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/84584",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-11-15",
    "rel": [
@@ -7651,6 +7737,7 @@
     "https://www.filmaffinity.com/es/film297186.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/90766",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-08-14",
    "rel": [
@@ -7724,6 +7811,7 @@
     "https://www.filmaffinity.com/es/film939874.html"
    ],
    "letterboxd": "https://letterboxd.com/film/duck-butter/",
+   "tmdb": "movie/499319",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-04-27",
    "rel": [
@@ -7804,6 +7892,7 @@
     "https://www.imdb.com/title/tt36626289/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/287114",
    "publicada": "2026-11-24 11:43:59",
    "fecha": "2026-03-21",
    "rel": [
@@ -7908,6 +7997,7 @@
     "https://www.imdb.com/title/tt36626294/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/286069",
    "publicada": "2026-11-24 11:43:59",
    "fecha": "2026-05-16",
    "rel": [
@@ -8022,6 +8112,7 @@
     "https://www.imdb.com/title/tt31199966/"
    ],
    "letterboxd": "https://letterboxd.com/tmdb/1382166/",
+   "tmdb": "movie/1382166",
    "publicada": "2026-11-23 13:06:23",
    "fecha": "2024-11-19",
    "rel": [
@@ -8112,6 +8203,7 @@
     "https://es.wikipedia.org/wiki/Bottoms"
    ],
    "letterboxd": "https://letterboxd.com/film/bottoms/",
+   "tmdb": "movie/814776",
    "publicada": "2026-10-21 08:48:57",
    "fecha": "2023-08-25",
    "rel": [
@@ -8258,6 +8350,7 @@
    ],
    "info": [],
    "letterboxd": null,
+   "tmdb": "tv/69478",
    "publicada": "2026-10-16 15:03:54",
    "fecha": "2017-04-26",
    "rel": [
@@ -8363,6 +8456,7 @@
     "https://www.imdb.com/title/tt8014982/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/291507",
    "publicada": "2026-11-16 21:37:15",
    "fecha": "2026-11-11",
    "rel": [
@@ -8445,6 +8539,7 @@
     "https://www.imdb.com/title/tt36626299/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/285992",
    "publicada": "2026-11-24 11:43:59",
    "fecha": "2026-07-11",
    "rel": [
@@ -8526,6 +8621,7 @@
     "https://www.imdb.com/title/tt39313557/"
    ],
    "letterboxd": "https://letterboxd.com/tmdb/1757174/",
+   "tmdb": "movie/1757174",
    "publicada": "2026-12-08 14:38:59",
    "fecha": "2026-11-12",
    "rel": [
@@ -8636,6 +8732,7 @@
     "https://www.imdb.com/title/tt9863788/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/90239",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-08-16",
    "rel": [
@@ -8739,6 +8836,7 @@
     "https://www.filmaffinity.com/es/film210041.html"
    ],
    "letterboxd": "https://letterboxd.com/film/the-world-to-come/",
+   "tmdb": "movie/506281",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-02-12",
    "rel": [
@@ -8821,6 +8919,7 @@
     "https://www.filmaffinity.com/es/film667689.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/81046",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-09-14",
    "rel": [
@@ -8939,6 +9038,7 @@
     "https://www.imdb.com/title/tt0245238/"
    ],
    "letterboxd": "https://letterboxd.com/tmdb/17612/",
+   "tmdb": "movie/17612",
    "publicada": "2026-11-30 10:24:52",
    "fecha": "2001-01-21",
    "rel": [
@@ -9056,6 +9156,7 @@
     "https://www.filmaffinity.com/es/film490217.html"
    ],
    "letterboxd": "https://letterboxd.com/film/elisa-marcela/",
+   "tmdb": "movie/535356",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-05-24",
    "rel": [
@@ -9170,6 +9271,7 @@
     "https://www.filmaffinity.com/es/film738959.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/107005",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2022-08-11",
    "rel": [
@@ -9245,6 +9347,7 @@
     "https://www.filmaffinity.com/es/film692403.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/79611",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-10-14",
    "rel": [
@@ -9332,6 +9435,7 @@
     "https://m.filmaffinity.com/es/film492523.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/307432",
    "publicada": "2026-11-16 21:37:15",
    "fecha": "2026-05-03",
    "rel": [
@@ -9417,6 +9521,7 @@
     "https://www.imdb.com/title/tt7053188/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/76773",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-03-22",
    "rel": [
@@ -9535,6 +9640,7 @@
     "https://www.filmaffinity.com/es/film782039.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/71437",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2016-07-19",
    "rel": [
@@ -9696,6 +9802,7 @@
     "https://www.filmaffinity.com/es/film607741.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/85552",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-06-16",
    "rel": [
@@ -9786,6 +9893,7 @@
     "https://www.filmaffinity.com/es/film502776.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/136998",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2022-01-16",
    "rel": [
@@ -9871,6 +9979,7 @@
     "https://www.imdb.com/title/tt45134879/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/325870",
    "publicada": "2026-11-24 11:43:59",
    "fecha": "2026-09-06",
    "rel": [
@@ -9969,6 +10078,7 @@
     "https://www.filmaffinity.com/es/film347798.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/46880",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2013-06-03",
    "rel": [
@@ -10092,6 +10202,7 @@
     "https://www.filmaffinity.com/es/film877145.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/119105",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2022-01-28",
    "rel": [
@@ -10226,6 +10337,7 @@
     "https://www.filmaffinity.com/es/film859928.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/259288",
    "publicada": "2026-10-21 08:48:57",
    "fecha": "2025-02-10",
    "rel": [
@@ -10319,6 +10431,7 @@
     "https://www.filmaffinity.com/es/film100880.html"
    ],
    "letterboxd": "https://letterboxd.com/film/show-me-love/",
+   "tmdb": "movie/11634",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "1998-10-23",
    "rel": [
@@ -10404,6 +10517,7 @@
     "https://www.filmaffinity.com/es/film611126.html"
    ],
    "letterboxd": "https://letterboxd.com/film/fire/",
+   "tmdb": "movie/513",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "1997-08-22",
    "rel": [
@@ -10508,6 +10622,7 @@
     "https://www.filmaffinity.com/es/film287286.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/155513",
    "publicada": "2026-10-21 08:48:57",
    "fecha": "2022-11-19",
    "rel": [
@@ -10604,6 +10719,7 @@
     "https://www.filmaffinity.com/es/film153907.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/96718",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-03-11",
    "rel": [
@@ -10722,6 +10838,7 @@
     "https://www.filmaffinity.com/es/film246811.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/86163",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-05-19",
    "rel": [
@@ -10788,6 +10905,7 @@
     "https://www.filmaffinity.com/es/film802468.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/117581",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-02-24",
    "rel": []
@@ -10849,6 +10967,7 @@
    ],
    "info": [],
    "letterboxd": "https://letterboxd.com/film/girltrash-all-night-long/",
+   "tmdb": "movie/254936",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2014-02-10",
    "rel": [
@@ -10951,6 +11070,7 @@
     "https://www.imdb.com/title/tt1327801/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/1417",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2009-05-19",
    "rel": [
@@ -11050,6 +11170,7 @@
     "https://www.filmaffinity.com/ar/film818463.html"
    ],
    "letterboxd": "https://letterboxd.com/film/saving-face/",
+   "tmdb": "movie/19316",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2004-09-12",
    "rel": [
@@ -11180,6 +11301,7 @@
     "https://www.imdb.com/title/tt5503718/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/66939",
    "publicada": "2026-11-30 10:24:52",
    "fecha": "2017-06-30",
    "rel": [
@@ -11272,6 +11394,7 @@
     "https://www.filmaffinity.com/es/film720452.html"
    ],
    "letterboxd": "https://letterboxd.com/film/room-in-rome/",
+   "tmdb": "movie/48650",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2010-05-07",
    "rel": [
@@ -11357,6 +11480,7 @@
     "https://www.filmaffinity.com/es/film652981.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/124101",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-05-13",
    "rel": [
@@ -11428,6 +11552,7 @@
     "https://en.wikipedia.org/wiki/Hand_aufs_Herz"
    ],
    "letterboxd": null,
+   "tmdb": "tv/38824",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2010-10-04",
    "rel": [
@@ -11501,6 +11626,7 @@
     "https://www.filmaffinity.com/es/film273503.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/138089",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-12-02",
    "rel": [
@@ -11619,6 +11745,7 @@
     "https://www.filmaffinity.com/es/film865627.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/74440",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-11-29",
    "rel": [
@@ -11708,6 +11835,7 @@
     "https://www.filmaffinity.com/es/film496090.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/69541",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2017-03-27",
    "rel": [
@@ -11818,6 +11946,7 @@
     "https://m.filmaffinity.com/es/film711812.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/284488",
    "publicada": "2026-10-21 08:48:57",
    "fecha": "2025-07-26",
    "rel": [
@@ -11974,6 +12103,7 @@
     "https://www.imdb.com/title/tt7216636/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/94954",
    "publicada": "2026-11-30 10:24:52",
    "fecha": "2024-01-18",
    "rel": [
@@ -12109,6 +12239,7 @@
     "https://www.betaseries.com/es/show/heart-code"
    ],
    "letterboxd": null,
+   "tmdb": "tv/303724",
    "publicada": "2026-11-16 21:37:15",
    "fecha": "2026-02-12",
    "rel": [
@@ -12183,6 +12314,7 @@
     "https://www.filmaffinity.com/es/film410810.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/62288",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2014-04-28",
    "rel": [
@@ -12270,6 +12402,7 @@
     "https://www.filmaffinity.com/es/film817757.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/124834",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2022-04-22",
    "rel": [
@@ -12340,6 +12473,7 @@
     "https://drama.fandom.com/es/wiki/I_Like_It_Hot"
    ],
    "letterboxd": "https://letterboxd.com/film/hellcats/",
+   "tmdb": "movie/55788",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2008-01-17",
    "rel": []
@@ -12436,6 +12570,7 @@
     "https://www.filmaffinity.com/es/film816014.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/86588",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-05-17",
    "rel": [
@@ -12604,6 +12739,7 @@
     "https://m.filmaffinity.com/es/film119562.html"
    ],
    "letterboxd": "https://letterboxd.com/film/honey-dont/",
+   "tmdb": "movie/1149504",
    "publicada": "2026-11-01 22:45:47",
    "fecha": "2025-08-21",
    "rel": [
@@ -12700,6 +12836,7 @@
     "https://www.filmaffinity.com/es/film646609.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/15260",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2010-04-05",
    "rel": [
@@ -12779,6 +12916,7 @@
     "https://www.filmaffinity.com/es/film474140.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/62822",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2015-06-14",
    "rel": [
@@ -12855,6 +12993,7 @@
     "https://www.filmaffinity.com/es/film601390.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/1639",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2006-09-25",
    "rel": [
@@ -12935,6 +13074,7 @@
     "https://www.filmaffinity.com/es/film908407.html"
    ],
    "letterboxd": "https://letterboxd.com/film/i-cant-think-straight/",
+   "tmdb": "movie/31216",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2008-06-01",
    "rel": [
@@ -13013,6 +13153,7 @@
     "https://www.filmaffinity.com/es/film997136.html"
    ],
    "letterboxd": "https://letterboxd.com/film/i-care-a-lot/",
+   "tmdb": "movie/601666",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-02-19",
    "rel": [
@@ -13105,6 +13246,7 @@
     "https://www.filmaffinity.com/es/film584420.html"
    ],
    "letterboxd": "https://letterboxd.com/film/deadly-illusions/",
+   "tmdb": "movie/802443",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-03-18",
    "rel": [
@@ -13200,6 +13342,7 @@
     "https://www.filmaffinity.com/es/film986045.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/121460",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-06-14",
    "rel": [
@@ -13281,6 +13424,7 @@
    ],
    "info": [],
    "letterboxd": "https://letterboxd.com/film/intersect/",
+   "tmdb": "movie/386095",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2009-01-01",
    "rel": [
@@ -13350,6 +13494,7 @@
     "https://www.imdb.com/title/tt3658070/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/61530",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2014-04-11",
    "rel": [
@@ -13430,6 +13575,7 @@
     "https://www.imdb.com/title/tt13649314/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/115626",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2022-06-06",
    "rel": [
@@ -13522,6 +13668,7 @@
    ],
    "info": [],
    "letterboxd": "https://letterboxd.com/film/jennifers-body/",
+   "tmdb": "movie/19994",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2009-09-18",
    "rel": [
@@ -13647,6 +13794,7 @@
     "https://www.filmaffinity.com/es/film297648.html"
    ],
    "letterboxd": "https://letterboxd.com/film/wild-things-diamonds-in-the-rough/",
+   "tmdb": "movie/17124",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2005-02-19",
    "rel": [
@@ -13765,6 +13913,7 @@
     "https://www.imdb.com/title/tt34088514/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/315142",
    "publicada": "2026-11-16 21:37:15",
    "fecha": "2026-09-05",
    "rel": [
@@ -13840,6 +13989,7 @@
     "https://www.filmaffinity.com/es/film494004.html"
    ],
    "letterboxd": "https://letterboxd.com/film/kajillionaire/",
+   "tmdb": "movie/541305",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-09-25",
    "rel": [
@@ -13911,6 +14061,7 @@
     "https://www.imdb.com/title/tt45115286/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/308261",
    "publicada": "2026-11-16 21:37:15",
    "fecha": "2026-09-07",
    "rel": [
@@ -14012,6 +14163,7 @@
     "https://www.filmaffinity.com/es/film423899.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/72750",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-04-08",
    "rel": [
@@ -14088,6 +14240,7 @@
     "https://www.filmaffinity.com/es/film564166.html"
    ],
    "letterboxd": "https://letterboxd.com/film/with-every-heartbeat/",
+   "tmdb": "movie/71325",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2011-07-29",
    "rel": [
@@ -14226,6 +14379,7 @@
     "https://www.imdb.com/title/tt6426028/"
    ],
    "letterboxd": "https://letterboxd.com/film/knife-heart/",
+   "tmdb": "movie/475930",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-06-27",
    "rel": [
@@ -14343,6 +14497,7 @@
     "https://es.wikipedia.org/wiki/The_Miseducation_of_Cameron_Post"
    ],
    "letterboxd": "https://letterboxd.com/film/the-miseducation-of-cameron-post/",
+   "tmdb": "movie/426613",
    "publicada": "2026-10-21 08:48:57",
    "fecha": "2018-07-18",
    "rel": [
@@ -14421,6 +14576,7 @@
     "https://www.filmaffinity.com/es/film453220.html"
    ],
    "letterboxd": "https://letterboxd.com/film/the-grandmother-2021/",
+   "tmdb": "movie/661791",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2022-01-28",
    "rel": [
@@ -14505,6 +14661,7 @@
    ],
    "info": [],
    "letterboxd": "https://letterboxd.com/film/battlefield-gender/",
+   "tmdb": "movie/600099",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-04-28",
    "rel": [
@@ -14595,6 +14752,7 @@
     "https://www.filmaffinity.com/es/film626221.html"
    ],
    "letterboxd": "https://letterboxd.com/film/fear-street-1994/",
+   "tmdb": "movie/591273",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-06-28",
    "rel": [
@@ -14680,6 +14838,7 @@
     "https://www.filmaffinity.com/es/film731082.html"
    ],
    "letterboxd": "https://letterboxd.com/film/fear-street-1978/",
+   "tmdb": "movie/591274",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-07-08",
    "rel": [
@@ -14774,6 +14933,7 @@
     "https://www.filmaffinity.com/es/film114869.html"
    ],
    "letterboxd": "https://letterboxd.com/film/fear-street-1666/",
+   "tmdb": "movie/591275",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-07-14",
    "rel": [
@@ -14884,6 +15044,7 @@
     "https://www.imdb.com/title/tt8667404/"
    ],
    "letterboxd": "https://letterboxd.com/tmdb/524635/",
+   "tmdb": "movie/524635",
    "publicada": "2026-11-29 00:11:22",
    "fecha": "2026-01-09",
    "rel": [
@@ -14978,6 +15139,7 @@
     "https://www.imdb.com/title/tt8522006/"
    ],
    "letterboxd": "https://letterboxd.com/film/happiest-season/",
+   "tmdb": "movie/520172",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-11-26",
    "rel": [
@@ -15093,6 +15255,7 @@
     "https://www.filmaffinity.com/es/film625500.html"
    ],
    "letterboxd": "https://letterboxd.com/film/the-favourite/",
+   "tmdb": "movie/375262",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-11-23",
    "rel": [
@@ -15176,6 +15339,7 @@
     "https://www.filmaffinity.com/es/film306515.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/135422",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-11-12",
    "rel": [
@@ -15264,6 +15428,7 @@
     "https://www.imdb.com/title/tt1695360/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/33880",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2012-04-14",
    "rel": [
@@ -15348,6 +15513,7 @@
     "https://www.filmaffinity.com/es/film592267.html"
    ],
    "letterboxd": "https://letterboxd.com/film/holy-camp/",
+   "tmdb": "movie/426338",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2017-09-29",
    "rel": [
@@ -15434,6 +15600,7 @@
     "https://www.filmaffinity.com/es/film569007.html"
    ],
    "letterboxd": "https://letterboxd.com/film/ma-raineys-black-bottom/",
+   "tmdb": "movie/615667",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-11-25",
    "rel": [
@@ -15524,6 +15691,7 @@
     "https://www.filmaffinity.com/es/film952374.html"
    ],
    "letterboxd": "https://letterboxd.com/film/curse-of-chucky/",
+   "tmdb": "movie/167032",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2013-10-08",
    "rel": [
@@ -15656,6 +15824,7 @@
    ],
    "info": [],
    "letterboxd": null,
+   "tmdb": "tv/72844",
    "publicada": "2026-10-16 15:03:54",
    "fecha": "2018-10-12",
    "rel": [
@@ -15728,6 +15897,7 @@
     "https://www.filmaffinity.com/es/film960969.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/87689",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-07-02",
    "rel": [
@@ -15795,6 +15965,7 @@
     "https://www.filmaffinity.com/es/film716699.html"
    ],
    "letterboxd": "https://letterboxd.com/film/the-perfection/",
+   "tmdb": "movie/529962",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-09-20",
    "rel": [
@@ -15883,6 +16054,7 @@
     "https://www.filmaffinity.com/es/film965535.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/111616",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2022-06-10",
    "rel": [
@@ -15969,6 +16141,7 @@
    ],
    "info": [],
    "letterboxd": "https://letterboxd.com/film/queen-christina/",
+   "tmdb": "movie/31526",
    "publicada": "2026-10-16 15:03:54",
    "fecha": "1934-02-09",
    "rel": [
@@ -16060,6 +16233,7 @@
     "https://www.filmaffinity.com/es/film947873.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/33852",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2010-09-12",
    "rel": [
@@ -16134,6 +16308,7 @@
     "https://www.filmaffinity.com/es/film113287.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/71914",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-11-18",
    "rel": [
@@ -16227,6 +16402,7 @@
     "https://www.imdb.com/title/tt36626287/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/287115",
    "publicada": "2026-11-24 11:43:59",
    "fecha": "2026-01-24",
    "rel": [
@@ -16310,6 +16486,7 @@
     "https://www.imdb.com/title/tt28171985/"
    ],
    "letterboxd": "https://letterboxd.com/tmdb/1143440/",
+   "tmdb": "movie/1143440",
    "publicada": "2026-11-29 00:11:22",
    "fecha": "2026-03-06",
    "rel": [
@@ -16413,6 +16590,7 @@
     "https://www.imdb.com/title/tt2278871/"
    ],
    "letterboxd": "https://letterboxd.com/film/blue-is-the-warmest-color/",
+   "tmdb": "movie/152584",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2013-10-09",
    "rel": [
@@ -16511,6 +16689,7 @@
     "https://www.filmaffinity.com/es/film904340.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/134373",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-11-18",
    "rel": [
@@ -16611,6 +16790,7 @@
     "https://www.filmaffinity.com/es/film165156.html"
    ],
    "letterboxd": "https://letterboxd.com/film/the-old-guard-2020/",
+   "tmdb": "movie/547016",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-07-09",
    "rel": [
@@ -16671,6 +16851,7 @@
     "https://www.filmaffinity.com/es/film724770.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/34515",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2010-04-19",
    "rel": [
@@ -16746,6 +16927,7 @@
     "https://www.imdb.com/title/tt15076878/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/130702",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-11-05",
    "rel": [
@@ -16814,6 +16996,7 @@
     "https://www.imdb.com/title/tt1051220/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/64122",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2016-01-05",
    "rel": [
@@ -16893,6 +17076,7 @@
     "https://www.filmaffinity.com/es/film717016.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/207704",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2022-09-23",
    "rel": [
@@ -16988,6 +17172,7 @@
     "https://www.filmaffinity.com/es/film262148.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/90129",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-04-29",
    "rel": [
@@ -17110,6 +17295,7 @@
     "https://www.imdb.com/title/tt31038430/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/244447",
    "publicada": "2026-11-29 00:11:22",
    "fecha": "2025-07-21",
    "rel": [
@@ -17168,6 +17354,7 @@
     "https://www.filmaffinity.com/es/film892393.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/73812",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2017-05-29",
    "rel": []
@@ -17251,6 +17438,7 @@
    ],
    "info": [],
    "letterboxd": null,
+   "tmdb": "tv/60705",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2014-04-22",
    "rel": [
@@ -17366,6 +17554,7 @@
     "https://www.filmaffinity.com/es/film472483.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/221623",
    "publicada": "2026-11-06 11:26:13",
    "fecha": "2023-03-10",
    "rel": [
@@ -17442,6 +17631,7 @@
     "https://www.filmaffinity.com/es/film782124.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/79460",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-10-25",
    "rel": [
@@ -17507,6 +17697,7 @@
     "https://www.filmaffinity.com/es/film164507.html"
    ],
    "letterboxd": "https://letterboxd.com/film/let-it-snow-2019/",
+   "tmdb": "movie/295151",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-11-08",
    "rel": []
@@ -17570,6 +17761,7 @@
     "https://www.sensacine.com/series/serie-19136/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/62643",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2016-01-21",
    "rel": [
@@ -17642,6 +17834,7 @@
    ],
    "info": [],
    "letterboxd": "https://letterboxd.com/film/lez-bomb/",
+   "tmdb": "movie/526034",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-11-09",
    "rel": [
@@ -17714,6 +17907,7 @@
     "https://www.filmaffinity.com/es/film821927.html"
    ],
    "letterboxd": "https://letterboxd.com/film/life-partners/",
+   "tmdb": "movie/260001",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2014-12-05",
    "rel": [
@@ -17863,6 +18057,7 @@
     "https://www.imdb.com/es/title/tt13328830"
    ],
    "letterboxd": "https://letterboxd.com/film/light-light-light/",
+   "tmdb": "movie/727414",
    "publicada": "2026-11-16 21:37:15",
    "fecha": "2023-10-13",
    "rel": [
@@ -17982,6 +18177,7 @@
     "https://www.filmaffinity.com/es/film661747.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/43982",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2012-06-26",
    "rel": [
@@ -18070,6 +18266,7 @@
     "https://www.filmaffinity.com/es/film248229.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/103783",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-07-10",
    "rel": [
@@ -18191,6 +18388,7 @@
     "https://www.filmaffinity.com/ve/film866238.html"
    ],
    "letterboxd": "https://letterboxd.com/film/what-keeps-you-alive/",
+   "tmdb": "movie/503752",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-08-24",
    "rel": [
@@ -18281,6 +18479,7 @@
     "https://www.imdb.com/title/tt19853810/"
    ],
    "letterboxd": "https://letterboxd.com/tmdb/1038157/",
+   "tmdb": "movie/1038157",
    "publicada": "2026-12-08 14:38:59",
    "fecha": "2022-12-09",
    "rel": [
@@ -18382,6 +18581,7 @@
     "https://www.sensacine.com/series/serie-11871/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/48866",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2014-03-19",
    "rel": [
@@ -18468,6 +18668,7 @@
     "https://www.filmaffinity.com/es/film519387.html"
    ],
    "letterboxd": "https://letterboxd.com/film/the-kids-are-all-right/",
+   "tmdb": "movie/39781",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2010-07-09",
    "rel": [
@@ -18577,6 +18778,7 @@
     "https://www.filmaffinity.com/es/film467143.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/34376",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2005-10-09",
    "rel": [
@@ -18652,6 +18854,7 @@
     "https://www.filmaffinity.com/es/film209397.html"
    ],
    "letterboxd": "https://letterboxd.com/film/the-mitchells-vs-the-machines/",
+   "tmdb": "movie/501929",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-04-22",
    "rel": [
@@ -18740,6 +18943,7 @@
     "https://www.filmaffinity.com/es/film421476.html"
    ],
    "letterboxd": "https://letterboxd.com/film/ninas-heavenly-delights/",
+   "tmdb": "movie/12808",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2006-09-28",
    "rel": [
@@ -18845,6 +19049,7 @@
     "https://www.filmaffinity.com/es/film122379.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/158154",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2022-09-14",
    "rel": [
@@ -18918,6 +19123,7 @@
     "https://drama.fandom.com/es/wiki/Love_My_Life"
    ],
    "letterboxd": "https://letterboxd.com/film/love-my-life/",
+   "tmdb": "movie/40701",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2006-12-09",
    "rel": [
@@ -18991,6 +19197,7 @@
     "https://www.imdb.com/video/vi726582041"
    ],
    "letterboxd": "https://letterboxd.com/film/love-classified/",
+   "tmdb": "movie/939575",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2022-04-16",
    "rel": [
@@ -19080,6 +19287,7 @@
     "https://www.imdb.com/title/tt0816393/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/21998",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2005-04-06",
    "rel": [
@@ -19173,6 +19381,7 @@
     "https://www.imdb.com/title/tt19848956/fullcredits/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/197378",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2022-05-17",
    "rel": [
@@ -19259,6 +19468,7 @@
     "https://www.filmaffinity.com/es/film852523.html"
    ],
    "letterboxd": "https://letterboxd.com/film/loving-annabelle/",
+   "tmdb": "movie/19344",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2007-05-24",
    "rel": [
@@ -19337,6 +19547,7 @@
     "https://drama.fandom.com/es/wiki/Lucky_My_Love"
    ],
    "letterboxd": null,
+   "tmdb": "tv/238273",
    "publicada": "2026-11-01 22:45:47",
    "fecha": "2023-10-28",
    "rel": [
@@ -19418,6 +19629,7 @@
     "https://www.imdb.com/title/tt11937732/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/115857",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-01-20",
    "rel": [
@@ -19517,6 +19729,7 @@
     "https://www.imdb.com/title/tt12618926/"
    ],
    "letterboxd": "https://letterboxd.com/tmdb/766798/",
+   "tmdb": "movie/766798",
    "publicada": "2026-11-29 00:11:22",
    "fecha": "2021-10-08",
    "rel": [
@@ -19589,6 +19802,7 @@
     "https://www.filmaffinity.com/es/film469463.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/67466",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2017-11-21",
    "rel": [
@@ -19658,6 +19872,7 @@
     "https://www.imdb.com/title/tt1163560/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/42468",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2004-01-07",
    "rel": [
@@ -19775,6 +19990,7 @@
     "https://m.filmaffinity.com/es/film176471.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/260807",
    "publicada": "2026-11-16 21:37:15",
    "fecha": "2024-11-26",
    "rel": [
@@ -19860,6 +20076,7 @@
     "https://www.filmaffinity.com/es/film465490.html"
    ],
    "letterboxd": "https://letterboxd.com/film/desert-hearts/",
+   "tmdb": "movie/294",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "1985-10-01",
    "rel": []
@@ -19924,6 +20141,7 @@
     "https://drama.fandom.com/es/wiki/Mendol:_Ikemen_Idol"
    ],
    "letterboxd": null,
+   "tmdb": "tv/46258",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2008-10-10",
    "rel": [
@@ -20057,6 +20275,7 @@
     "https://www.filmaffinity.com/es/film977091.html"
    ],
    "letterboxd": "https://letterboxd.com/film/monster/",
+   "tmdb": "movie/504",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2003-12-24",
    "rel": [
@@ -20217,6 +20436,7 @@
    ],
    "info": [],
    "letterboxd": null,
+   "tmdb": "tv/299939",
    "publicada": "2026-10-16 15:03:54",
    "fecha": "2026-09-17",
    "rel": [
@@ -20267,6 +20487,7 @@
    "plataformas": [],
    "info": [],
    "letterboxd": "https://letterboxd.com/film/moonlit-winter/",
+   "tmdb": "movie/578209",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-11-14",
    "rel": []
@@ -20343,6 +20564,7 @@
     "https://www.imdb.com/title/tt39044683/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/307433",
    "publicada": "2026-11-24 11:43:59",
    "fecha": "2026-08-12",
    "rel": [
@@ -20435,6 +20657,7 @@
    ],
    "info": [],
    "letterboxd": null,
+   "tmdb": "tv/91977",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-03-18",
    "rel": [
@@ -20550,6 +20773,7 @@
     "https://www.filmaffinity.com/es/film993489.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/62560",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2015-06-24",
    "rel": [
@@ -20678,6 +20902,7 @@
     "https://www.imdb.com/title/tt8110652/"
    ],
    "letterboxd": "https://letterboxd.com/tmdb/520023/",
+   "tmdb": "movie/520023",
    "publicada": "2026-11-30 10:24:52",
    "fecha": "2023-03-11",
    "rel": [
@@ -20744,6 +20969,7 @@
     "https://www.filmaffinity.com/es/film798958.html"
    ],
    "letterboxd": "https://letterboxd.com/film/if-these-walls-could-talk-2/",
+   "tmdb": "movie/28031",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2000-03-05",
    "rel": [
@@ -20817,6 +21043,7 @@
     "https://www.filmaffinity.com/es/film178603.html"
    ],
    "letterboxd": "https://letterboxd.com/film/mulholland-drive/",
+   "tmdb": "movie/1018",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2001-06-06",
    "rel": [
@@ -20976,6 +21203,7 @@
    "plataformas": [],
    "info": [],
    "letterboxd": null,
+   "tmdb": "tv/56568",
    "publicada": "2026-10-16 15:03:54",
    "fecha": "2006-04-05",
    "rel": [
@@ -21054,6 +21282,7 @@
     "https://www.filmaffinity.com/es/film548569.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/125474",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2022-01-11",
    "rel": [
@@ -21130,6 +21359,7 @@
    ],
    "info": [],
    "letterboxd": null,
+   "tmdb": "tv/124271",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-09-20",
    "rel": [
@@ -21200,6 +21430,7 @@
     "https://naruho.do/es/anime/netsuzou-trap"
    ],
    "letterboxd": null,
+   "tmdb": "tv/72510",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2017-07-05",
    "rel": [
@@ -21285,6 +21516,7 @@
     "https://www.imdb.com/title/tt7817340/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/80350",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-09-25",
    "rel": [
@@ -21346,6 +21578,7 @@
     "https://www.filmaffinity.com/es/film853287.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/72055",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2010-09-13",
    "rel": [
@@ -21442,6 +21675,7 @@
     "https://www.imdb.com/title/tt11343600/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/129418",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-08-13",
    "rel": [
@@ -21509,6 +21743,7 @@
     "https://www.filmaffinity.com/es/film734390.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/69017",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2017-01-06",
    "rel": [
@@ -21698,6 +21933,7 @@
     "https://www.filmaffinity.com/es/film233858.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/1424",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2013-07-11",
    "rel": [
@@ -21778,6 +22014,7 @@
     "https://www.filmaffinity.com/es/film438583.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/56296",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2013-03-30",
    "rel": [
@@ -21846,6 +22083,7 @@
    ],
    "info": [],
    "letterboxd": "https://letterboxd.com/film/our-love-story/",
+   "tmdb": "movie/417758",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2016-11-17",
    "rel": []
@@ -21925,6 +22163,7 @@
     "https://www.filmaffinity.com/es/film512079.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/106431",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2022-07-28",
    "rel": [
@@ -22034,6 +22273,7 @@
     "https://www.filmaffinity.com/es/film836199.html"
    ],
    "letterboxd": "https://letterboxd.com/film/paradise-hills/",
+   "tmdb": "movie/487083",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-08-29",
    "rel": [
@@ -22142,6 +22382,7 @@
     "https://www.filmaffinity.com/es/film956485.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/110531",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2022-07-28",
    "rel": [
@@ -22268,6 +22509,7 @@
     "https://www.filmaffinity.com/es/film319829.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/258538",
    "publicada": "2026-11-06 11:26:13",
    "fecha": "2024-11-23",
    "rel": [
@@ -22370,6 +22612,7 @@
     "https://mydramalist.com/806010-pls-love"
    ],
    "letterboxd": null,
+   "tmdb": "tv/316241",
    "publicada": "2026-10-21 08:48:57",
    "fecha": "2026-09-11",
    "rel": [
@@ -22472,6 +22715,7 @@
     "https://m.filmaffinity.com/es/film818223.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/237330",
    "publicada": "2026-11-01 22:45:47",
    "fecha": "2024-10-19",
    "rel": [
@@ -22550,6 +22794,7 @@
     "https://www.filmaffinity.com/es/film478891.html"
    ],
    "letterboxd": "https://letterboxd.com/film/polyamory-for-dummies/",
+   "tmdb": "movie/805052",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-05-21",
    "rel": [
@@ -22653,6 +22898,7 @@
     "https://www.filmaffinity.com/es/film226949.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/87428",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-08-15",
    "rel": [
@@ -22740,6 +22986,7 @@
     "https://www.filmaffinity.com/es/film674963.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/31917",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2010-06-08",
    "rel": [
@@ -22848,6 +23095,7 @@
     "https://www.filmaffinity.com/es/film412425.html"
    ],
    "letterboxd": "https://letterboxd.com/film/pride-2014/",
+   "tmdb": "movie/234200",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2014-09-12",
    "rel": [
@@ -22943,6 +23191,7 @@
     "https://www.imdb.com/title/tt29781139/"
    ],
    "letterboxd": "https://letterboxd.com/tmdb/1333141/",
+   "tmdb": "movie/1333141",
    "publicada": "2026-11-29 00:11:22",
    "fecha": "2025-09-11",
    "rel": [
@@ -23020,6 +23269,7 @@
     "https://www.filmaffinity.com/es/film595523.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/65334",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2015-10-19",
    "rel": [
@@ -23116,6 +23366,7 @@
     "https://www.filmaffinity.com/es/film294769.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/283353",
    "publicada": "2026-11-06 11:26:13",
    "fecha": "2025-08-14",
    "rel": [
@@ -23309,6 +23560,7 @@
     "https://www.imdb.com/title/tt7423538/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/81354",
    "publicada": "2026-12-08 14:38:59",
    "fecha": "2020-09-18",
    "rel": [
@@ -23421,6 +23673,7 @@
     "https://www.filmaffinity.com/es/film965644.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/278174",
    "publicada": "2026-11-06 11:26:13",
    "fecha": "2026-03-09",
    "rel": [
@@ -23501,6 +23754,7 @@
     "https://www.filmaffinity.com/es/film533952.html"
    ],
    "letterboxd": "https://letterboxd.com/film/the-girl-king/",
+   "tmdb": "movie/329829",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2015-12-11",
    "rel": [
@@ -23600,6 +23854,7 @@
     "https://www.filmaffinity.com/es/film961786.html"
    ],
    "letterboxd": "https://letterboxd.com/film/rent/",
+   "tmdb": "movie/1833",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2005-11-17",
    "rel": [
@@ -23671,6 +23926,7 @@
     "https://www.filmaffinity.com/es/film218131.html"
    ],
    "letterboxd": "https://letterboxd.com/film/portrait-of-a-lady-on-fire/",
+   "tmdb": "movie/531428",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-09-06",
    "rel": [
@@ -23770,6 +24026,7 @@
     "https://www.filmaffinity.com/es/film955152.html"
    ],
    "letterboxd": "https://letterboxd.com/film/do-revenge/",
+   "tmdb": "movie/762968",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2022-09-14",
    "rel": [
@@ -23859,6 +24116,7 @@
     "https://www.imdb.com/title/tt33459365/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/262707",
    "publicada": "2026-11-16 21:37:15",
    "fecha": "2025-02-05",
    "rel": [
@@ -23947,6 +24205,7 @@
     "https://www.imdb.com/title/tt3396572/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/60845",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2014-04-04",
    "rel": [
@@ -24029,6 +24288,7 @@
     "https://www.filmaffinity.com/es/film910593.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/69050",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2017-01-26",
    "rel": [
@@ -24115,6 +24375,7 @@
    "plataformas": [],
    "info": [],
    "letterboxd": "https://letterboxd.com/film/imagine-me-you/",
+   "tmdb": "movie/1544",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2006-01-27",
    "rel": [
@@ -24252,6 +24513,7 @@
     "https://www.filmaffinity.com/es/film826469.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/50137",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2013-07-18",
    "rel": [
@@ -24317,6 +24579,7 @@
     "https://www.imdb.com/title/tt3198956/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/61462",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2014-01-10",
    "rel": [
@@ -24424,6 +24687,7 @@
     "https://www.imdb.com/title/tt19637052/"
    ],
    "letterboxd": "https://letterboxd.com/tmdb/948549/",
+   "tmdb": "movie/948549",
    "publicada": "2026-11-29 00:11:22",
    "fecha": "2024-04-12",
    "rel": [
@@ -24495,6 +24759,7 @@
     "https://www.imdb.com/title/tt1515992/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/42407",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2009-10-08",
    "rel": [
@@ -24598,6 +24863,7 @@
     "https://www.filmaffinity.com/es/film286333.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/62823",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2015-06-30",
    "rel": [
@@ -24688,6 +24954,7 @@
     "https://www.imdb.com/title/tt37050740/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/292557",
    "publicada": "2026-11-29 00:11:22",
    "fecha": "2026-05-21",
    "rel": [
@@ -24783,6 +25050,7 @@
     "https://www.imdb.com/title/tt9887520/"
    ],
    "letterboxd": "https://letterboxd.com/tmdb/606243/",
+   "tmdb": "movie/606243",
    "publicada": "2026-11-24 11:43:59",
    "fecha": "2019-11-21",
    "rel": [
@@ -24886,6 +25154,7 @@
     "https://www.imdb.com/title/tt9724628/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/99335",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-02-14",
    "rel": [
@@ -24978,6 +25247,7 @@
     "https://www.filmaffinity.com/es/film235499.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/61664",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2015-06-05",
    "rel": [
@@ -25064,6 +25334,7 @@
     "https://www.filmaffinity.com/es/film440036.html"
    ],
    "letterboxd": "https://letterboxd.com/film/breaking-the-girls/",
+   "tmdb": "movie/136850",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2013-07-26",
    "rel": [
@@ -25163,6 +25434,7 @@
     "https://es.wikipedia.org/wiki/Servir_y_proteger"
    ],
    "letterboxd": null,
+   "tmdb": "tv/71453",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2017-04-25",
    "rel": [
@@ -25262,6 +25534,7 @@
     "https://www.imdb.com/title/tt7767422/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/81356",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-01-11",
    "rel": [
@@ -25375,6 +25648,7 @@
     "https://www.imdb.com/title/tt7745956/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/79732",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-11-13",
    "rel": [
@@ -25474,6 +25748,7 @@
     "https://www.imdb.com/title/tt11317142/"
    ],
    "letterboxd": "https://letterboxd.com/film/shiva-baby-2020/",
+   "tmdb": "movie/664300",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-03-26",
    "rel": [
@@ -25539,6 +25814,7 @@
    ],
    "info": [],
    "letterboxd": null,
+   "tmdb": "tv/54653",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2013-07-01",
    "rel": [
@@ -25669,6 +25945,7 @@
     "https://www.filmaffinity.com/es/film596452.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/82424",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-09-16",
    "rel": [
@@ -25808,6 +26085,7 @@
     "https://www.filmaffinity.com/es/film556666.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/900",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2007-01-25",
    "rel": [
@@ -25900,6 +26178,7 @@
     "https://www.filmaffinity.com/es/film219444.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/65784",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2016-03-04",
    "rel": []
@@ -25982,6 +26261,7 @@
     "https://www.filmaffinity.com/es/film654725.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/79680",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-05-17",
    "rel": [
@@ -26080,6 +26360,7 @@
     "https://www.filmaffinity.com/es/film366763.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/275216",
    "publicada": "2026-10-21 08:48:57",
    "fecha": "2025-08-08",
    "rel": [
@@ -26171,6 +26452,7 @@
     "https://www.filmaffinity.com/es/film123573.html"
    ],
    "letterboxd": "https://letterboxd.com/film/we-are-the-night/",
+   "tmdb": "movie/52587",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2010-10-28",
    "rel": [
@@ -26287,6 +26569,7 @@
    ],
    "info": [],
    "letterboxd": "https://letterboxd.com/film/sorry-baby-2025/",
+   "tmdb": "movie/1205515",
    "publicada": "2026-10-16 15:03:54",
    "fecha": "2025-06-27",
    "rel": [
@@ -26398,6 +26681,7 @@
     "https://www.filmaffinity.com/es/film175127.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/2081",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2005-11-04",
    "rel": [
@@ -26462,6 +26746,7 @@
     "https://www.imdb.com/title/tt10287908/"
    ],
    "letterboxd": "https://letterboxd.com/film/spring-2021/",
+   "tmdb": "movie/865733",
    "publicada": "2026-11-01 22:45:47",
    "fecha": "2021-08-24",
    "rel": [
@@ -26533,6 +26818,7 @@
     "https://www.filmaffinity.com/es/film768004.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/85949",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-01-23",
    "rel": [
@@ -26638,6 +26924,7 @@
     "https://www.imdb.com/title/tt3061046/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/61175",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2013-11-04",
    "rel": [
@@ -26722,6 +27009,7 @@
     "https://www.imdb.com/title/tt0996275/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/36157",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2006-04-03",
    "rel": [
@@ -26807,6 +27095,7 @@
     "https://m.imdb.com/title/tt21652514/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/210026",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2022-08-04",
    "rel": [
@@ -26883,6 +27172,7 @@
     "https://www.imdb.com/title/tt4016454/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/62688",
    "publicada": "2026-11-01 22:45:47",
    "fecha": "2015-10-26",
    "rel": [
@@ -26959,6 +27249,7 @@
     "https://www.filmaffinity.com/es/film445159.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/34838",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2009-07-02",
    "rel": [
@@ -27075,6 +27366,7 @@
     "https://www.filmaffinity.com/es/film688965.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/129680",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-10-14",
    "rel": [
@@ -27153,6 +27445,7 @@
     "https://www.imdb.com/title/tt1489887/"
    ],
    "letterboxd": "https://letterboxd.com/tmdb/505600/",
+   "tmdb": "movie/505600",
    "publicada": "2026-11-30 10:24:52",
    "fecha": "2019-07-26",
    "rel": [
@@ -27222,6 +27515,7 @@
     "https://naruho.do/es/anime/tachibanakan-triangle-tv#"
    ],
    "letterboxd": null,
+   "tmdb": "tv/77724",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-04-04",
    "rel": [
@@ -27297,6 +27591,7 @@
     "https://www.filmaffinity.com/es/film538230.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/69630",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2017-06-20",
    "rel": [
@@ -27369,6 +27664,7 @@
     "https://www.filmaffinity.com/es/film746850.html"
    ],
    "letterboxd": "https://letterboxd.com/film/the-carmilla-movie/",
+   "tmdb": "movie/421131",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2017-10-26",
    "rel": [
@@ -27459,6 +27755,7 @@
     "https://www.imdb.com/title/tt36590096/"
    ],
    "letterboxd": "https://letterboxd.com/tmdb/1550233/",
+   "tmdb": "movie/1550233",
    "publicada": "2026-11-23 13:06:23",
    "fecha": "2025-11-16",
    "rel": [
@@ -27539,6 +27836,7 @@
     "https://www.filmaffinity.com/es/film562976.html"
    ],
    "letterboxd": "https://letterboxd.com/film/the-duke-of-burgundy/",
+   "tmdb": "movie/250225",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2015-02-20",
    "rel": [
@@ -27630,6 +27928,7 @@
     "https://www.filmaffinity.com/es/film486577.html"
    ],
    "letterboxd": "https://letterboxd.com/film/the-fallout/",
+   "tmdb": "movie/795514",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-03-17",
    "rel": [
@@ -27725,6 +28024,7 @@
     "https://www.filmaffinity.com/es/film948449.html"
    ],
    "letterboxd": "https://letterboxd.com/film/the-handmaiden/",
+   "tmdb": "movie/290098",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2016-06-01",
    "rel": [
@@ -27791,6 +28091,7 @@
     "https://www.filmaffinity.com/es/film886031.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/109958",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-10-09",
    "rel": [
@@ -27938,6 +28239,7 @@
     "https://www.filmaffinity.com/es/film189457.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/3475",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2004-01-18",
    "rel": [
@@ -28049,6 +28351,7 @@
     "https://www.filmaffinity.com/es/film213275.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/89630",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-12-08",
    "rel": [
@@ -28181,6 +28484,7 @@
    ],
    "info": [],
    "letterboxd": null,
+   "tmdb": "tv/100088",
    "publicada": "2026-10-16 15:03:54",
    "fecha": "2023-01-15",
    "rel": [
@@ -28278,6 +28582,7 @@
     "https://www.imdb.com/title/tt31790849/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/238754",
    "publicada": "2026-12-08 14:38:59",
    "fecha": "2024-08-04",
    "rel": [
@@ -28371,6 +28676,7 @@
     "https://www.filmaffinity.com/es/film731970.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/119284",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-03-12",
    "rel": [
@@ -28447,6 +28753,7 @@
     "https://www.filmaffinity.com/es/film299957.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/82104",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-03-07",
    "rel": [
@@ -28548,6 +28855,7 @@
     "https://www.filmaffinity.com/es/film545046.html"
    ],
    "letterboxd": "https://letterboxd.com/film/the-prom-2020/",
+   "tmdb": "movie/611213",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-12-02",
    "rel": [
@@ -28619,6 +28927,7 @@
     "https://www.filmaffinity.com/es/film634805.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/87739",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-10-23",
    "rel": [
@@ -28687,6 +28996,7 @@
     "https://www.filmaffinity.com/es/film750987.html"
    ],
    "letterboxd": "https://letterboxd.com/film/the-roommate/",
+   "tmdb": "movie/49950",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2011-02-04",
    "rel": [
@@ -28792,6 +29102,7 @@
     "https://www.filmaffinity.com/es/film923548.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/62137",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2015-03-15",
    "rel": [
@@ -28862,6 +29173,7 @@
     "https://www.filmaffinity.com/es/film863644.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/47640",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2014-07-13",
    "rel": [
@@ -28934,6 +29246,7 @@
     "https://m.imdb.com/title/tt13252208/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/213107",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-10-15",
    "rel": [
@@ -28989,6 +29302,7 @@
     "https://www.filmaffinity.com/es/film884519.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/75006",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-02-15",
    "rel": [
@@ -29068,6 +29382,7 @@
     "https://www.filmaffinity.com/es/film744228.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/113367",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-12-11",
    "rel": [
@@ -29163,6 +29478,7 @@
     "https://www.filmaffinity.com/es/film814687.html"
    ],
    "letterboxd": "https://letterboxd.com/film/the-world-unseen/",
+   "tmdb": "movie/31031",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2007-09-09",
    "rel": [
@@ -29245,6 +29561,7 @@
     "https://www.filmaffinity.com/es/film223888.html"
    ],
    "letterboxd": "https://letterboxd.com/film/thelma-2017/",
+   "tmdb": "movie/401898",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2017-09-15",
    "rel": [
@@ -29340,6 +29657,7 @@
     "https://www.filmaffinity.com/es/film373151.html"
    ],
    "letterboxd": "https://letterboxd.com/film/thelma-louise/",
+   "tmdb": "movie/1541",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "1991-05-24",
    "rel": [
@@ -29434,6 +29752,7 @@
     "https://www.filmaffinity.com/es/film150340.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/120462",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-04-09",
    "rel": [
@@ -29545,6 +29864,7 @@
     "https://www.imdb.com/title/tt45114223/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/320695",
    "publicada": "2026-11-24 11:43:59",
    "fecha": "2026-09-12",
    "rel": [
@@ -29625,6 +29945,7 @@
     "https://www.formulatv.com/series/tierra-de-lobos/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/64713",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2010-10-29",
    "rel": [
@@ -29714,6 +30035,7 @@
     "https://www.imdb.com/es/title/tt30291387/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/258742",
    "publicada": "2026-12-08 14:38:59",
    "fecha": "2025-11-04",
    "rel": [
@@ -29801,6 +30123,7 @@
    ],
    "info": [],
    "letterboxd": "https://letterboxd.com/film/everything-everywhere-all-at-once/",
+   "tmdb": "movie/545611",
    "publicada": "2026-10-16 15:03:54",
    "fecha": "2022-03-24",
    "rel": [
@@ -29884,6 +30207,7 @@
     "https://www.filmaffinity.com/es/film948280.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/76438",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-02-16",
    "rel": [
@@ -29973,6 +30297,7 @@
     "https://www.filmaffinity.com/es/film594981.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/114819",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-10-26",
    "rel": [
@@ -30066,6 +30391,7 @@
     "https://www.filmaffinity.com/es/film583147.html"
    ],
    "letterboxd": "https://letterboxd.com/film/fried-green-tomatoes/",
+   "tmdb": "movie/1633",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "1991-12-27",
    "rel": [
@@ -30145,6 +30471,7 @@
     "https://www.imdb.com/title/tt11007444/"
    ],
    "letterboxd": "https://letterboxd.com/film/tove/",
+   "tmdb": "movie/608232",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-10-02",
    "rel": [
@@ -30216,6 +30543,7 @@
     "https://drama.fandom.com/es/wiki/Transit_Girls"
    ],
    "letterboxd": null,
+   "tmdb": "tv/78749",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2015-11-07",
    "rel": [
@@ -30284,6 +30612,7 @@
     "https://www.imdb.com/title/tt2065460/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/44583",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2012-06-17",
    "rel": [
@@ -30354,6 +30683,7 @@
     "https://drama.fandom.com/es/wiki/Two_Weddings_and_a_Funeral"
    ],
    "letterboxd": "https://letterboxd.com/film/two-weddings-and-a-funeral/",
+   "tmdb": "movie/133605",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2012-06-21",
    "rel": [
@@ -30505,6 +30835,7 @@
     "https://www.imdb.com/es-es/title/tt22085300/"
    ],
    "letterboxd": "https://letterboxd.com/film/you-are-not-me-2023/",
+   "tmdb": "movie/1165464",
    "publicada": "2026-11-16 21:37:15",
    "fecha": "2024-12-13",
    "rel": [
@@ -30599,6 +30930,7 @@
     "https://www.filmaffinity.com/es/film839570.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/66008",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2016-03-22",
    "rel": [
@@ -30683,6 +31015,7 @@
     "https://www.filmaffinity.com/es/film433227.html"
    ],
    "letterboxd": "https://letterboxd.com/film/summertime-2015/",
+   "tmdb": "movie/273153",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2015-08-19",
    "rel": [
@@ -30758,6 +31091,7 @@
     "https://www.filmaffinity.com/es/film808206.html"
    ],
    "letterboxd": "https://letterboxd.com/film/a-girl-at-my-door/",
+   "tmdb": "movie/266058",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2014-05-22",
    "rel": [
@@ -30830,6 +31164,7 @@
     "https://www.imdb.com/title/tt15766640/"
    ],
    "letterboxd": "https://letterboxd.com/tmdb/874124/",
+   "tmdb": "movie/874124",
    "publicada": "2026-11-23 13:06:23",
    "fecha": "2021-11-26",
    "rel": [
@@ -30900,6 +31235,7 @@
     "https://www.filmaffinity.com/es/film562781.html"
    ],
    "letterboxd": "https://letterboxd.com/film/under-the-christmas-tree-2021/",
+   "tmdb": "movie/883936",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-12-19",
    "rel": [
@@ -30984,6 +31320,7 @@
     "https://www.imdb.com/title/tt10556022/"
    ],
    "letterboxd": "https://letterboxd.com/film/unpregnant/",
+   "tmdb": "movie/632666",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-09-10",
    "rel": [
@@ -31069,6 +31406,7 @@
    ],
    "info": [],
    "letterboxd": null,
+   "tmdb": "tv/1042",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "1997-04-02",
    "rel": [
@@ -31155,6 +31493,7 @@
     "https://www.filmaffinity.com/es/film816021.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/136739",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2022-01-20",
    "rel": [
@@ -31218,6 +31557,7 @@
     "https://www.filmaffinity.com/es/film294343.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/67219",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2013-04-15",
    "rel": []
@@ -31283,6 +31623,7 @@
     "https://www.filmaffinity.com/es/film865762.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/126167",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-08-29",
    "rel": [
@@ -31376,6 +31717,7 @@
     "https://www.filmaffinity.com/es/film189204.html"
    ],
    "letterboxd": "https://letterboxd.com/film/violette/",
+   "tmdb": "movie/209282",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2013-09-06",
    "rel": [
@@ -31468,6 +31810,7 @@
     "https://www.filmaffinity.com/es/film331948.html"
    ],
    "letterboxd": "https://letterboxd.com/film/vita-virginia/",
+   "tmdb": "movie/447034",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2019-05-02",
    "rel": [
@@ -31559,6 +31902,7 @@
     "https://www.imdb.com/title/tt20234560/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/201949",
    "publicada": "2026-11-30 10:24:52",
    "fecha": "2023-04-06",
    "rel": [
@@ -31656,6 +32000,7 @@
     "https://www.filmaffinity.com/es/film668567.html"
    ],
    "letterboxd": "https://letterboxd.com/film/water-lilies/",
+   "tmdb": "movie/10818",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2007-05-17",
    "rel": [
@@ -31735,6 +32080,7 @@
    ],
    "info": [],
    "letterboxd": "https://letterboxd.com/film/the-watermelon-woman/",
+   "tmdb": "movie/44479",
    "publicada": "2026-10-16 15:03:54",
    "fecha": "1997-03-05",
    "rel": [
@@ -31841,6 +32187,7 @@
     "https://www.filmaffinity.com/es/film261988.html"
    ],
    "letterboxd": "https://letterboxd.com/film/whistle-2025-1/",
+   "tmdb": "movie/1526225",
    "publicada": "2026-10-21 08:48:57",
    "fecha": "2025-09-05",
    "rel": [
@@ -31935,6 +32282,7 @@
     "https://www.filmaffinity.com/es/film691433.html"
    ],
    "letterboxd": "https://letterboxd.com/film/wildland/",
+   "tmdb": "movie/522893",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2020-05-28",
    "rel": [
@@ -32016,6 +32364,7 @@
     "https://www.filmaffinity.com/es/film619365.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/65988",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2016-04-01",
    "rel": [
@@ -32104,6 +32453,7 @@
     "https://www.imdb.com/title/tt0112230/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/4616",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "1995-09-04",
    "rel": [
@@ -32198,6 +32548,7 @@
     "https://www.filmaffinity.com/es/film611511.html"
    ],
    "letterboxd": "https://letterboxd.com/film/and-tomorrow-the-entire-world/",
+   "tmdb": "movie/728113",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2021-10-07",
    "rel": [
@@ -32280,6 +32631,7 @@
     "https://www.imdb.com/title/tt6776106/"
    ],
    "letterboxd": "https://letterboxd.com/film/and-breathe-normally/",
+   "tmdb": "movie/489982",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-08-17",
    "rel": [
@@ -32438,6 +32790,7 @@
    ],
    "info": [],
    "letterboxd": null,
+   "tmdb": "tv/117488",
    "publicada": "2026-10-16 15:03:54",
    "fecha": "2021-11-14",
    "rel": [
@@ -32522,6 +32875,7 @@
     "https://www.filmaffinity.com/es/film254599.html"
    ],
    "letterboxd": "https://letterboxd.com/film/yes-or-no/",
+   "tmdb": "movie/64786",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2010-12-16",
    "rel": [
@@ -32607,6 +32961,7 @@
     "https://drama.fandom.com/es/wiki/Yes_or_No_2.5"
    ],
    "letterboxd": "https://letterboxd.com/film/yes-or-no-25/",
+   "tmdb": "movie/367805",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2015-05-28",
    "rel": [
@@ -32683,6 +33038,7 @@
     "https://www.filmaffinity.com/es/film870677.html"
    ],
    "letterboxd": "https://letterboxd.com/film/yes-or-no-2/",
+   "tmdb": "movie/132518",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2012-08-16",
    "rel": [
@@ -32784,6 +33140,7 @@
     "https://www.imdb.com/title/tt29299092/"
    ],
    "letterboxd": "https://letterboxd.com/tmdb/1446301/",
+   "tmdb": "movie/1446301",
    "publicada": "2026-11-16 21:37:15",
    "fecha": "2026-05-08",
    "rel": [
@@ -32871,6 +33228,7 @@
     "https://www.filmaffinity.com/es/film794893.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/78191",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-09-09",
    "rel": [
@@ -32936,6 +33294,7 @@
     "https://www.imdb.com/title/tt2785038/"
    ],
    "letterboxd": null,
+   "tmdb": "tv/52891",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2011-07-05",
    "rel": [
@@ -33004,6 +33363,7 @@
     "https://www.filmaffinity.com/es/film678502.html"
    ],
    "letterboxd": "https://letterboxd.com/film/trick-or-treat-scooby-doo/",
+   "tmdb": "movie/1015724",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2022-10-04",
    "rel": [
@@ -33155,6 +33515,7 @@
     "https://www.filmaffinity.com/es/film204759.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/76669",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2018-10-05",
    "rel": [
@@ -33235,6 +33596,7 @@
     "https://www.filmaffinity.com/es/film229023.html"
    ],
    "letterboxd": null,
+   "tmdb": "tv/39272",
    "publicada": "2026-10-11 22:17:42",
    "fecha": "2011-10-23",
    "rel": [
