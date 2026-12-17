@@ -1411,9 +1411,10 @@
       $("#cabecera").appendChild(b);
     }
     const st = cuenta && cuenta.estado, u = st && st.usuaria;
-    // En Mi perfil la foto solo aparece al bajar (arriba ya está la tuya en grande) y sirve para subir.
+    // La foto está en todas las pantallas y abre el panel. En Mi perfil solo aparece al bajar (arriba ya está la tuya
+    // en grande) y sirve para subir.
     const ruta = rutaActual().ruta;
-    b.hidden = !(["/", "/catalogo", "/favoritos"].includes(ruta) || (ruta === "/perfil" && E.perfilAbajo));
+    b.hidden = ruta === "/perfil" && !E.perfilAbajo;
     b.dataset.accion = ruta === "/perfil" ? "subir" : "abrir-perfil";
     b.setAttribute("aria-label", ruta === "/perfil" ? "Subir arriba" : u ? "Mi perfil" : "Mi perfil (sin cuenta)");
     const nueva = u ? fotoCuenta(u, 34) : `<span class="cabecera__perfil-vacio">${ICONO.persona}</span>`;
