@@ -860,9 +860,6 @@ textarea.prop-campo { resize: vertical; }
 .val-vista label { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; min-height: 2rem; }
 .val-vista input[type="checkbox"] { width: 1.05rem; height: 1.05rem; accent-color: var(--violeta); margin: 0; }
 .val-vista input[type="date"] { font: 700 .9rem var(--sans); color: var(--violeta); background: none; border: 0; border-bottom: 1.5px dotted currentColor; padding: .1rem 0; min-height: 2rem; cursor: pointer; }
-.pf-val--vista { grid-template-columns: 46px minmax(0, 1fr) auto; }
-.pf-val--vista .pf-val__poster { grid-row: auto; }
-.pf-fecha { font-size: .8rem; font-weight: 700; color: var(--violeta); white-space: nowrap; padding-right: .3rem; }
 .pf-prop-caja { padding: .8rem .9rem; border: 1.5px solid var(--linea); border-radius: 14px; background: var(--superficie); display: grid; gap: .45rem; justify-items: start; }
 .pf-prop-caja + .pf-prop-caja, .pf-prop-caja + .boton { margin-top: .6rem; }
 .pf-prop-caja h3 { font: 700 1rem/1.2 var(--sans); }
@@ -900,3 +897,18 @@ textarea.prop-campo { resize: vertical; }
 .cv-vista label { display: inline-flex; align-items: center; gap: .5rem; font-weight: 600; min-height: 2.25rem; cursor: pointer; }
 .cv-vista input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: var(--violeta); margin: 0; }
 .cv-vista input[type="date"] { font: 700 .95rem var(--sans); color: var(--violeta); background: none; border: 0; border-bottom: 1.5px dotted currentColor; padding: .1rem 0; min-height: 2.25rem; cursor: pointer; }
+
+/* Mi perfil: «Tu participación» y «Tus propósitos» plegadas arriba; «Vista el…» dentro de cada valoración */
+.pf-pleg { border: 1.5px solid var(--linea); border-radius: 16px; background: var(--superficie); padding: 0; margin-bottom: .75rem; }
+.pf-pleg > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .85rem 1rem; cursor: pointer; min-height: 3rem; }
+.pf-pleg > summary::-webkit-details-marker { display: none; }
+.pf-pleg > summary::after { content: ""; flex: none; width: .55rem; height: .55rem; border-right: 2px solid var(--violeta); border-bottom: 2px solid var(--violeta); transform: rotate(45deg); margin-right: .2rem; transition: transform .15s; }
+.pf-pleg[open] > summary::after { transform: rotate(-135deg); }
+.pf-pleg > summary:focus-visible { outline: 3px solid var(--violeta); outline-offset: 2px; border-radius: 14px; }
+.pf-pleg > summary b { display: block; font: 700 1.05rem/1.25 var(--serif); }
+.pf-pleg > summary small { display: block; font-size: .85rem; color: var(--tinta-suave); margin-top: .15rem; }
+.pf-pleg__cuerpo { padding: 0 1rem 1rem; }
+.pf-pleg .pf-prop-caja { border: 0; padding: 0; background: none; }
+.pf-pleg + .pf-sec:not(.pf-pleg) { margin-top: 1.25rem; }
+.pf-val__vista { font-size: .8rem; font-weight: 700; color: var(--violeta); margin-top: .15rem; }
+@media (prefers-reduced-motion: reduce) { .pf-pleg > summary::after { transition: none; } }
