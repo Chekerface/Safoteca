@@ -217,7 +217,7 @@
     } else {
       cuerpo = selectorPT() + `<div class="carrusel">${lista.map(({ id, motivo }) => X.tarjeta(X.E.porId.get(id))
         .replace(/<p class="meta">[\s\S]*?<\/p>/, `<p class="pt-motivo">Porque te gustó <a href="#/obra/${motivo}">${X.esc(X.E.porId.get(motivo).titulo)}</a></p>
-          <button type="button" class="pt-desc" data-pt-descartar="${id}" aria-label="No me interesa: ${X.esc(X.E.porId.get(id).titulo)}">✕ No me interesa</button>`)).join("")}</div>
+          <button type="button" class="pt-desc" data-pt-descartar="${id}" aria-label="No me interesa: ${X.esc(X.E.porId.get(id).titulo)}">No me interesa</button>`)).join("")}</div>
         <p class="resumen" style="margin-top:.5rem">Según lo que has valorado y guardado. Solo lo ves tú.</p>`;
     }
     const nd = (X.E.descartadas || new Set()).size;
