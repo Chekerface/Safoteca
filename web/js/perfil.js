@@ -142,7 +142,7 @@
   const PT = { minimo: 3, total: 10, porObra: 3 };
   function paraTi() {
     const E = X.E, vals = P.vals || [];
-    const vistos = new Set([...vals.map((v) => v.obra), ...E.favs]);
+    const vistos = new Set([...vals.map((v) => v.obra), ...E.favs]), fuera = E.descartadas || new Set();
     const peso = new Map();
     vals.forEach((v) => { if (v.puntos >= 7) peso.set(v.obra, (v.puntos - 5) / 5); else if (v.puntos <= 4) peso.set(v.obra, -0.5 * (5 - v.puntos) / 5); });
     E.favs.forEach((id) => peso.set(id, Math.max(peso.get(id) || 0, 0.6)));
@@ -151,7 +151,7 @@
       const o = E.porId.get(s); if (!o) return;
       const rel = X.relIds(o); if (!rel.length) return;
       rel.forEach((r, k) => {
-        if (vistos.has(r) || !E.porId.has(r)) return;
+        if (vistos.has(r) || fuera.has(r) || !E.porId.has(r)) return;
         const c = w * (1 - k / rel.length);
         punt.set(r, (punt.get(r) || 0) + c);
         if (c > 0 && (!motivo.has(r) || c > motivo.get(r).c)) motivo.set(r, { s, c });
@@ -169,6 +169,36 @@
     orden.some((r) => { if (lista.length >= PT.total) return true; if (!puestas.has(r)) lista.push({ id: r, motivo: motivo.get(r).s }); return false; });
     return { lista, llevas: vistos.size };
   }
+  // «No me interesa»: la obra deja de salir en «Para ti» (solo ahí). Se guarda en el dispositivo y, con cuenta, en la
+  // biblioteca (campo «descartadas»), como los favoritos. «Deshacer» en el aviso y «Ver descartadas» para recuperarlas.
+  function guardarDescartadas() { X.guardar.escribir("descartadas", [...X.E.descartadas]); }
+  function descartar(id) {
+    const o = X.E.porId.get(id); if (!o) return;
+    X.E.descartadas.add(id); guardarDescartadas(); pintarVista();
+    const sel = vistaEl && vistaEl.querySelector("[data-pt-descartar]"); if (sel) sel.focus();
+    X.toast(`Quitada «${o.titulo}» de Para ti`, 6000, { texto: "Deshacer", hacer: () => { X.E.descartadas.delete(id); guardarDescartadas(); pintarVista(); } });
+  }
+  function abrirDescartadas() {
+    const h = X.hoja(); h.dataset.modo = "descartadas";
+    const pintarLista = () => {
+      const ids = [...X.E.descartadas].filter((id) => X.E.porId.has(id)), c = $("#desc-cuerpo"); if (!c) return;
+      c.innerHTML = ids.length ? `<ul class="pf-lista">${ids.map((id) => { const o = X.E.porId.get(id); return `<li class="pf-val pf-desc">
+          <a class="pf-val__poster" href="#/obra/${o.id}" tabindex="-1" aria-hidden="true">${X.poster(o)}</a>
+          <div><a href="#/obra/${o.id}">${X.esc(o.titulo)}</a><div class="pf-val__meta">${X.esc([X.TIPO[o.tipo], X.anios(o)].filter(Boolean).join(" "))}</div></div>
+          <button type="button" class="boton boton--claro pt-volver" data-pt-volver="${o.id}">Volver a mostrar</button></li>`; }).join("")}</ul>`
+        : `<p class="resumen">No tienes ninguna obra descartada.</p>`;
+    };
+    h.innerHTML = `<div class="hoja__cabecera"><h2 id="hoja-titulo">Descartadas de Para ti</h2><button class="boton boton--claro" type="button" data-accion="cerrar-hoja">Cerrar</button></div>
+      <div class="hoja__cuerpo"><div><p class="resumen" style="margin-bottom:.6rem">No salen en «Para ti», pero siguen en el catálogo. Solo las ves tú.</p><div id="desc-cuerpo"></div></div></div>`;
+    pintarLista(); abrirDescartadas.pintar = pintarLista;
+    if (!h.open) h.showModal();
+  }
+  document.addEventListener("click", (e) => {
+    const h = X && X.hoja(); if (!h || !h.open || h.dataset.modo !== "descartadas") return;
+    const b = e.target.closest("[data-pt-volver]"); if (!b) return;
+    X.E.descartadas.delete(Number(b.dataset.ptVolver)); guardarDescartadas(); abrirDescartadas.pintar(); pintarVista();
+    const sig = h.querySelector("[data-pt-volver]"); if (sig) sig.focus();
+  });
   // Selector «Todas · Películas · Series» de «Para ti» (se recuerda en el dispositivo: ptTipo).
   const tipoPT = () => { const t = X.guardar.leer("ptTipo", "todas"); return ["pelicula", "serie"].includes(t) ? t : "todas"; };
   const selectorPT = () => `<div class="pf-orden" role="group" aria-label="Qué recomendarte">${[["todas", "Todas"], ["pelicula", "Películas"], ["serie", "Series"]]
@@ -186,9 +216,12 @@
       cuerpo = selectorPT() + `<p class="resumen">De momento no tenemos más ${{ pelicula: "películas", serie: "series" }[tipoPT()] || "obras"} parecidas a las que te gustan. Prueba a valorar alguna más.</p>`;
     } else {
       cuerpo = selectorPT() + `<div class="carrusel">${lista.map(({ id, motivo }) => X.tarjeta(X.E.porId.get(id))
-        .replace(/<p class="meta">[\s\S]*?<\/p>/, `<p class="pt-motivo">Porque te gustó <a href="#/obra/${motivo}">${X.esc(X.E.porId.get(motivo).titulo)}</a></p>`)).join("")}</div>
+        .replace(/<p class="meta">[\s\S]*?<\/p>/, `<p class="pt-motivo">Porque te gustó <a href="#/obra/${motivo}">${X.esc(X.E.porId.get(motivo).titulo)}</a></p>
+          <button type="button" class="pt-desc" data-pt-descartar="${id}" aria-label="No me interesa: ${X.esc(X.E.porId.get(id).titulo)}">✕ No me interesa</button>`)).join("")}</div>
         <p class="resumen" style="margin-top:.5rem">Según lo que has valorado y guardado. Solo lo ves tú.</p>`;
     }
+    const nd = (X.E.descartadas || new Set()).size;
+    if (nd && llevas >= PT.minimo) cuerpo += `<p class="pt-pie"><span>Has descartado ${nd}</span><button type="button" class="enlace-suave boton-texto" data-pt-ver-descartadas>Ver descartadas</button></p>`;
     return `<section class="pf-sec" aria-labelledby="pf-t-pt"><h2 id="pf-t-pt">Para ti</h2>${cuerpo}</section>`;
   }
 
@@ -536,6 +569,7 @@
       avisos_que_evito: [...E.evitar],
       valoraciones: (P.vals || []).map((v) => ({ id: v.obra, titulo: t(v.obra), liras: v.puntos / 2, fecha: v.fecha ? v.fecha.toISOString() : null, ...(X.VISTAS ? { vista: v.vista || null } : {}) })),
       ...(X.VISTAS ? { propositos: P.props || {} } : {}),
+      descartadas_de_para_ti: [...(X.E.descartadas || [])].map((id) => ({ id, titulo: t(id) })),
       sugerencias: (P.sugs || []).map((d) => ({ id: d.obra, titulo: t(d.obra), encaja: d.encaja || [], sobra: d.sobra || [], nuevas: d.nuevas || [] })),
     };
     const url = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 2)], { type: "application/json" }));
@@ -551,6 +585,9 @@
   document.addEventListener("click", (e) => {
     if (!enPerfil() || !vistaEl.contains(e.target)) return;
     const o = e.target.closest("[data-pf-orden]"); if (o) { P.orden = o.dataset.pfOrden; return pintarVista(); }
+    const dsc = e.target.closest("[data-pt-descartar]");
+    if (dsc) { descartar(Number(dsc.dataset.ptDescartar)); return; }
+    if (e.target.closest("[data-pt-ver-descartadas]")) { abrirDescartadas(); return; }
     const pt = e.target.closest("[data-pt-tipo]");
     if (pt) { X.guardar.escribir("ptTipo", pt.dataset.ptTipo); pintarVista(); const b = vistaEl && vistaEl.querySelector(`[data-pt-tipo="${pt.dataset.ptTipo}"]`); if (b) b.focus(); return; }
     if (e.target.closest("[data-pf-todas]")) { P.todas = !P.todas; return pintarVista(); }

@@ -23,7 +23,7 @@
       memoria[k] = v;
       try { localStorage.setItem(ALMACEN + k, JSON.stringify(v)); } catch { /* sin almacenamiento */ }
       // con la sesión iniciada, cada cambio de favoritos o listas se sube también a la cuenta (agrupado)
-      if ((k === "favs" || k === "listas") && cuenta && cuenta.cambiado && !aplicandoCuenta) cuenta.cambiado();
+      if ((k === "favs" || k === "listas" || k === "descartadas") && cuenta && cuenta.cambiado && !aplicandoCuenta) cuenta.cambiado();
     },
     borrar() {
       Object.keys(memoria).forEach((k) => delete memoria[k]);
@@ -40,6 +40,7 @@
   const E = {
     obras: [], porId: new Map(), cat: { generos: [], tematicas: [], avisos: [] }, meta: {},
     favs: new Set(guardar.leer("favs", [])),
+    descartadas: new Set(guardar.leer("descartadas", [])),   // obras que no quieres ver en «Para ti» (Mi perfil)
     listas: guardar.leer("listas", []).filter((l) => l && l.id && Array.isArray(l.obras)),
     listasCambiado: false,
     // «Sexo implícito» pasó a llamarse «Sexo» (17/11/2026): quien lo evitaba sigue evitándolo
@@ -477,9 +478,17 @@
   // Pone al día el aviso «Estás evitando…» de la página sin repintarla (también con la hoja de filtros abierta).
   const refrescarNota = () => $$(".nota-ocultas").forEach((d) => { d.innerHTML = textoNota(); });
 
-  function toast(texto, ms = 2200) {
+  // accion (opcional): { texto, hacer } → botón dentro del aviso (p. ej. «Deshacer»), que dura más.
+  function toast(texto, ms = 2200, accion) {
     const t = $("#toast");
     t.textContent = texto;
+    if (accion) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "aviso-flotante__accion"; b.textContent = accion.texto;
+      b.addEventListener("click", () => { t.classList.remove("visible"); accion.hacer(); });
+      t.append(" ", b); ms = Math.max(ms, 6000);
+    }
+    t.classList.toggle("con-accion", !!accion);
     t.classList.add("visible");
     clearTimeout(toast.id);
     toast.id = setTimeout(() => t.classList.remove("visible"), ms);
@@ -1220,10 +1229,13 @@
     const previo = cuenta; cuenta = "cargando"; repintarCuenta();
     cargarCuenta.p = import(new URL("js/cuenta.js", document.baseURI).href).then((m) => m.crear(CUENTA, {
       leer: guardar.leer, escribir: guardar.escribir,
-      favs: () => E.favs, listas: () => E.listas,
-      aplicar({ favs, listas }) {
+      favs: () => E.favs, listas: () => E.listas, descartadas: () => E.descartadas,
+      aplicar({ favs, listas, descartadas }) {
         aplicandoCuenta = true;
-        try { E.favs = favs; E.listas = listas; guardar.escribir("favs", [...favs]); guardarListas(); }
+        try {
+          E.favs = favs; E.listas = listas; guardar.escribir("favs", [...favs]); guardarListas();
+          if (descartadas) { E.descartadas = descartadas; guardar.escribir("descartadas", [...descartadas]); }
+        }
         finally { aplicandoCuenta = false; }
         $$("[data-fav]").forEach((b) => b.setAttribute("aria-pressed", String(E.favs.has(Number(b.dataset.fav)))));
         if (rutaActual().ruta === "/favoritos") { const y = scrollY; pintar(false); scrollTo(0, y); }

@@ -35,10 +35,12 @@ service cloud.firestore {
         && request.resource.data.actualizado == request.time;
     }
     function bibliotecaValida(d) {
-      return d.keys().hasOnly(['v', 'rev', 'favs', 'listas', 'actualizado'])
+      // «descartadas»: obras que la persona no quiere ver en «Para ti» (opcional)
+      return d.keys().hasOnly(['v', 'rev', 'favs', 'listas', 'descartadas', 'actualizado'])
         && d.v is int && d.rev is int
         && d.favs is list && d.favs.size() <= 2000
         && d.listas is list && d.listas.size() <= 200
+        && (!('descartadas' in d) || (d.descartadas is list && d.descartadas.size() <= 1000))
         && d.actualizado == request.time;
     }
 

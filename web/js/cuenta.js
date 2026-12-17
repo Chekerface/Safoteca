@@ -59,10 +59,14 @@ export async function crear(cfg, g) {
     .map((l) => ({ id: l.id.slice(0, 40), nombre: String(l.nombre || "").slice(0, 40), obras: l.obras.filter(Number.isInteger).slice(0, 2000) }))
     .slice(0, 200);
 
+  // Obras descartadas de «Para ti» (ids, como mucho 1000).
+  const limpiasDesc = (d) => [...(d || [])].filter(Number.isInteger).slice(0, 1000);
+
   async function subir(uid) {
     const rev = (g.leer("cuenta.rev", 0) || 0) + 1;
     await F.setDoc(ref(uid), {
       v: 1, rev, favs: [...g.favs()].filter(Number.isInteger).slice(0, 2000), listas: limpias(g.listas()),
+      descartadas: limpiasDesc(g.descartadas ? g.descartadas() : []),
       actualizado: F.serverTimestamp(),
     });
     g.escribir("cuenta.rev", rev);
@@ -82,12 +86,13 @@ export async function crear(cfg, g) {
       if (nube && (primeraVez || (pendiente && nube.rev > revLocal))) {
         // juntar las dos copias
         const favs = new Set([...g.favs(), ...(nube.favs || [])]);
-        g.aplicar({ favs, listas: juntarListas(g.listas(), limpias(nube.listas)) });
+        const descartadas = new Set([...(g.descartadas ? g.descartadas() : []), ...limpiasDesc(nube.descartadas)]);
+        g.aplicar({ favs, listas: juntarListas(g.listas(), limpias(nube.listas)), descartadas });
         g.escribir("cuenta.rev", nube.rev || 0);
         await subir(u.uid);
       } else if (nube && nube.rev > revLocal) {
         // otro dispositivo guardó después: manda la cuenta
-        g.aplicar({ favs: new Set(nube.favs || []), listas: limpias(nube.listas) });
+        g.aplicar({ favs: new Set(nube.favs || []), listas: limpias(nube.listas), descartadas: new Set(limpiasDesc(nube.descartadas)) });
         g.escribir("cuenta.rev", nube.rev || 0);
         g.escribir("cuenta.pendiente", false);
         estado.ultima = new Date().toISOString(); g.escribir("cuenta.ultima", estado.ultima);
