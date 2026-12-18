@@ -234,13 +234,13 @@
     const hoy = P.hoy ? `<p class="resumen pp-hoy">Hoy has votado temáticas o avisos en ${P.hoy} de ${MAX_DIA} obras.</p>` : "";
     if (P.conf.nuevas && X.VISTAS) {
       // Colaboradora: lo que ha aportado y accesos (la línea de la cajita plegada ya dice «✦ Colaboradora»).
-      let env = 0, ok = 0;
-      (P.sugs || []).forEach((d) => { env += (d.nuevas || []).length + (d.sobra || []).length; ok += aceptadasEn(d); });
+      let env = 0;
+      (P.sugs || []).forEach((d) => { env += (d.nuevas || []).length + (d.sobra || []).length; });
       const obras = Object.values(P.conf.obras || {}).reduce((a, n) => a + (n | 0), 0);
       const dato = (n, uno, varios) => `<div><b>${n}</b><span>${n === 1 ? uno : varios}</span></div>`;
       return `<section class="pf-sec pp pp-insignia" aria-labelledby="pf-t-pp"><h2 id="pf-t-pp" class="solo-lectores">Tu participación</h2>
-        <p class="pc-txt">Puedes sugerir temáticas y avisos que no están en la lista. ¡Gracias por construir comunidad!</p>
-        <div class="pc-datos">${dato(env, "sugerencia enviada", "sugerencias enviadas")}${dato(ok, "sugerencia aceptada", "sugerencias aceptadas")}${dato(obras, "obra propuesta añadida", "obras propuestas añadidas")}</div>
+        <p class="pc-txt">¡Gracias por construir comunidad!</p>
+        <div class="pc-datos">${dato(obras, "obra propuesta añadida", "obras propuestas añadidas")}${dato(env, "sugerencia enviada", "sugerencias enviadas")}</div>
         <div class="pc-acc">${X.CFG.proponer ? '<a class="boton boton--claro" href="#/proponer">Proponer una obra</a>' : ""}${P.sugs && P.sugs.length ? '<button class="boton boton--claro" type="button" data-pf-ir-sug>Mis sugerencias</button>' : ""}</div>${hoy}</section>`;
     }
     if (P.conf.nuevas) {

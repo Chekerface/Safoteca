@@ -959,7 +959,7 @@ textarea.prop-campo { resize: vertical; }
 
 /* Tu participación de una colaboradora: lo que ha aportado y accesos */
 .pc-txt { font-size: .92rem; margin: 0 0 .7rem; }
-.pc-datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin: .2rem 0 .8rem; }
+.pc-datos { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; margin: .2rem 0 .8rem; }
 .pc-datos div { background: var(--suave); border-radius: 12px; padding: .55rem .4rem; text-align: center; }
 .pc-datos b { display: block; font: 700 1.35rem/1.1 var(--serif); color: var(--violeta); }
 .pc-datos span { display: block; margin-top: .15rem; font-size: .75rem; line-height: 1.2; color: var(--tinta-suave); }
