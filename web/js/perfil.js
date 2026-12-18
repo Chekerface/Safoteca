@@ -232,6 +232,17 @@
   function seccionParticipacion() {
     if (!X.CFG.votarEtiquetas || !P.conf || !P.vals) return "";
     const hoy = P.hoy ? `<p class="resumen pp-hoy">Hoy has votado temáticas o avisos en ${P.hoy} de ${MAX_DIA} obras.</p>` : "";
+    if (P.conf.nuevas && X.VISTAS) {
+      // Colaboradora: lo que ha aportado y accesos (la línea de la cajita plegada ya dice «✦ Colaboradora»).
+      let env = 0, ok = 0;
+      (P.sugs || []).forEach((d) => { env += (d.nuevas || []).length + (d.sobra || []).length; ok += aceptadasEn(d); });
+      const obras = Object.values(P.conf.obras || {}).reduce((a, n) => a + (n | 0), 0);
+      const dato = (n, uno, varios) => `<div><b>${n}</b><span>${n === 1 ? uno : varios}</span></div>`;
+      return `<section class="pf-sec pp pp-insignia" aria-labelledby="pf-t-pp"><h2 id="pf-t-pp" class="solo-lectores">Tu participación</h2>
+        <p class="pc-txt">Puedes sugerir temáticas y avisos que no están en la lista. ¡Gracias por construir comunidad!</p>
+        <div class="pc-datos">${dato(env, "sugerencia enviada", "sugerencias enviadas")}${dato(ok, "sugerencia aceptada", "sugerencias aceptadas")}${dato(obras, "obra propuesta añadida", "obras propuestas añadidas")}</div>
+        <div class="pc-acc">${X.CFG.proponer ? '<a class="boton boton--claro" href="#/proponer">Proponer una obra</a>' : ""}${P.sugs && P.sugs.length ? '<button class="boton boton--claro" type="button" data-pf-ir-sug>Mis sugerencias</button>' : ""}</div>${hoy}</section>`;
+    }
     if (P.conf.nuevas) {
       return `<section class="pf-sec pp" aria-labelledby="pf-t-pp"><h2 id="pf-t-pp" class="solo-lectores">Tu participación</h2>
         <p class="pp-insignia"><span aria-hidden="true">✦</span> <b>Colaboradora</b> · ya puedes sugerir temáticas y avisos que no están en la lista</p>${hoy}</section>`;
@@ -309,13 +320,15 @@
   // confianza/{uid}.obras = { "2027": n }).
   function aportacionesDe(anio) {
     let n = (P.conf && P.conf.obras && P.conf.obras[anio]) | 0;
-    (P.sugs || []).forEach((d) => {
-      const f = fechaDe(d.actualizado), o = X.E.porId.get(d.obra); if (!f || f.getFullYear() !== anio || !o) return;
-      const en = { t: new Set(o.tematicas.map(norm)), a: new Set(o.avisos.map((a) => norm(a.nombre || a))) };
-      const esta = (k) => en[k.slice(0, 1) === "a" ? "a" : "t"].has(norm(k.slice(2)));
-      n += (d.nuevas || []).filter(esta).length + (d.sobra || []).filter((k) => !esta(k)).length;
-    });
+    (P.sugs || []).forEach((d) => { const f = fechaDe(d.actualizado); if (f && f.getFullYear() === anio) n += aceptadasEn(d); });
     return n;
+  }
+  // Cuántas sugerencias de un documento ya están aplicadas en la ficha (añadidas las nuevas, quitadas las que sobran).
+  function aceptadasEn(d) {
+    const o = X.E.porId.get(d.obra); if (!o) return 0;
+    const en = { t: new Set(o.tematicas.map(norm)), a: new Set(o.avisos.map((a) => norm(a.nombre || a))) };
+    const esta = (k) => en[k.slice(0, 1) === "a" ? "a" : "t"].has(norm(k.slice(2)));
+    return (d.nuevas || []).filter(esta).length + (d.sobra || []).filter((k) => !esta(k)).length;
   }
   // Temporada: app.js → calendarioVistas() (config.js → vistas.temporada). Los propósitos del año en curso se pueden
   // poner y ver siempre. El resumen del año solo existe desde vistas.resumenDesde (el primero, el de 2027).
@@ -340,7 +353,7 @@
     if (!h) return "";
     const colab = h.includes("pp-insignia"), hechos = (h.match(/pp-item--hecho/g) || []).length, total = (h.match(/class="pp-item/g) || []).length;
     const cuerpo = h.replace(/^<section[^>]*>/, "").replace(/<\/section>$/, "").replace(/<h2 id="pf-t-pp"[^>]*>Tu participación<\/h2>/, "");
-    return plegable("pf-pp", "pf-t-pp", "Tu participación", colab ? "✦ Colaboradora · ya puedes sugerir temáticas y avisos" : `${hechos} de ${total} pasos para ser colaboradora`, cuerpo, "pp");
+    return plegable("pf-pp", "pf-t-pp", "Tu participación", colab ? "✦ Colaboradora" : `${hechos} de ${total} pasos para ser colaboradora`, cuerpo, "pp");
   }
   // Resumen del año (tarjeta, en la campaña) y cajita de propósitos.
   function seccionAnio() {
@@ -585,6 +598,7 @@
   document.addEventListener("click", (e) => {
     if (!enPerfil() || !vistaEl.contains(e.target)) return;
     const o = e.target.closest("[data-pf-orden]"); if (o) { P.orden = o.dataset.pfOrden; return pintarVista(); }
+    if (e.target.closest("[data-pf-ir-sug]")) { irA("pf-t-sug"); return; }
     const dsc = e.target.closest("[data-pt-descartar]");
     if (dsc) { descartar(Number(dsc.dataset.ptDescartar)); return; }
     if (e.target.closest("[data-pt-ver-descartadas]")) { abrirDescartadas(); return; }
