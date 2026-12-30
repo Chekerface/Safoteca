@@ -301,7 +301,7 @@
     const o = (Array.isArray(pr.orden) ? pr.orden : []).filter((k, i, a) => vale(k) && a.indexOf(k) === i);
     return o.concat(PROP.map((x) => x[0]).filter((k) => vale(k) && !o.includes(k))).map((k) => PROP.find((x) => x[0] === k));
   };
-  const subtitulo = (k, anio) => (k === "clasicas" ? `${anio - 20} o anteriores` : (PROP.find((x) => x[0] === k) || [])[3] || "");
+  const subtitulo = (k, anio) => (k === "clasicas" ? `Obras de ${anio - 20} o anteriores` : (PROP.find((x) => x[0] === k) || [])[3] || "");
   const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   const fechaLarga = (v) => { const [a, m, d] = v.split("-").map(Number); return `${d} de ${MESES[m - 1]} de ${a}`; };
   // Vistas de un año: [{obra, puntos, vista}] con la obra, de la más reciente a la más antigua.
@@ -396,7 +396,7 @@
     Object.assign(PR, { anio, v: Object.fromEntries(orden.map((k) => [k, ya[k]])), orden, sel: "", menu: false, antes: orden.length > 0 });
     const h = X.hoja(); h.dataset.modo = "propositos";
     h.innerHTML = `<div class="hoja__cabecera"><h2 id="hoja-titulo">Propósitos para ${anio}</h2><button class="boton boton--claro" type="button" data-accion="cerrar-hoja">Cerrar</button></div>
-      <div class="hoja__cuerpo"><div><p class="resumen" style="margin-bottom:.6rem">Añade los que quieras. Cuentan las obras que marques como vistas en ${anio}. Solo los ves tú.</p><div id="prop-cuerpo"></div></div></div>
+      <div class="hoja__cuerpo"><div><p class="resumen" style="margin-bottom:.6rem">¿Qué objetivo sáfico te gustaría cumplir este año? Márcate cuántas obras quieres ver para cada categoría.</p><div id="prop-cuerpo"></div></div></div>
       <div class="hoja__pie"><button class="boton" type="button" id="prop-guardar">Guardar propósitos</button></div>`;
     pintarPropositos();
     if (!h.open) h.showModal();
