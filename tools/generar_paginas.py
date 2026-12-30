@@ -76,7 +76,7 @@ def tema_head(pre):
   background:url("{pre}img/tema/copos.webp") 0 0/740px auto repeat-x;opacity:.85;
   filter:drop-shadow(0 0 1.2px rgb(156 136 187/.95)) drop-shadow(0 0 1px rgb(156 136 187/.6));
   -webkit-mask:linear-gradient(to bottom,#000 45%,transparent);mask:linear-gradient(to bottom,#000 45%,transparent)}}
-@media (prefers-color-scheme:dark){{[data-tema="navidad"] body::before{{filter:none;opacity:.6}}}}
+@media (prefers-color-scheme:dark){{[data-tema="navidad"] body::before{{filter:none;opacity:.3}}}}  /* como en la app (temas.css) */
 :root[data-tema="halloween"]{{--lila:#e8731f;--violeta:#a8400a;--btn:#a8400a;--linea:#f0cba5}}
 @media (prefers-color-scheme:dark){{:root[data-tema="halloween"]{{--lila:#ff8a3d;--violeta:#ffa45c;--btn:#ff8a3d;--linea:#4d3057}}}}
 [data-tema="halloween"] header,[data-tema="halloween"] .cab{{border-bottom:3px solid var(--lila)}}
