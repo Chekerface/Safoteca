@@ -76,7 +76,7 @@ def tema_head(pre):
   background:url("{pre}img/tema/copos.webp") 0 0/740px auto repeat-x;opacity:.85;
   filter:drop-shadow(0 0 1.2px rgb(156 136 187/.95)) drop-shadow(0 0 1px rgb(156 136 187/.6));
   -webkit-mask:linear-gradient(to bottom,#000 45%,transparent);mask:linear-gradient(to bottom,#000 45%,transparent)}}
-@media (prefers-color-scheme:dark){{[data-tema="navidad"] body::before{{filter:none;opacity:.6}}}}
+@media (prefers-color-scheme:dark){{[data-tema="navidad"] body::before{{filter:none;opacity:.3}}}}  /* como en la app (temas.css) */
 :root[data-tema="halloween"]{{--lila:#e8731f;--violeta:#a8400a;--btn:#a8400a;--linea:#f0cba5}}
 @media (prefers-color-scheme:dark){{:root[data-tema="halloween"]{{--lila:#ff8a3d;--violeta:#ffa45c;--btn:#ff8a3d;--linea:#4d3057}}}}
 [data-tema="halloween"] header,[data-tema="halloween"] .cab{{border-bottom:3px solid var(--lila)}}
@@ -616,13 +616,33 @@ def portada_fragmentos(obras, noindex):
 """
 
 
+NIVEL_CORTO = {"A": "protagonista", "B": "importante", "C": "de fondo"}
+
+
 def indice(obras, noindex):
-    """Página /obras/ con todas las series y películas enlazadas: así los buscadores llegan a todas las fichas."""
-    def lista(tipo):
-        sel = sorted((o for o in obras if o["tipo"] == tipo), key=lambda o: o["titulo"].casefold())
-        return "".join(f'<li><a href="../obra/{o["id"]}/">{e(o["titulo"])}</a>{" <span>(" + str(o["anio"]) + ")</span>" if o.get("anio") else ""}{tj(o)}</li>' for o in sel), len(sel)
-    series, ns = lista("serie")
-    pelis, np_ = lista("pelicula")
+    """Página /obras/ con todas las series y películas enlazadas: así los buscadores llegan a todas las fichas.
+    Es la puerta de entrada desde Google: pósteres, leyenda de los niveles y botones bien visibles al catálogo."""
+    sel = sorted(obras, key=lambda o: o["titulo"].casefold())
+    ns = sum(1 for o in obras if o["tipo"] == "serie")
+    np_ = sum(1 for o in obras if o["tipo"] == "pelicula")
+
+    def tarjeta(o):
+        r = o.get("relevancia")
+        tj_ = (f'<span class="tj tj-{r}" title="Nivel {r}: {NIVEL_CORTO[r]}" aria-label="Nivel de relevancia {r}">{r}</span>'
+               if r in NIVEL_CORTO else "")
+        src = _poster(o)
+        img = (f'<img src="{src}" alt="" loading="lazy" decoding="async" width="150" height="225">' if src
+               else '<span class="sin">Sin póster</span>')
+        tipo = "Serie" if o["tipo"] == "serie" else "Película"
+        anio = f' · {o["anio"]}' if o.get("anio") else ""
+        return (f'<li data-tipo="{o["tipo"]}" data-rel="{r or ""}" data-t="{e(o["titulo"].casefold())}">'
+                f'<a href="../obra/{o["id"]}/"><span class="p">{img}{tj_}</span><b>{e(o["titulo"])}</b>'
+                f'<small>{tipo}{anio}</small></a></li>')
+
+    colecciones = '<li><a href="../quienes-somos/">Quiénes somos</a></li>' + "".join(
+        f'<li><a href="../{c["slug"]}/">{e(c["titulo"].replace("*", ""))}</a></li>' for c in COLECCIONES)
+    boton = '<a class="btn btn--cab" href="../">Abrir el catálogo</a></header>'
+    cabecera = cabecera_simple("../").replace("</header>", boton)
     return f"""<!doctype html>
 <html lang="es">
 <head>
@@ -635,29 +655,104 @@ def indice(obras, noindex):
 <link rel="icon" href="../marca/buholira.svg" type="image/svg+xml">
 {tema_head("../")}
 <style>
-:root{{--violeta:#5d4a8a;--tinta:#2a2140;--suave-t:#5f5675;--papel:#fbf9fe;--sup:#fff;--linea:#ddd5ec;
+:root{{--violeta:#5d4a8a;--lila:#9c88bb;--tinta:#2a2140;--suave-t:#5f5675;--papel:#fbf9fe;--sup:#fff;--suave:#efeaf6;--linea:#ddd5ec;
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}}
-@media (prefers-color-scheme:dark){{:root{{--violeta:#c4b6ea;--tinta:#efeaf8;--suave-t:#b9b0cf;--papel:#16131d;--sup:#201b2b;--linea:#3a3150}}}}
-body{{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.55 var(--sans)}}
-header{{padding:14px 16px;border-bottom:1px solid var(--linea);background:var(--sup)}}
+@media (prefers-color-scheme:dark){{:root{{--violeta:#c4b6ea;--tinta:#efeaf8;--suave-t:#b9b0cf;--papel:#16131d;--sup:#201b2b;--suave:#2a2338;--linea:#3a3150}}}}
+*{{box-sizing:border-box}} [hidden]{{display:none!important}}
+body{{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.5 var(--sans)}}
+header{{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--sup);border-bottom:1px solid var(--linea)}}
 header a{{display:inline-flex;align-items:center;gap:8px;color:var(--tinta);text-decoration:none;font:600 18px var(--serif)}}
 header img{{width:30px;height:30px}}
-main{{max-width:760px;margin:0 auto;padding:20px 16px 48px}}
-h1{{font:600 clamp(26px,6vw,34px)/1.15 var(--serif);margin:0 0 8px}} h2{{font:600 22px var(--serif);margin:28px 0 8px}}
-ul{{padding-left:18px;columns:2 16rem;column-gap:24px}} li{{break-inside:avoid;margin:2px 0}}
-{TJ_CSS}
-a{{color:var(--violeta)}} li span{{color:var(--suave-t);font-size:14px}}
+.btn{{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.6rem 1.1rem;border-radius:999px;background:#5d4a8a;color:#fff;font:700 .95rem var(--sans);text-decoration:none;white-space:nowrap}}
+header .btn--cab{{padding:.45rem .9rem;font:700 .85rem var(--sans);color:#fff}}
+main{{max-width:1040px;margin:0 auto;padding:0 16px 40px}}
+.hero{{margin:18px 0 20px;padding:22px 20px;border-radius:22px;background:linear-gradient(160deg,#5d4a8a 0%,#7b67a6 60%,#9c88bb 100%);color:#fff}}
+.hero h1{{font:700 clamp(26px,6.5vw,40px)/1.1 var(--serif);margin:0 0 .5rem}}
+.hero p{{margin:0 0 1rem}}
+.cifras{{display:flex;gap:1.2rem;margin:0 0 1rem;font-size:.9rem}} .cifras b{{display:block;font:700 1.6rem/1 var(--serif)}}
+.acc{{display:flex;gap:.6rem;flex-wrap:wrap}} .hero .btn{{background:#fff;color:#5d4a8a}} .hero .btn--claro{{background:transparent;color:#fff;border:2px solid #fff}}
+h2{{font:700 22px/1.2 var(--serif);margin:26px 0 10px}}
+.cols{{list-style:none;margin:0;padding:0 0 4px;display:flex;gap:.6rem;overflow-x:auto;scrollbar-width:none}}
+.cols a{{display:block;width:210px;min-height:72px;padding:.8rem .9rem;border:1.5px solid var(--linea);border-radius:14px;background:var(--sup);color:var(--tinta);text-decoration:none;font-weight:600;font-size:.92rem}}
+.ley{{background:var(--sup);border:1.5px solid var(--linea);border-radius:16px;padding:12px 14px;margin:0 0 6px}}
+.ley-t{{margin:0 0 8px;font-size:.9rem;color:var(--suave-t)}} .ley ul{{list-style:none;margin:0;padding:0;display:grid;gap:8px}}
+@media (min-width:700px){{.ley ul{{grid-template-columns:repeat(3,1fr)}}}}
+.ley li{{display:flex;gap:10px;align-items:center;font-size:.85rem;line-height:1.3}} .ley li b{{display:block;font-size:.92rem}}
+.ley details{{margin-top:8px;font-size:.85rem}} .ley summary{{color:var(--violeta);font-weight:600;cursor:pointer}} .ley details p{{margin:6px 0 0;color:var(--suave-t)}}
+.barra{{position:sticky;top:57px;z-index:4;background:var(--papel);padding:10px 0 8px;display:grid;gap:.5rem}}
+.barra input{{width:100%;padding:.75rem 1rem;border:1.5px solid var(--linea);border-radius:14px;background:var(--sup);color:var(--tinta);font:inherit}}
+.chips{{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}}
+.chip{{padding:.4rem .85rem;min-width:2.3rem;border-radius:999px;border:1.5px solid var(--linea);background:var(--sup);color:var(--tinta);font:600 .88rem var(--sans);cursor:pointer}}
+.chip[aria-pressed=true]{{background:#5d4a8a;border-color:#5d4a8a;color:#fff}} .chips small{{margin-left:auto;color:var(--suave-t)}}
+.rejilla{{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 10px}}
+@media (min-width:700px){{.rejilla{{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 14px}}}}
+.rejilla a{{display:block;color:var(--tinta);text-decoration:none}}
+.rejilla .p{{position:relative;display:block;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--suave)}}
+.rejilla img{{width:100%;height:100%;object-fit:cover;display:block}}
+.rejilla b{{margin-top:.35rem;font-size:.85rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+.rejilla small{{color:var(--suave-t);font-size:.75rem}} .sin{{display:grid;place-items:center;height:100%;font-size:.75rem;color:var(--suave-t)}}
+.rejilla .tj{{position:absolute;top:6px;left:6px}}
+.tj{{display:inline-grid;place-items:center;flex:none;min-width:1.4rem;height:1.6rem;padding:0 .2rem;font:700 .85rem/1 Georgia,"Times New Roman",serif;background:#fff;color:#5d4a8a;border:2px solid #5d4a8a;border-radius:3px}}
+.tj-A{{background:#5d4a8a;color:#fff}} .tj-C{{border-style:dashed}}
+.vacio{{color:var(--suave-t);text-align:center;padding:24px 0}}
+.flota{{position:fixed;left:16px;right:16px;bottom:16px;z-index:6;box-shadow:0 8px 24px rgb(40 20 70 / .3)}}
+@media (min-width:700px){{.flota{{display:none}}}}
+footer{{text-align:center;color:var(--suave-t);font-size:.85rem;padding:16px 16px 100px}} footer a{{color:var(--violeta)}}
 </style>
 </head>
 <body>
-{cabecera_simple("../")}
+{cabecera}
 <main>
+<section class="hero">
 <h1>Todas las series y películas</h1>
-<p>Las {ns} series y {np_} películas con representación lésbica y bisexual de La Safoteca. Para buscar y filtrar por plataforma, temática o avisos, <a href="../">abre el catálogo</a>.</p>
-<h2><a href="../fragmentos/">Fragmentos</a>: colecciones del equipo</h2><ul><li><a href="../quienes-somos/">Quiénes somos</a></li>{"".join(f'<li><a href="../{c["slug"]}/">{e(c["titulo"])}</a></li>' for c in COLECCIONES)}</ul>
-<h2>Series ({ns})</h2><ul>{series}</ul>
-<h2>Películas ({np_})</h2><ul>{pelis}</ul>
+<div class="cifras"><span><b>{ns}</b>series</span><span><b>{np_}</b>películas</span></div>
+<p>Con representación lésbica y bisexual y avisos de contenido. En el catálogo puedes buscar por plataforma, temática o avisos, guardar favoritos y valorar.</p>
+<div class="acc"><a class="btn" href="../">Buscar en el catálogo →</a><a class="btn btn--claro" href="../fragmentos/">Colecciones</a></div>
+</section>
+<h2><a href="../fragmentos/" style="color:inherit;text-decoration:none">Colecciones del equipo</a></h2>
+<ul class="cols">{colecciones}</ul>
+<h2>De la A a la Z</h2>
+<div class="ley"><p class="ley-t">Cada póster lleva un tejuelo con cuánto peso tiene la historia sáfica:</p>
+<ul><li><span class="tj tj-A">A</span><span><b>Protagonista</b>La historia sáfica es central.</span></li>
+<li><span class="tj tj-B">B</span><span><b>Importante</b>Personaje principal o secundario con peso.</span></li>
+<li><span class="tj tj-C">C</span><span><b>De fondo</b>Subtexto o poca importancia.</span></li></ul>
+<details><summary>Más detalle</summary><p><b>A:</b> protagonista sáfica y sexualidad relevante para la historia.<br><b>B:</b> personaje principal sáfico pero sexualidad no relevante para la historia, o personaje secundario con cierta relevancia para la historia.<br><b>C:</b> subtexto, o no tiene gran importancia, o ningún romance.</p></details></div>
+<div class="barra" hidden>
+<input type="search" id="q" placeholder="Filtrar por título…" aria-label="Filtrar por título" autocomplete="off">
+<div class="chips" role="group" aria-label="Tipo"><button class="chip" data-tipo="" aria-pressed="true">Todas</button><button class="chip" data-tipo="serie" aria-pressed="false">Series</button><button class="chip" data-tipo="pelicula" aria-pressed="false">Películas</button></div>
+<div class="chips" role="group" aria-label="Nivel de relevancia"><button class="chip" data-rel="A" aria-pressed="false" aria-label="Nivel A">A</button><button class="chip" data-rel="B" aria-pressed="false" aria-label="Nivel B">B</button><button class="chip" data-rel="C" aria-pressed="false" aria-label="Nivel C">C</button><small id="n">{len(sel)} obras</small></div>
+</div>
+<ul class="rejilla" id="obras">{"".join(tarjeta(o) for o in sel)}</ul>
+<p class="vacio" id="vacio" hidden>No hay obras con ese filtro. <a href="../">Búscalas en el catálogo</a>.</p>
 </main>
+<footer>La Safoteca: catálogo gratuito de series y películas con representación lésbica y bisexual, con avisos de contenido.<br><a href="../">Ir al catálogo</a> · <a href="../fragmentos/">Fragmentos</a></footer>
+<a class="btn flota" href="../">Abrir La Safoteca para buscar y filtrar →</a>
+<script>
+(() => {{
+  const barra = document.querySelector(".barra"), q = document.getElementById("q"), n = document.getElementById("n");
+  const items = [...document.querySelectorAll("#obras li")], vacio = document.getElementById("vacio");
+  let tipo = "", rel = new Set();
+  const norm = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  items.forEach((li) => (li._t = norm(li.dataset.t)));
+  const pintar = () => {{
+    const t = norm(q.value.trim()); let k = 0;
+    items.forEach((li) => {{
+      const ok = (!tipo || li.dataset.tipo === tipo) && (!rel.size || rel.has(li.dataset.rel)) && (!t || li._t.includes(t));
+      li.hidden = !ok; if (ok) k++;
+    }});
+    n.textContent = k + (k === 1 ? " obra" : " obras"); vacio.hidden = k > 0;
+  }};
+  barra.hidden = false;
+  q.addEventListener("input", pintar);
+  barra.querySelectorAll("[data-tipo]").forEach((b) => b.addEventListener("click", () => {{
+    tipo = b.dataset.tipo; barra.querySelectorAll("[data-tipo]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    pintar();
+  }}));
+  barra.querySelectorAll("[data-rel]").forEach((b) => b.addEventListener("click", () => {{
+    const r = b.dataset.rel; rel.has(r) ? rel.delete(r) : rel.add(r); b.setAttribute("aria-pressed", rel.has(r)); pintar();
+  }}));
+}})();
+</script>
 {contador(noindex)}
 </body>
 </html>
