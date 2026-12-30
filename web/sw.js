@@ -1,10 +1,10 @@
 // Service worker: la web funciona sin conexión y se actualiza sola cuando hay red (en PRE, siempre la última versión).
-const CACHE_APP = "uat-safoteca-app-v159";
+const CACHE_APP = "uat-safoteca-app-v160";
 const CACHE_IMG = "uat-safoteca-img-v2";   // subir al cambiar pósters que ya existían (se guardan sin caducar)
 const ACTUALES = [CACHE_APP, CACHE_IMG];
 const PRECARGA = [
   "./", "./index.html", "./css/estilos.css", "./css/temas.css", "./js/app.js", "./js/temas.js", "./config.js",
-  "./manifest.webmanifest", "./marca/buholira.svg", "./marca/logo-horizontal.svg", "./marca/logo-horizontal-oscuro.svg", "./marca/logo-vertical.svg", "./marca/logo-vertical-oscuro.svg", "./icons/icon-192.png", "./icons/icon-512.png",
+  "./manifest.webmanifest", "./marca/buholira.svg", "./icons/favicon.svg", "./marca/logo-horizontal.svg", "./marca/logo-horizontal-oscuro.svg", "./marca/logo-vertical.svg", "./marca/logo-vertical-oscuro.svg", "./icons/icon-192.png", "./icons/icon-512.png",
   "./data/obras.json", "./data/catalogos.json"
 ];
 
