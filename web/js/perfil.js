@@ -307,12 +307,18 @@
   // Vistas de un año: [{obra, puntos, vista}] con la obra, de la más reciente a la más antigua.
   const vistasDe = (anio) => (P.vals || []).filter((v) => v.vista && v.vista.startsWith(anio + "-"))
     .map((v) => ({ ...v, o: X.E.porId.get(v.obra) })).filter((v) => v.o).sort((a, b) => b.vista.localeCompare(a.vista));
+  // Países de una obra, separados y con un solo nombre por país (en los datos hay «EEUU», «EE.UU», «Estados
+  // Unidos», «Japan»… y coproducciones como «Alemania, Israel»).
+  const ALIAS_PAIS = { "eeuu": "EE.UU.", "ee.uu": "EE.UU.", "ee.uu.": "EE.UU.", "estados unidos": "EE.UU.", "usa": "EE.UU.",
+    "japan": "Japón", "españa (cataluña)": "España", "uk": "Reino Unido" };
+  const paisesDe = (o) => String(o.pais || "").split(/\s*(?:,|\/|\sy\s)\s*/).map((p) => p.trim()).filter(Boolean)
+    .map((p) => ALIAS_PAIS[p.toLowerCase()] || p);
   function cuentaAnio(anio) {
     const vs = vistasDe(anio);
     return { vs, peliculas: vs.filter((v) => v.o.tipo === "pelicula").length, series: vs.filter((v) => v.o.tipo === "serie").length,
       clasicas: vs.filter((v) => v.o.anio && v.o.anio <= anio - 20).length,
-      paises: new Set(vs.map((v) => v.o.pais).filter(Boolean)).size,
-      espanolas: vs.filter((v) => v.o.pais === "España").length,
+      paises: new Set(vs.flatMap((v) => paisesDe(v.o))).size,
+      espanolas: vs.filter((v) => paisesDe(v.o).includes("España")).length,
       aportaciones: aportacionesDe(anio) };
   }
   // «Colaboradora del año»: sugerencias de temáticas y avisos de ese año que ya están aplicadas en la ficha, más las
