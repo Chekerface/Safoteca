@@ -396,7 +396,7 @@
     Object.assign(PR, { anio, v: Object.fromEntries(orden.map((k) => [k, ya[k]])), orden, sel: "", menu: false, antes: orden.length > 0 });
     const h = X.hoja(); h.dataset.modo = "propositos";
     h.innerHTML = `<div class="hoja__cabecera"><h2 id="hoja-titulo">Propósitos para ${anio}</h2><button class="boton boton--claro" type="button" data-accion="cerrar-hoja">Cerrar</button></div>
-      <div class="hoja__cuerpo"><div><p class="resumen" style="margin-bottom:.6rem">¿Qué objetivo sáfico te gustaría cumplir este año? Márcate cuántas obras quieres ver para cada categoría.</p><div id="prop-cuerpo"></div></div></div>
+      <div class="hoja__cuerpo"><div><p class="resumen" style="margin-bottom:.6rem">¿Qué objetivo sáfico te gustaría cumplir este año? Marca cuántas obras quieres ver para cada categoría.</p><div id="prop-cuerpo"></div></div></div>
       <div class="hoja__pie"><button class="boton" type="button" id="prop-guardar">Guardar propósitos</button></div>`;
     pintarPropositos();
     if (!h.open) h.showModal();
