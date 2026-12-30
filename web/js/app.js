@@ -23,7 +23,7 @@
       memoria[k] = v;
       try { localStorage.setItem(ALMACEN + k, JSON.stringify(v)); } catch { /* sin almacenamiento */ }
       // con la sesión iniciada, cada cambio de favoritos o listas se sube también a la cuenta (agrupado)
-      if ((k === "favs" || k === "listas") && cuenta && cuenta.cambiado && !aplicandoCuenta) cuenta.cambiado();
+      if ((k === "favs" || k === "listas" || k === "descartadas") && cuenta && cuenta.cambiado && !aplicandoCuenta) cuenta.cambiado();
     },
     borrar() {
       Object.keys(memoria).forEach((k) => delete memoria[k]);
@@ -40,6 +40,7 @@
   const E = {
     obras: [], porId: new Map(), cat: { generos: [], tematicas: [], avisos: [] }, meta: {},
     favs: new Set(guardar.leer("favs", [])),
+    descartadas: new Set(guardar.leer("descartadas", [])),   // obras que no quieres ver en «Para ti» (Mi perfil)
     listas: guardar.leer("listas", []).filter((l) => l && l.id && Array.isArray(l.obras)),
     listasCambiado: false,
     // «Sexo implícito» pasó a llamarse «Sexo» (17/11/2026): quien lo evitaba sigue evitándolo
@@ -101,6 +102,13 @@
   // Firestore: entornos/{env}/valoraciones/{obra}_{uid}. La media la calcula cada noche tools/contar_votos.py y llega
   // en data/votos.json → obras[id].v = [media, nº de valoraciones]. Solo se enseña con «minimo» valoraciones o más.
   const VALORAR = !!(CFG.valorar && CUENTA);
+  // «La he visto» (config.js → vistas): al valorar se apunta también el día en que la viste (marcado por defecto con
+  // el de hoy). Se guarda en la misma valoración (campo «vista»: "AAAA-MM-DD" o null) y sirve para «Vistas en el año»,
+  // los propósitos y el resumen del año de «Mi perfil». Solo lo ve cada persona.
+  const VISTAS = !!(CFG.vistas && VALORAR);
+  // Valoraciones de antes de «La he visto»: cuentan como vistas el día en que se valoraron.
+  const vistaDe = (d) => ("vista" in d ? d.vista || "" : (() => { const t = d.actualizado, f = t && (t.toDate ? t.toDate() : t.seconds ? new Date(t.seconds * 1000) : null);
+    return f ? new Date(f.getTime() - f.getTimezoneOffset() * 6e4).toISOString().slice(0, 10) : ""; })());
   // «Mi perfil» y navegación limpia (PRE): tu foto en la cabecera abre el perfil desde la derecha; la barra de abajo
   // solo con iconos; sin el nombre de la pestaña arriba; el filtro dentro del buscador; la lupa flotante solo al bajar.
   const PERFIL = !!CFG.perfil;
@@ -128,6 +136,7 @@
       <span class="val-media__n">${x.n} valoraciones · <u>Valorar</u></span></button>`;
   }
   E.misValores = new Map();   // id de obra → puntos (1–10) de esta persona; 0 = sin valorar
+  E.misVistas = new Map();    // id de obra → "AAAA-MM-DD" en que la vio, o "" si desmarcó «La he visto»
   // Capacidad: lo leído se reutiliza durante RELEER ms en lugar de leer Firebase en cada ficha. E.valLeido: id → hora
   // de la última lectura de esa obra; E.valTodas: hora en que «Mi cuenta» leyó TODAS tus valoraciones (las que no
   // estén, son 0).
@@ -146,7 +155,13 @@
       <div class="val-fila"><span class="liras liras--control" id="val-control" data-obra="${id}" role="slider" tabindex="${conCuenta ? 0 : -1}"
         aria-label="${p ? "Tu valoración. Pulsa Intro para cambiarla" : "Tu valoración"}" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${(p || 0) / 2}" aria-valuetext="${textoValor(p || 0)}" ${conCuenta && p !== undefined ? "" : 'aria-disabled="true"'}>${lirasHTML((p || 0) / 2)}</span>
         ${conCuenta ? `<span class="val-texto" id="val-texto">${p === undefined ? "Cargando…" : textoValor(p)}</span>` : ""}
-        ${conCuenta && p ? '<button type="button" class="enlace-suave boton-texto val-cambiar" data-accion="cambiar-valor">Cambiar</button>' : ""}</div>${pie}`;
+        ${conCuenta && p ? '<button type="button" class="enlace-suave boton-texto val-cambiar" data-accion="cambiar-valor">Cambiar</button>' : ""}</div>${VISTAS && conCuenta && p ? lineaVista(id) : ""}${pie}`;
+  }
+  // Una sola línea, discreta (como en Letterboxd): la casilla marcada guarda la fecha; desmarcada, no se guarda nada.
+  function lineaVista(id) {
+    const v = E.misVistas.get(id) || "";
+    return `<div class="val-vista"><label><input type="checkbox" id="val-visto" data-obra="${id}"${v ? " checked" : ""}> ${v ? "Vista el" : "La he visto"}</label>
+      ${v ? `<input type="date" id="val-fecha" data-obra="${id}" value="${v}" max="${hoyISO()}" aria-label="Día en que la viste">` : ""}</div>`;
   }
   function repintarValorar() {
     const b = $("#bloque-valorar"); if (!b) return;
@@ -169,24 +184,28 @@
       const d = await f.F.getDoc(f.F.doc(f.db, "entornos", f.entorno, "valoraciones", `${id}_${f.uid()}`));
       if (turno !== leerMiValor.turno || valorando.t) return;
       E.misValores.set(id, d.exists() ? d.data().puntos | 0 : 0);
+      if (d.exists()) E.misVistas.set(id, vistaDe(d.data())); else E.misVistas.delete(id);
       E.valLeido.set(id, Date.now());
     } catch (e) { console.warn("[valorar]", e); if (!E.misValores.has(id)) E.misValores.set(id, 0); }
     repintarValorar();
   }
   const valorando = { t: null };
-  function valorar(id, puntos) {
+  function valorar(id, puntos, aviso) {
     if (!(conSesion() && cuenta.fb)) { toast("Entra con tu cuenta de Google para valorar."); return; }
     if (!E.misValores.has(id)) return;
+    // Primera valoración de una obra: «La he visto» sale marcada con el día de hoy.
+    if (VISTAS && puntos && !E.misValores.get(id) && !E.misVistas.has(id)) E.misVistas.set(id, hoyISO());
+    if (!puntos) E.misVistas.delete(id);
     E.misValores.set(id, puntos); E.valLeido.set(id, Date.now()); repintarValorar();
-    document.dispatchEvent(new CustomEvent("safoteca:valor", { detail: { id, puntos } }));
+    document.dispatchEvent(new CustomEvent("safoteca:valor", { detail: { id, puntos, vista: E.misVistas.get(id) || "" } }));
     clearTimeout(valorando.t);
     valorando.t = setTimeout(async () => {
       valorando.t = null;
       const f = cuenta.fb, ref = f.F.doc(f.db, "entornos", f.entorno, "valoraciones", `${id}_${f.uid()}`);
       try {
         if (!puntos) await f.F.deleteDoc(ref);
-        else await f.F.setDoc(ref, { obra: id, uid: f.uid(), puntos, actualizado: f.F.serverTimestamp() });
-        toast(puntos ? "Valoración guardada" : "Valoración quitada");
+        else await f.F.setDoc(ref, { obra: id, uid: f.uid(), puntos, ...(VISTAS ? { vista: E.misVistas.get(id) || null } : {}), actualizado: f.F.serverTimestamp() });
+        toast(aviso || (puntos ? "Valoración guardada" : "Valoración quitada"));
       } catch (e) { console.warn("[valorar]", e); toast("No se ha podido guardar tu valoración. Inténtalo de nuevo."); }
     }, 700);
   }
@@ -200,6 +219,8 @@
     const id = Number(c.dataset.obra), p = puntosEn(c, e.clientX);
     // Con una valoración ya dada, un toque no la cambia: abre la hoja para cambiarla (evita cambios sin querer).
     if (E.misValores.get(id)) { abrirCambiarValor(id); return; }
+    // Con «La he visto», la primera valoración también se confirma en la hoja (nota tocada + «Vista el» de hoy).
+    if (VISTAS && E.misValores.has(id)) { abrirCambiarValor(id, p); return; }
     valorar(id, p);
   });
   document.addEventListener("pointermove", (e) => {
@@ -216,37 +237,63 @@
     const id = Number(e.target.dataset.obra), p = E.misValores.get(id); if (p === undefined) return;
     if (p && ["ArrowRight", "ArrowUp", "ArrowLeft", "ArrowDown", "Home", "End", "Enter", " "].includes(e.key)) { e.preventDefault(); abrirCambiarValor(id); return; }
     const n = { ArrowRight: p + 1, ArrowUp: p + 1, ArrowLeft: p - 1, ArrowDown: p - 1, Home: 0, End: 10 }[e.key];
+    if (VISTAS && ["ArrowRight", "ArrowUp", "End", "Enter", " "].includes(e.key)) { e.preventDefault(); abrirCambiarValor(id, n || 1); return; }
     if (n === undefined) return;
     e.preventDefault(); valorar(id, Math.max(0, Math.min(10, n)));
   });
+  document.addEventListener("change", (e) => {
+    const c = e.target.closest && e.target.closest("#val-visto, #val-fecha"); if (!c) return;
+    const id = Number(c.dataset.obra); if (!E.misValores.get(id)) return;
+    if (c.id === "val-visto") E.misVistas.set(id, c.checked ? hoyISO() : "");
+    else if (c.value) E.misVistas.set(id, c.value > hoyISO() ? hoyISO() : c.value);
+    else return;
+    valorar(id, E.misValores.get(id), E.misVistas.get(id) ? "Guardado: la has visto" : "Guardado");
+    if (c.id === "val-visto") { const n = $(c.checked ? "#val-fecha" : "#val-visto"); if (n) n.focus(); }
+  });
   // Hoja «Cambiar tu valoración»: solo guarda al pulsar «Guardar»; «Quitar» pide un segundo toque.
-  const CV = { id: 0, nuevo: 0, quitar: false };
-  function abrirCambiarValor(id) {
-    const o = E.porId.get(id), p = E.misValores.get(id); if (!o || !p) return;
-    Object.assign(CV, { id, nuevo: p, quitar: false });
+  // Con «La he visto» (VISTAS) sirve también para la primera valoración («Valorar», con la nota tocada) y lleva la
+  // casilla «Vista el [fecha]» (marcada con hoy la primera vez; si ya la tenía, con su fecha).
+  const CV = { id: 0, nuevo: 0, quitar: false, primera: false, vista: "", vistaAntes: "" };
+  function abrirCambiarValor(id, inicial) {
+    const o = E.porId.get(id), p = E.misValores.get(id) || 0; if (!o) return;
+    const primera = !p; if (primera && !(VISTAS && inicial)) return;
+    const v = primera ? hoyISO() : E.misVistas.get(id) || "";
+    Object.assign(CV, { id, nuevo: primera ? inicial : p, quitar: false, primera, vista: v, vistaAntes: primera ? "" : v });
     const h = hoja(); h.dataset.modo = "valor";
-    h.innerHTML = `<div class="hoja__cabecera"><h2 id="hoja-titulo">Cambiar tu valoración</h2></div>
+    h.innerHTML = `<div class="hoja__cabecera"><h2 id="hoja-titulo">${primera ? "Valorar" : "Cambiar tu valoración"}</h2></div>
       <div class="hoja__cuerpo cv-cuerpo" id="cv-cuerpo"></div>
-      <div class="hoja__pie"><button class="boton" type="button" id="cv-guardar" disabled>Guardar</button><button class="boton boton--claro" type="button" data-accion="cerrar-hoja">Cancelar</button></div>`;
+      <div class="hoja__pie"><button class="boton" type="button" id="cv-guardar" disabled>${primera ? "Guardar valoración" : "Guardar"}</button><button class="boton boton--claro" type="button" data-accion="cerrar-hoja">Cancelar</button></div>`;
     pintarCambiarValor();
     if (!h.open) h.showModal();
     const c = $("#cv-control"); if (c) c.focus();
   }
   function pintarCambiarValor(foco) {
-    const o = E.porId.get(CV.id), p = E.misValores.get(CV.id), cuerpo = $("#cv-cuerpo"); if (!o || !cuerpo) return;
+    const o = E.porId.get(CV.id), p = E.misValores.get(CV.id) || 0, cuerpo = $("#cv-cuerpo"); if (!o || !cuerpo) return;
     cuerpo.innerHTML = `<div class="cv-obra">${poster(o)}<div><b>${esc(o.titulo)}</b><small>${esc([TIPO[o.tipo], anios(o)].filter(Boolean).join(" "))}</small></div></div>
-      <p class="cv-antes">Ahora: <b>${textoValor(p)}</b>. Toca las liras para elegir la nueva nota.</p>
+      <p class="cv-antes">${CV.primera ? (VISTAS ? "Elige tu nota. Puedes desmarcar «Vista» si aún no la has visto." : "Elige tu nota.") : `Ahora: <b>${textoValor(p)}</b>. Toca las liras para elegir la nueva nota.`}</p>
       <div class="val-fila cv-fila"><span class="liras liras--control" id="cv-control" role="slider" tabindex="0" aria-label="Nueva valoración"
         aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="${CV.nuevo / 2}" aria-valuetext="${textoValor(CV.nuevo)}">${lirasHTML(CV.nuevo / 2)}</span>
         <span class="val-texto">${textoValor(CV.nuevo)}</span></div>
-      <p><button type="button" class="enlace-suave boton-texto cv-quitar" id="cv-quitar">${CV.quitar ? "Toca otra vez para quitarla" : "Quitar mi valoración"}</button></p>`;
-    const g = $("#cv-guardar"); if (g) g.disabled = CV.nuevo === p;
+      ${VISTAS ? `<div class="cv-vista"><label><input type="checkbox" id="cv-visto"${CV.vista ? " checked" : ""}> ${CV.vista ? "Vista el" : "La he visto"}</label>
+        ${CV.vista ? `<input type="date" id="cv-fecha" value="${CV.vista}" max="${hoyISO()}" aria-label="Día en que la viste">` : ""}</div>` : ""}
+      ${CV.primera ? "" : `<p><button type="button" class="enlace-suave boton-texto cv-quitar" id="cv-quitar">${CV.quitar ? "Toca otra vez para quitarla" : "Quitar mi valoración"}</button></p>`}`;
+    const g = $("#cv-guardar"); if (g) g.disabled = !CV.nuevo || (CV.nuevo === p && CV.vista === CV.vistaAntes);
     if (foco) { const c = $(foco); if (c) c.focus(); }
   }
   function cerrarCambiarValor(puntos) {
     const id = CV.id; hoja().close();
-    if (puntos !== undefined && E.misValores.has(id)) valorar(id, puntos);
+    if (puntos === undefined || !E.misValores.has(id)) return;
+    if (VISTAS && puntos) E.misVistas.set(id, CV.vista);
+    valorar(id, puntos, CV.primera && VISTAS && CV.vista ? "Guardado: la has visto" : undefined);
   }
+  document.addEventListener("change", (e) => {
+    const h = hoja(); if (!h.open || h.dataset.modo !== "valor") return;
+    const c = e.target.closest && e.target.closest("#cv-visto, #cv-fecha"); if (!c) return;
+    if (c.id === "cv-visto") CV.vista = c.checked ? (CV.vistaAntes || hoyISO()) : "";
+    else if (c.value) CV.vista = c.value > hoyISO() ? hoyISO() : c.value;
+    else return;
+    pintarCambiarValor(c.id === "cv-visto" ? (CV.vista ? "#cv-fecha" : "#cv-visto") : "#cv-fecha");
+  });
   document.addEventListener("click", (e) => {
     const h = hoja(); if (!h.open || h.dataset.modo !== "valor") return;
     const c = e.target.closest("#cv-control");
@@ -277,7 +324,7 @@
   })));
   const ctxPerfil = () => ({
     CFG, E, esc, toast, poster, lirasHTML, decimal, textoValor, TIPO, anios, conSesion, textoEntrar, fotoCuenta, ICONO, VALORAR,
-    tarjeta, tieneEvitado, relIds,
+    tarjeta, tieneEvitado, relIds, VISTAS, vistaDe, hoyISO, hoja, calendarioVistas, guardar,
     cuenta: () => cuenta, abrirEvitar: () => abrirHoja("evitar"), cambiarValor: (id) => abrirCambiarValor(id),
   });
   function abrirPerfil() {
@@ -431,9 +478,17 @@
   // Pone al día el aviso «Estás evitando…» de la página sin repintarla (también con la hoja de filtros abierta).
   const refrescarNota = () => $$(".nota-ocultas").forEach((d) => { d.innerHTML = textoNota(); });
 
-  function toast(texto, ms = 2200) {
+  // accion (opcional): { texto, hacer } → botón dentro del aviso (p. ej. «Deshacer»), que dura más.
+  function toast(texto, ms = 2200, accion) {
     const t = $("#toast");
     t.textContent = texto;
+    if (accion) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "aviso-flotante__accion"; b.textContent = accion.texto;
+      b.addEventListener("click", () => { t.classList.remove("visible"); accion.hacer(); });
+      t.append(" ", b); ms = Math.max(ms, 6000);
+    }
+    t.classList.toggle("con-accion", !!accion);
     t.classList.add("visible");
     clearTimeout(toast.id);
     toast.id = setTimeout(() => t.classList.remove("visible"), ms);
@@ -449,6 +504,51 @@
     const hechas = E.obras.filter((o) => o.publicada && o.publicada.slice(0, 10) >= c.desde).length;
     return { c, hechas, falta: Math.max(0, c.objetivo - hechas) };
   }
+  // ---------- Propósitos del año (config.js → vistas) ----------
+  // Temporada (vistas.temporada = { desde: "MM-DD", hasta: "MM-DD" }; en PRO del 28/12 al 31/01): la tarjeta de
+  // propósitos del Inicio, el resumen del año (en enero, el del año que acaba de terminar) y, en la parte de
+  // diciembre, los propósitos del año que viene. null = siempre (PRE, para probarlo).
+  function calendarioVistas() {
+    const h = new Date(), a = h.getFullYear(), m = h.getMonth(), t = (CFG.vistas && CFG.vistas.temporada) || null;
+    const hoy = hoyISO().slice(5);
+    const dentro = !t || (t.desde <= t.hasta ? hoy >= t.desde && hoy <= t.hasta : hoy >= t.desde || hoy <= t.hasta);
+    if (!dentro) return { anio: a, dentro, proximo: 0, resumen: 0 };
+    const enero = m === 0 && (!t || t.desde > t.hasta);   // la parte de enero de una temporada que cruza el año
+    return { anio: a, dentro, proximo: enero ? 0 : a + 1, resumen: enero ? a - 1 : a };
+  }
+  // Tarjeta del Inicio durante la temporada: invita a ponerse propósitos (sin cuenta, a entrar). Desaparece al
+  // ponerlos o con «Ahora no» (hasta la temporada siguiente). Con cuenta lee una vez el documento de propósitos.
+  E.propUid = null; E.propAnios = null;   // años en los que esta persona ya tiene propósitos
+  const anioPropInicio = () => { const c = calendarioVistas(); return VISTAS && c.dentro ? c.proximo || c.anio : 0; };
+  async function leerPropAnios(uid) {
+    try {
+      const f = cuenta.fb, d = await f.F.getDoc(f.F.doc(f.db, "entornos", f.entorno, "usuarias", uid, "privado", "propositos"));
+      if (E.propUid !== uid) return;
+      E.propAnios = new Set(Object.keys((d.exists() && d.data().anios) || {}));
+    } catch (e) { console.warn("[propositos]", e); return; }
+    repintarPropInicio();
+  }
+  function cuerpoPropInicio() {
+    const anio = anioPropInicio();
+    if (!anio || guardar.leer("propositosCerrada", "") === String(anio)) return "";
+    const con = conSesion() && cuenta && cuenta.fb;
+    if (con) {
+      const uid = cuenta.fb.uid();
+      if (E.propUid !== uid) { E.propUid = uid; E.propAnios = null; leerPropAnios(uid); }
+      if (!E.propAnios || E.propAnios.has(String(anio))) return "";
+    } else if (!CUENTA || guardar.leer("cuenta", false)) return "";   // sin cuentas, o la sesión aún se está cargando
+    const cuando = anio > new Date().getFullYear() ? "el año que viene" : "este año";
+    return `<aside class="campana campana--prop" aria-labelledby="prop-inicio-t"><div class="campana__texto">
+        <h2 id="prop-inicio-t">Tus propósitos para ${anio}</h2>
+        <p>¿Cuántas películas y series quieres ver ${cuando}? ${con ? "Ponte un propósito y sigue cómo vas desde Mi perfil." : "Entra con tu cuenta para ponerte un propósito y seguir cómo vas."}</p>
+        <div class="acciones">
+          ${con ? `<button class="boton" type="button" data-accion="prop-inicio" data-anio="${anio}">Ponerme propósitos</button>` : `<button class="boton" type="button" data-accion="cuenta-entrar">${textoEntrar()}</button>`}
+          <button class="boton boton--claro" type="button" data-accion="cerrar-prop-inicio" data-anio="${anio}">Ahora no</button>
+        </div></div></aside>`;
+  }
+  const tarjetaPropositos = () => (anioPropInicio() ? `<div id="prop-inicio">${cuerpoPropInicio()}</div>` : "");
+  function repintarPropInicio() { const el = $("#prop-inicio"); if (el) el.innerHTML = cuerpoPropInicio(); }
+  document.addEventListener("safoteca:propositos", (e) => { E.propAnios = new Set(e.detail.anios); repintarPropInicio(); });
   function tarjetaCampana() {
     const k = campana();
     if (!k || E.campanaCerrada === k.c.id) return "";
@@ -508,7 +608,7 @@
       </aside>`;
     const buscador = `<form role="search" id="form-buscar-inicio" class="buscador-inicio"><label class="solo-lectores" for="buscar-inicio">Buscar por título o actriz</label>
       ${campoBuscar({ id: "buscar-inicio", valor: "", formulario: true })}</form>`;
-    return `<h1 class="solo-lectores">La Safoteca</h1>${buscador}${intro}${tarjetaCampana()}${notaOcultas()}
+    return `<h1 class="solo-lectores">La Safoteca</h1>${buscador}${intro}${tarjetaCampana()}${tarjetaPropositos()}${notaOcultas()}
       ${grupos.map((g, i) => (g.tipo === "novedades"
         ? seccion("s-novedades", "Novedades", nov, "#/catalogo?orden=recientes")
         : seccion("s-grupo-" + i, esc(g.titulo), (g.ids || []).map((id) => v.find((o) => o.id === id)).filter(Boolean), "", g.mas))).join("")}`;
@@ -934,7 +1034,7 @@
           <button class="boton boton--claro" type="button" data-accion="cuenta-salir">Cerrar sesión</button>
           ${borrarAqui}
           <button class="boton boton--claro boton--peligro" type="button" data-accion="cuenta-borrar">Borrar mi cuenta y mis datos</button></div>
-        <p style="margin-top:.85rem"><a class="enlace-suave ajustes__ir" href="#/perfil">Ver Mi cuenta ›</a></p>`;
+        <p style="margin-top:.85rem"><a class="enlace-suave ajustes__ir" href="#/perfil">Ver Mi perfil ›</a></p>`;
     } else if (CUENTA) {
       cuerpo = `<p style="margin-bottom:.85rem">Tus favoritos y preferencias se guardan en este dispositivo. Si entras con Google, también se guardan en tu cuenta y los tendrás en todos tus dispositivos (solo con un identificador anónimo, nunca tu correo).</p>
         <div class="ajustes__botones">
@@ -1100,6 +1200,7 @@
     if (window.SafotecaEtiquetas) window.SafotecaEtiquetas.cuentaCambiada(ctxEtiquetas());
     pintarAvatar();
     if (window.SafotecaPerfil) window.SafotecaPerfil.cuentaCambiada(ctxPerfil());
+    if (VISTAS) repintarPropInicio();
     if (VALORAR) {
       const uid = conSesion() && cuenta.fb ? cuenta.fb.uid() : null;
       if (uid !== E.valorUid) { E.valorUid = uid; E.misValores.clear(); E.valLeido.clear(); E.valTodas = 0; const b = $("#bloque-valorar"); if (b && uid) leerMiValor(Number(b.dataset.obra)); }
@@ -1128,10 +1229,13 @@
     const previo = cuenta; cuenta = "cargando"; repintarCuenta();
     cargarCuenta.p = import(new URL("js/cuenta.js", document.baseURI).href).then((m) => m.crear(CUENTA, {
       leer: guardar.leer, escribir: guardar.escribir,
-      favs: () => E.favs, listas: () => E.listas,
-      aplicar({ favs, listas }) {
+      favs: () => E.favs, listas: () => E.listas, descartadas: () => E.descartadas,
+      aplicar({ favs, listas, descartadas }) {
         aplicandoCuenta = true;
-        try { E.favs = favs; E.listas = listas; guardar.escribir("favs", [...favs]); guardarListas(); }
+        try {
+          E.favs = favs; E.listas = listas; guardar.escribir("favs", [...favs]); guardarListas();
+          if (descartadas) { E.descartadas = descartadas; guardar.escribir("descartadas", [...descartadas]); }
+        }
         finally { aplicandoCuenta = false; }
         $$("[data-fav]").forEach((b) => b.setAttribute("aria-pressed", String(E.favs.has(Number(b.dataset.fav)))));
         if (rutaActual().ruta === "/favoritos") { const y = scrollY; pintar(false); scrollTo(0, y); }
@@ -1319,8 +1423,12 @@
       $("#cabecera").appendChild(b);
     }
     const st = cuenta && cuenta.estado, u = st && st.usuaria;
-    b.hidden = !["/", "/catalogo", "/favoritos"].includes(rutaActual().ruta);
-    b.setAttribute("aria-label", u ? "Mi perfil" : "Mi perfil (sin cuenta)");
+    // La foto está en todas las pantallas y abre el panel. En Mi perfil solo aparece al bajar (arriba ya está la tuya
+    // en grande) y sirve para subir.
+    const ruta = rutaActual().ruta;
+    b.hidden = ruta === "/perfil" && !E.perfilAbajo;
+    b.dataset.accion = ruta === "/perfil" ? "subir" : "abrir-perfil";
+    b.setAttribute("aria-label", ruta === "/perfil" ? "Subir arriba" : u ? "Mi perfil" : "Mi perfil (sin cuenta)");
     const nueva = u ? fotoCuenta(u, 34) : `<span class="cabecera__perfil-vacio">${ICONO.persona}</span>`;
     if (b.dataset.pintado !== nueva) { b.innerHTML = nueva; b.dataset.pintado = nueva; }
   }
@@ -1397,7 +1505,7 @@
     } else if (ruta === "/favoritos") {
       vista.innerHTML = vistaFavoritos(p); titulo = "Favoritos"; doc = titulo + " · " + doc;
     } else if (ruta === "/perfil" && PERFIL) {
-      titulo = "Mi cuenta"; doc = titulo + " · " + doc;
+      titulo = "Mi perfil"; doc = titulo + " · " + doc;
       cargarVotos();   // «Para ti» usa también las relacionadas colectivas
       vista.innerHTML = '<p class="cargando">Cargando…</p>';
       cargarPerfil().then(() => window.SafotecaPerfil.vista(vista, ctxPerfil()))
@@ -1444,6 +1552,10 @@
       const sinNombre = PERFIL || ruta === "/" || ruta.startsWith("/obra/");   // en la ficha: flecha + logo, sin nombre de pestaña
       pag.hidden = sinNombre;
       pag.textContent = sinNombre ? "" : titulo;
+    } else if (ruta === "/perfil") {
+      // En Mi perfil, tocar el título sube arriba del todo (igual que tu foto y el botón «Subir» al bajar).
+      tit.innerHTML = `<button class="cabecera__subir" type="button" data-accion="subir">${titulo}</button>`;
+      pag.hidden = true; pag.textContent = "";
     } else {
       tit.textContent = titulo;
       pag.hidden = true; pag.textContent = "";
@@ -1454,6 +1566,7 @@
     ajustarCabecera();
     pintarFlotante();
     if (arriba) { window.scrollTo(0, 0); vista.focus({ preventScroll: true }); }
+    subirSegunScroll();
   }
 
   // ---------- Eventos ----------
@@ -1506,6 +1619,8 @@
         }
         case "abrir-evitar": abrirHoja("evitar"); break;
         case "cerrar-hoja": hoja().close(); break;
+        case "prop-inicio": { const a = Number(acc.dataset.anio); cargarPerfil().then(() => window.SafotecaPerfil.propositos(a, ctxPerfil())).catch(() => toast("No se ha podido abrir. Comprueba tu conexión.")); break; }
+        case "cerrar-prop-inicio": guardar.escribir("propositosCerrada", acc.dataset.anio); repintarPropInicio(); break;
         case "cerrar-campana": { const k = campana(); if (k) { E.campanaCerrada = k.c.id; guardar.escribir("campana", k.c.id); } pintar(false); break; }
         case "cerrar-intro": E.introVista = true; guardar.escribir("intro", true); pintar(false); break;
         case "quitar-filtros":
@@ -1533,6 +1648,7 @@
           break;
         case "compartir-obra": compartirObra(Number(acc.dataset.id)); break;
         case "abrir-perfil": abrirPerfil(); break;
+        case "subir": window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); break;
         case "abrir-filtros":
           if (rutaActual().ruta === "/catalogo") abrirHoja("filtros");
           else { E.abrirAlCargar = "filtros"; location.hash = "#/catalogo"; }
@@ -1719,8 +1835,24 @@
     const arriba = campo ? campo.getBoundingClientRect().bottom > tope : scrollY < 200;
     f.classList.toggle("flotante--oculto", arriba);
   }
+  // Mi perfil: al bajar más de media pantalla aparecen tu foto arriba a la derecha y el botón «Subir»; los dos suben.
+  E.perfilAbajo = false;
+  function subirSegunScroll() {
+    const enPerfil = rutaActual().ruta === "/perfil", abajo = enPerfil && scrollY > innerHeight * 0.6;
+    let s = $("#btn-subir");
+    if (enPerfil && !s) {
+      s = document.createElement("button");
+      s.id = "btn-subir"; s.type = "button"; s.className = "subir"; s.dataset.accion = "subir"; s.hidden = true;
+      s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Subir`;
+      s.setAttribute("aria-label", "Subir arriba");
+      document.body.appendChild(s);
+    }
+    if (s) s.hidden = !abajo;
+    if (abajo !== E.perfilAbajo) { E.perfilAbajo = abajo; pintarAvatar(); }
+  }
   let yPrev = 0;
   window.addEventListener("scroll", () => {
+    subirSegunScroll();
     if (PERFIL) { lupaSegunScroll(); return; }
     const f = $("#flotante"); if (!f || f.hidden || !$("#form-flotante").hidden) return;
     const y = scrollY;

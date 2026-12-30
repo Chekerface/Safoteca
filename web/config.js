@@ -50,6 +50,11 @@ window.SAFOTECA_CONFIG = {
     recaptcha: "6Ld5zTMuAAAAADey_LNn-F3B8ciODKVBoIxXsqcX",   // clave de SITIO de reCAPTCHA v3 (pública); la secreta está en Firebase
     entorno: "pro",
   },
+  // «La he visto» (necesita «valorar»): al valorar se apunta el día en que la viste (marcado por defecto con el de
+  // hoy). En «Mi perfil»: «Vista el…» en cada valoración, tus propósitos del año y el resumen del año.
+  // temporada: la campaña de propósitos ("MM-DD"): tarjeta en el Inicio (también sin cuenta), resumen del año y
+  // propósitos del año que viene. resumenDesde: primer año con resumen (el de 2026 no sale). null = como antes.
+  vistas: { temporada: { desde: "12-28", hasta: "01-31" }, resumenDesde: 2027 },
   // Campaña con barra de progreso en el Inicio. Se muestra solo entre "desde" y "hasta" (AAAA-MM-DD).
   // La barra cuenta las obras publicadas desde la fecha "desde" (se calcula sola, no se edita a mano).
   // Para una campaña nueva, cambia "id" (así vuelve a salir a quien cerró la anterior), las fechas y el objetivo.
