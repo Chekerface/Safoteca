@@ -153,7 +153,7 @@ def pagina(o, nivel, noindex, todas=()):
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{e(img_abs)}">
 <meta property="og:locale" content="es_ES">
-<link rel="icon" href="../../marca/buholira.svg" type="image/svg+xml">
+<link rel="icon" href="../../icons/favicon.svg" type="image/svg+xml"><link rel="icon" href="../../icons/favicon-192.png" type="image/png" sizes="192x192">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 {tema_head("../../")}
 <style>
@@ -418,7 +418,7 @@ def coleccion(c, obras, noindex):
 <meta property="og:image" content="{DOMINIO}/icons/icon-512.png">
 <meta property="og:locale" content="es_ES">
 <meta name="theme-color" content="#1d1726">
-<link rel="icon" href="../marca/buholira.svg" type="image/svg+xml">
+<link rel="icon" href="../icons/favicon.svg" type="image/svg+xml"><link rel="icon" href="../icons/favicon-192.png" type="image/png" sizes="192x192">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 {ESTILO_COLECCION}
 {tema_head("../")}
@@ -516,7 +516,7 @@ def quienes_somos(obras, noindex):
 <meta property="og:image" content="{DOMINIO}/img/fragmentos/logo-lema.webp">
 <meta property="og:locale" content="es_ES">
 <meta name="theme-color" content="#1d1726">
-<link rel="icon" href="../marca/buholira.svg" type="image/svg+xml">
+<link rel="icon" href="../icons/favicon.svg" type="image/svg+xml"><link rel="icon" href="../icons/favicon-192.png" type="image/png" sizes="192x192">
 {ESTILO_COLECCION}
 {tema_head("../")}
 </head>
@@ -591,7 +591,7 @@ def portada_fragmentos(obras, noindex):
 <meta property="og:image" content="{DOMINIO}/icons/icon-512.png">
 <meta property="og:locale" content="es_ES">
 <meta name="theme-color" content="#1d1726">
-<link rel="icon" href="../marca/buholira.svg" type="image/svg+xml">
+<link rel="icon" href="../icons/favicon.svg" type="image/svg+xml"><link rel="icon" href="../icons/favicon-192.png" type="image/png" sizes="192x192">
 {ESTILO_COLECCION}
 {tema_head("../")}
 </head>
@@ -652,7 +652,7 @@ def indice(obras, noindex):
 <meta name="description" content="Índice de las {ns} series y {np_} películas con representación lésbica y bisexual de La Safoteca, con avisos de contenido.">
 {'<meta name="robots" content="noindex, nofollow">' if noindex else ''}
 <link rel="canonical" href="{DOMINIO}/obras/">
-<link rel="icon" href="../marca/buholira.svg" type="image/svg+xml">
+<link rel="icon" href="../icons/favicon.svg" type="image/svg+xml"><link rel="icon" href="../icons/favicon-192.png" type="image/png" sizes="192x192">
 {tema_head("../")}
 <style>
 :root{{--violeta:#5d4a8a;--lila:#9c88bb;--tinta:#2a2140;--suave-t:#5f5675;--papel:#fbf9fe;--sup:#fff;--suave:#efeaf6;--linea:#ddd5ec;
